@@ -244,10 +244,18 @@ GLuint ss_shader(GLenum type, const char *src) {
     const char *nl = strchr(ver, '\n');
     body = nl ? nl + 1 : "";
   }
-  const char *srcs[2] = {"#version 330 core\n", body};
+  /* Some drivers (notably older Intel/AMD) reject any byte >= 0x80, even
+   * inside comments. The gallery's GLSL has typographic characters in its
+   * comments, so replace every non-ASCII byte with a space. */
+  size_t len = strlen(body);
+  char *clean = (char *)malloc(len + 1);
+  for (size_t i = 0; i < len; i++) clean[i] = (unsigned char)body[i] < 0x80 ? body[i] : ' ';
+  clean[len] = 0;
+  const char *srcs[2] = {"#version 330 core\n", clean};
   GLuint sh = glCreateShader(type);
   glShaderSource(sh, 2, srcs, NULL);
   glCompileShader(sh);
+  free(clean);
   GLint ok = 0;
   glGetShaderiv(sh, GL_COMPILE_STATUS, &ok);
   if (!ok) {

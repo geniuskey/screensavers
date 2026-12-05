@@ -28,10 +28,10 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "EUIYUN"
+      VALUE "CompanyName", "Euiyun Lab"
       VALUE "FileDescription", "GALLERY $id \302\267 $title"
       VALUE "ProductName", "GALLERY Screensavers"
-      VALUE "LegalCopyright", "\302\251 EUIYUN. All rights reserved."
+      VALUE "LegalCopyright", "\302\251 2026 EUIYUN."
       VALUE "FileVersion", "1.0.0"
       VALUE "ProductVersion", "1.0.0"
     END

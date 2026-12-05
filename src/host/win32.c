@@ -494,7 +494,7 @@ static int run_config(HWND owner) {
   }
   SendMessageW(c, CB_SETCURSEL, sel, 0);
 
-  add_ctl(h, L"STATIC", L"© EUIYUN  ·  gallery.euiyun.com", SS_LEFT | SS_NOTIFY, m, H - S(44),
+  add_ctl(h, L"STATIC", L"© 2026 EUIYUN.  ·  gallery.euiyun.com", SS_LEFT | SS_NOTIFY, m, H - S(44),
           S(260), S(20), ID_LINK, g_font_small);
   add_ctl(h, L"BUTTON", L"OK", BS_DEFPUSHBUTTON | WS_TABSTOP, W - m - S(180), H - S(50), S(86), S(30), ID_OK, g_font);
   add_ctl(h, L"BUTTON", L"Cancel", BS_PUSHBUTTON | WS_TABSTOP, W - m - S(86), H - S(50), S(86), S(30), ID_CANCEL, g_font);

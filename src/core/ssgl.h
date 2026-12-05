@@ -17,6 +17,9 @@
 #  endif
 #  include <windows.h>
 #  include <GL/glcorearb.h>
+/* <windows.h> defines these as empty macros; artworks use them as names. */
+#  undef near
+#  undef far
 
 #define SSGL_FUNCS(X) \
   X(PFNGLCLEARPROC, glClear) \
@@ -147,7 +150,39 @@
   X(PFNGLFRAMEBUFFERRENDERBUFFERPROC, glFramebufferRenderbuffer) \
   X(PFNGLCLEARBUFFERFVPROC, glClearBufferfv) \
   X(PFNGLCLEARBUFFERIVPROC, glClearBufferiv) \
-  X(PFNGLCLEARBUFFERUIVPROC, glClearBufferuiv)
+  X(PFNGLCLEARBUFFERUIVPROC, glClearBufferuiv) \
+  X(PFNGLCLEARBUFFERFIPROC, glClearBufferfi) \
+  X(PFNGLCLEARSTENCILPROC, glClearStencil) \
+  X(PFNGLSTENCILFUNCPROC, glStencilFunc) \
+  X(PFNGLSTENCILOPPROC, glStencilOp) \
+  X(PFNGLSTENCILMASKPROC, glStencilMask) \
+  X(PFNGLSTENCILFUNCSEPARATEPROC, glStencilFuncSeparate) \
+  X(PFNGLSTENCILOPSEPARATEPROC, glStencilOpSeparate) \
+  X(PFNGLISENABLEDPROC, glIsEnabled) \
+  X(PFNGLGETBOOLEANVPROC, glGetBooleanv) \
+  X(PFNGLPOINTSIZEPROC, glPointSize) \
+  X(PFNGLPOLYGONMODEPROC, glPolygonMode) \
+  X(PFNGLDRAWBUFFERPROC, glDrawBuffer) \
+  X(PFNGLDRAWRANGEELEMENTSPROC, glDrawRangeElements) \
+  X(PFNGLTEXPARAMETERIVPROC, glTexParameteriv) \
+  X(PFNGLTEXPARAMETERFVPROC, glTexParameterfv) \
+  X(PFNGLTEXIMAGE2DMULTISAMPLEPROC, glTexImage2DMultisample) \
+  X(PFNGLBINDFRAGDATALOCATIONPROC, glBindFragDataLocation) \
+  X(PFNGLGETACTIVEUNIFORMPROC, glGetActiveUniform) \
+  X(PFNGLUNIFORM2UIPROC, glUniform2ui) \
+  X(PFNGLUNIFORM3UIPROC, glUniform3ui) \
+  X(PFNGLUNIFORM4UIPROC, glUniform4ui) \
+  X(PFNGLUNIFORM2UIVPROC, glUniform2uiv) \
+  X(PFNGLUNIFORM3UIVPROC, glUniform3uiv) \
+  X(PFNGLUNIFORM4UIVPROC, glUniform4uiv) \
+  X(PFNGLVERTEXATTRIBI4IPROC, glVertexAttribI4i) \
+  X(PFNGLVERTEXATTRIBI4UIPROC, glVertexAttribI4ui) \
+  X(PFNGLGETTEXIMAGEPROC, glGetTexImage) \
+  X(PFNGLSAMPLECOVERAGEPROC, glSampleCoverage) \
+  X(PFNGLGENSAMPLERSPROC, glGenSamplers) \
+  X(PFNGLDELETESAMPLERSPROC, glDeleteSamplers) \
+  X(PFNGLBINDSAMPLERPROC, glBindSampler) \
+  X(PFNGLSAMPLERPARAMETERIPROC, glSamplerParameteri)
 
 #define X(type, name) extern type name;
 SSGL_FUNCS(X)

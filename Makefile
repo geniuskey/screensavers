@@ -5,7 +5,7 @@
 #   make ART=005-interference win   build a single artwork
 
 ARTS   := $(if $(ART),$(ART),$(notdir $(basename $(wildcard src/art/*.c))))
-CORE   := src/core/ss.c src/core/present.c src/core/ssgl.c
+CORE   := src/core/ss.c src/core/present.c src/core/ssgl.c src/core/c2d.c
 HDRS   := $(wildcard src/core/*.h)
 
 WINCC   ?= x86_64-w64-mingw32-gcc
