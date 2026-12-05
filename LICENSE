@@ -1,0 +1,47 @@
+GALLERY Screensavers
+Copyright (c) 2026 EUIYUN. All rights reserved.
+
+The screensavers in this repository are versions of the artworks presented
+by GALLERY (https://gallery.euiyun.com). The artworks, and the source code,
+shaders, texts and images in this repository that produce or depict them
+(together, the "Work"), are the property of EUIYUN.
+
+PERMISSION TO USE
+
+Anyone may, free of charge:
+
+  1. download the screensaver files (.scr) published at
+     https://github.com/geniuskey/screensavers/releases or
+     https://pages.euiyun.com/screensavers/, and install and use them on
+     their own computers, for any non-commercial or commercial purpose
+     that consists only of running them as screensavers; and
+
+  2. give unmodified copies of those files to others, free of charge,
+     provided this notice accompanies them.
+
+The source code is published for reference. Reading it, and building it
+for one's own use as in paragraph 1, is permitted.
+
+Except as stated above, no part of the Work may be copied, reproduced,
+modified, redistributed, sublicensed, sold, used commercially, or embedded
+in or made part of another product, service or website without the prior
+written permission of the copyright holder.
+
+Nothing in this notice is intended to restrict any use that is permitted
+without the copyright holder's permission under applicable copyright law,
+such as fair quotation or other statutory exceptions and limitations.
+
+THIRD-PARTY SOFTWARE
+
+The .scr files are built with mingw-w64 and statically link parts of its
+runtime and of GCC's libgcc. Those parts remain under their own licences:
+the mingw-w64 runtime licences (https://www.mingw-w64.org) and the GNU
+General Public License with the GCC Runtime Library Exception, version 3.1
+(https://www.gnu.org/licenses/gcc-exception-3.1.html), which permits
+distributing the resulting programs under terms of the author's choice.
+
+DISCLAIMER
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY ARISING FROM THE WORK OR ITS USE.

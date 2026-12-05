@@ -79,6 +79,10 @@
 [Releases](https://github.com/geniuskey/screensavers/releases)에서 받은 `.scr`(또는 직접 빌드한 `build/win/<번호>-<slug>.scr`)을 우클릭 → **설치**. 또는 `C:\Windows\System32`에 복사하면 화면 보호기 목록에 `GALLERY 005 · Interference`처럼 나온다.
 설정(품질, 변주 간격)은 모든 GALLERY 화면 보호기가 공유한다 (`HKCU\Software\EUIYUN\Gallery Screensaver`).
 
+## 라이선스
+
+All Rights Reserved — 작품 © 2026 EUIYUN. · by [Euiyun Lab](https://euiyun.com). 화면 보호기 파일은 누구나 무료로 받아 설치하고 쓸 수 있고, 수정하지 않은 사본은 무료로 나눠 줄 수 있다. 소스는 참고용으로 공개한다. 그 밖의 복제·수정·재배포·상업적 이용은 사전 허가가 필요하다. 자세한 내용은 [LICENSE](LICENSE).
+
 ## 빌드 (macOS / Linux)
 
 ```sh
