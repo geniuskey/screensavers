@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GALLERY Screensavers — 계산 예술 60점, Windows 화면 보호기로</title>
+  <meta name="description" content="GALLERY의 작품 60점을 Windows 화면 보호기로 옮겼다. 작품마다 120–180 KB짜리 네이티브 .scr 하나, 웹도 설치도 없이 그래픽 카드가 실시간으로 그린다.">
+  <link rel="canonical" href="https://pages.euiyun.com/screensavers/">
+  <meta name="theme-color" content="#0a0a0b">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GALLERY Screensavers">
+  <meta property="og:title" content="GALLERY Screensavers — 계산 예술 60점, Windows 화면 보호기로">
+  <meta property="og:description" content="작품마다 120–180 KB짜리 네이티브 .scr 하나. 웹도 설치도 없이 그래픽 카드가 실시간으로 그린다.">
+  <meta property="og:url" content="https://pages.euiyun.com/screensavers/">
+  <meta property="og:image" content="https://pages.euiyun.com/screensavers/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GALLERY Screensavers — Sixty works of computational art for Windows">
+  <meta name="twitter:image" content="https://pages.euiyun.com/screensavers/img/og.jpg">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Mono:wght@400&family=Inter:wght@300;400;500&family=Noto+Serif+KR:wght@300;400&display=swap">
+  <link rel="stylesheet" href="assets/site.css">
+  <script>
+    (function () {
+      var d = document.documentElement, l;
+      try { l = localStorage.getItem('lang'); } catch (e) {}
+      if (l !== 'ko' && l !== 'en') l = /^ko\b/i.test(navigator.language || '') ? 'ko' : 'en';
+      d.setAttribute('data-lang', l);
+      d.lang = l;
+      d.classList.add('js');
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "GALLERY Screensavers",
+    "description": "Sixty works of computational art from GALLERY as native Windows screensavers.",
+    "url": "https://pages.euiyun.com/screensavers/",
+    "image": "https://pages.euiyun.com/screensavers/img/og.jpg",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Windows",
+    "softwareVersion": "1.0.0",
+    "downloadUrl": "https://github.com/geniuskey/screensavers/releases/latest",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Organization", "name": "Euiyun Lab", "url": "https://euiyun.com" }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#collection"><span lang="ko">컬렉션으로 건너뛰기</span><span lang="en">Skip to the collection</span></a>
+
+  <header class="top" data-top>
+    <div class="top-inner">
+      <a class="brand" href="#top" aria-label="GALLERY Screensavers">
+        <span class="brand-mark">GALLERY</span>
+        <span class="brand-sub">Screensavers</span>
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#collection"><span lang="ko">컬렉션</span><span lang="en">Collection</span></a>
+        <a href="#install"><span lang="ko">설치</span><span lang="en">Install</span></a>
+        <a href="#specs"><span lang="ko">사양</span><span lang="en">Specifications</span></a>
+      </nav>
+      <div class="top-actions">
+        <div class="lang" role="group" aria-label="Language">
+          <button type="button" data-set-lang="ko" aria-pressed="true">KO</button>
+          <span aria-hidden="true">/</span>
+          <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="btn btn-line btn-sm" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-Screensavers-v1.0.0.zip" data-zip download>
+          <span lang="ko">받기</span><span lang="en">Download</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ─────────────────────────────── Hero ─────────────────────────────── -->
+    <section class="hero" id="top">
+      <div class="hero-art" aria-hidden="true">
+        <canvas class="hero-canvas" data-hero></canvas>
+      </div>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <p class="label hero-kicker rise" style="--d:.1s">
+          <span lang="ko">GALLERY · Windows 화면 보호기</span><span lang="en">GALLERY · Screensavers for Windows</span>
+        </p>
+        <h1 class="display hero-title rise" style="--d:.25s">
+          <span lang="ko">화면이 쉬는 동안에도,<br><em>작품은 계속된다.</em></span>
+          <span lang="en">While the screen rests,<br><em>the work goes on.</em></span>
+        </h1>
+        <p class="hero-sub rise" style="--d:.45s">
+          <span lang="ko">GALLERY의 작품 60점을 Windows 화면 보호기로 옮겼다. 작품 하나가 작은 파일 하나다. 웹도, 설치도 없이 당신의 그래픽 카드가 그 자리에서 그린다.</span>
+          <span lang="en">Sixty works from GALLERY, each its own Windows screensaver — one small native file, drawn live by your graphics card. No web view, nothing to install.</span>
+        </p>
+        <div class="hero-cta rise" style="--d:.6s">
+          <a class="btn btn-solid" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-Screensavers-v1.0.0.zip" data-zip download>
+            <svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+            <span class="btn-text"><span lang="ko">컬렉션 전체 받기</span><span lang="en">Download the collection</span></span>
+            <span class="btn-meta numeral"><span lang="ko">60점</span><span lang="en">60 works</span> · ZIP · <span data-zip-size>3.9 MB</span></span>
+          </a>
+          <a class="btn btn-ghost" href="#collection">
+            <span class="btn-text"><span lang="ko">작품 둘러보기</span><span lang="en">Browse the works</span></span>
+          </a>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <p class="wall" data-hero-label>
+          <span class="wall-dot" aria-hidden="true"></span>
+          <span class="numeral">005</span>
+          <span class="wall-title"><span lang="ko">간섭</span><span lang="en">Interference</span></span>
+          <span class="wall-sep" aria-hidden="true">—</span>
+          <span class="wall-var" data-hero-var><span lang="ko">기요셰</span><span lang="en">Guilloché</span></span>
+          <span class="wall-note"><span lang="ko">브라우저에서 실시간으로</span><span lang="en">drawn live in your browser</span></span>
+        </p>
+        <p class="numeral hero-ver">v<span data-version>1.0.0</span> · Windows 64-bit</p>
+      </div>
+      <a class="scroll-cue" href="#prelude" aria-label="Scroll"><span></span></a>
+    </section>
+
+    <!-- ───────────────────────────── Prelude ────────────────────────────── -->
+    <section class="prelude" id="prelude">
+      <div class="wrap">
+        <p class="statement display reveal">
+          <span lang="ko">GALLERY의 작품은 저마다 작은 기계다. 규칙 하나와 시드 하나가, 누구도 손으로 그리지 않은 그림을 그린다. 이제 그 기계들이 당신의 화면이 <em>고요해지는 자리</em>에서 돌아간다.</span>
+          <span lang="en">Every work in GALLERY is a small machine: a rule and a seed that draw what no hand has drawn. Now those machines keep running where your screen <em>falls quiet</em>.</span>
+        </p>
+        <ol class="pillars">
+          <li class="pillar reveal" style="--d:0s">
+            <span class="pillar-no">I</span>
+            <h2 class="pillar-title"><span lang="ko">오직 로컬에서</span><span lang="en">Entirely local</span></h2>
+            <p><span lang="ko">웹뷰도, 네트워크도, 런타임 설치도 없다. 작품 하나가 120–180 KB짜리 실행 파일 하나다. 정적으로 링크된 C와 OpenGL.</span><span lang="en">No web view, no network, no runtime to install. Each work is a single executable of 120–180 KB — statically linked C and OpenGL.</span></p>
+          </li>
+          <li class="pillar reveal" style="--d:.12s">
+            <span class="pillar-no">II</span>
+            <h2 class="pillar-title"><span lang="ko">원본 그대로</span><span lang="en">True to the original</span></h2>
+            <p><span lang="ko">갤러리와 같은 시드, 같은 팔레트, 같은 셰이더를 쓴다. 화면 보호기가 그리는 그림은 갤러리에 걸린 그 그림이다.</span><span lang="en">The same seeds, the same palettes, the same shaders as the gallery. What the screensaver draws is the picture on the gallery wall.</span></p>
+          </li>
+          <li class="pillar reveal" style="--d:.24s">
+            <span class="pillar-no">III</span>
+            <h2 class="pillar-title"><span lang="ko">큐레이션된 변주</span><span lang="en">Curated variations</span></h2>
+            <p><span lang="ko">작품마다 고른 변주를 차례로 보여 준다. 모니터마다 다른 변주로 시작하고, 느린 기기에서는 품질을 스스로 낮춘다.</span><span lang="en">Each work moves through its curated variations. Every monitor begins on a different one, and quality steps down by itself on slower machines.</span></p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────── Showcase ───────────────────────────── -->
+    <section class="showcase" id="screen" aria-labelledby="screen-title">
+      <div class="wrap">
+        <header class="sec-head reveal">
+          <p class="label"><span lang="ko">화면 위에서</span><span lang="en">On your screen</span></p>
+          <h2 class="display sec-title" id="screen-title">
+            <span lang="ko">변주에서 변주로,<br><em>검은색을 거쳐.</em></span>
+            <span lang="en">From variation to variation,<br><em>through black.</em></span>
+          </h2>
+          <p class="lede"><span lang="ko">정한 간격이 지나면 화면은 검은색으로 잠겼다가 다음 변주로 깨어난다. 모니터가 여럿이면 저마다 다른 변주로 시작한다.</span><span lang="en">When the interval you set has passed, the screen sinks into black and wakes on the next variation. With several monitors, each begins on a different one.</span></p>
+        </header>
+        <figure class="monitor reveal" data-showcase>
+          <div class="monitor-frame">
+            <div class="monitor-glass" data-slides></div>
+            <div class="monitor-sheen" aria-hidden="true"></div>
+          </div>
+          <div class="monitor-floor" aria-hidden="true"></div>
+          <figcaption class="monitor-cap">
+            <span class="numeral" data-cap-no>—</span>
+            <span class="cap-title" data-cap-title></span>
+            <span class="cap-progress" aria-hidden="true"><i data-cap-bar></i></span>
+            <span class="cap-note"><span lang="ko">화면 보호기가 직접 그린 1600 × 900 프레임</span><span lang="en">1600 × 900 frames rendered by the screensavers themselves</span></span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ──────────────────────────── Collection ──────────────────────────── -->
+    <section class="collection" id="collection" aria-labelledby="collection-title">
+      <div class="wrap">
+        <header class="sec-head sec-head-split reveal">
+          <div>
+            <p class="label"><span lang="ko">컬렉션</span><span lang="en">The Collection</span></p>
+            <h2 class="display sec-title" id="collection-title">
+              <span lang="ko">다섯 개의 방,<br><em>예순 점의 작품.</em></span>
+              <span lang="en">Sixty works<br><em>in five rooms.</em></span>
+            </h2>
+          </div>
+          <div class="sec-aside">
+            <p class="lede"><span lang="ko">작품을 열어 화면에 걸린 모습을 보거나, .scr 하나만 바로 받을 수 있다. 예순 점 모두를 원한다면 ZIP 하나로.</span><span lang="en">Open a work to see it on screen, or take its .scr straight away. Or take all sixty in a single ZIP.</span></p>
+            <a class="btn btn-line" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-Screensavers-v1.0.0.zip" data-zip download>
+              <svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+              <span class="btn-text"><span lang="ko">60점 전체 · ZIP</span><span lang="en">All sixty · ZIP</span></span>
+              <span class="btn-meta numeral" data-zip-size>3.9 MB</span>
+            </a>
+          </div>
+        </header>
+
+        <nav class="rooms" aria-label="Rooms" data-rooms>
+          <a href="#room-001"><span class="rooms-no">I</span><span lang="ko">질서와 혼돈</span><span lang="en">Order &amp; Chaos</span></a>
+          <a href="#room-002"><span class="rooms-no">II</span><span lang="ko">보이지 않는 힘</span><span lang="en">Invisible Forces</span></a>
+          <a href="#room-003"><span class="rooms-no">III</span><span lang="ko">선택과 탐색</span><span lang="en">Paths &amp; Decisions</span></a>
+          <a href="#room-004"><span class="rooms-no">IV</span><span lang="ko">성장과 진화</span><span lang="en">Growth &amp; Evolution</span></a>
+          <a href="#room-005"><span class="rooms-no">V</span><span lang="ko">빛과 물질</span><span lang="en">Light &amp; Matter</span></a>
+        </nav>
+
+        <div class="catalogue">
+      <!-- catalogue:start -->
+      <section class="chapter" id="room-001" aria-labelledby="room-001-title">
+        <header class="chapter-head reveal">
+          <span class="chapter-no">I</span>
+          <div>
+            <h3 class="chapter-title display" id="room-001-title"><span lang="ko">질서와 혼돈</span><span lang="en">Order &amp; Chaos</span></h3>
+            <p class="chapter-theme"><span lang="ko">단순한 규칙에서 복잡한 아름다움이 태어나는 과정.</span><span lang="en">How simple rules give birth to complex beauty.</span></p>
+          </div>
+          <span class="chapter-range numeral">001 — 012</span>
+        </header>
+        <ol class="works">
+        <li class="work reveal">
+          <a class="work-link" href="#001" data-work="001" aria-label="001 Strange Attractor · 기이한 끌개">
+            <span class="work-img"><img src="img/works/001.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">001</span>
+              <span class="work-title"><span lang="ko">기이한 끌개</span><span lang="en">Strange Attractor</span></span>
+              <span class="work-alt"><span lang="ko">Strange Attractor</span><span lang="en">기이한 끌개</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-001-Strange-Attractor.scr" download aria-label="Download GALLERY-001-Strange-Attractor.scr" title="GALLERY-001-Strange-Attractor.scr">
+            <span class="numeral">.scr · 152 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#002" data-work="002" aria-label="002 Invisible Currents · 보이지 않는 흐름">
+            <span class="work-img"><img src="img/works/002.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">002</span>
+              <span class="work-title"><span lang="ko">보이지 않는 흐름</span><span lang="en">Invisible Currents</span></span>
+              <span class="work-alt"><span lang="ko">Invisible Currents</span><span lang="en">보이지 않는 흐름</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-002-Invisible-Currents.scr" download aria-label="Download GALLERY-002-Invisible-Currents.scr" title="GALLERY-002-Invisible-Currents.scr">
+            <span class="numeral">.scr · 128 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#003" data-work="003" aria-label="003 The Living Pattern · 살아 있는 무늬">
+            <span class="work-img"><img src="img/works/003.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">003</span>
+              <span class="work-title"><span lang="ko">살아 있는 무늬</span><span lang="en">The Living Pattern</span></span>
+              <span class="work-alt"><span lang="ko">The Living Pattern</span><span lang="en">살아 있는 무늬</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-003-The-Living-Pattern.scr" download aria-label="Download GALLERY-003-The-Living-Pattern.scr" title="GALLERY-003-The-Living-Pattern.scr">
+            <span class="numeral">.scr · 133 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#004" data-work="004" aria-label="004 Golden Growth · 황금의 성장">
+            <span class="work-img"><img src="img/works/004.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">004</span>
+              <span class="work-title"><span lang="ko">황금의 성장</span><span lang="en">Golden Growth</span></span>
+              <span class="work-alt"><span lang="ko">Golden Growth</span><span lang="en">황금의 성장</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-004-Golden-Growth.scr" download aria-label="Download GALLERY-004-Golden-Growth.scr" title="GALLERY-004-Golden-Growth.scr">
+            <span class="numeral">.scr · 126 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#005" data-work="005" aria-label="005 Interference · 간섭">
+            <span class="work-img"><img src="img/works/005.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">005</span>
+              <span class="work-title"><span lang="ko">간섭</span><span lang="en">Interference</span></span>
+              <span class="work-alt"><span lang="ko">Interference</span><span lang="en">간섭</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-005-Interference.scr" download aria-label="Download GALLERY-005-Interference.scr" title="GALLERY-005-Interference.scr">
+            <span class="numeral">.scr · 120 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#006" data-work="006" aria-label="006 Drawing with Frequencies · 진동수로 그리기">
+            <span class="work-img"><img src="img/works/006.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">006</span>
+              <span class="work-title"><span lang="ko">진동수로 그리기</span><span lang="en">Drawing with Frequencies</span></span>
+              <span class="work-alt"><span lang="ko">Drawing with Frequencies</span><span lang="en">진동수로 그리기</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-006-Drawing-with-Frequencies.scr" download aria-label="Download GALLERY-006-Drawing-with-Frequencies.scr" title="GALLERY-006-Drawing-with-Frequencies.scr">
+            <span class="numeral">.scr · 147 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#007" data-work="007" aria-label="007 Territories · 영역">
+            <span class="work-img"><img src="img/works/007.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">007</span>
+              <span class="work-title"><span lang="ko">영역</span><span lang="en">Territories</span></span>
+              <span class="work-alt"><span lang="ko">Territories</span><span lang="en">영역</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-007-Territories.scr" download aria-label="Download GALLERY-007-Territories.scr" title="GALLERY-007-Territories.scr">
+            <span class="numeral">.scr · 146 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#008" data-work="008" aria-label="008 Infinite Boundary · 무한한 경계">
+            <span class="work-img"><img src="img/works/008.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">008</span>
+              <span class="work-title"><span lang="ko">무한한 경계</span><span lang="en">Infinite Boundary</span></span>
+              <span class="work-alt"><span lang="ko">Infinite Boundary</span><span lang="en">무한한 경계</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-008-Infinite-Boundary.scr" download aria-label="Download GALLERY-008-Infinite-Boundary.scr" title="GALLERY-008-Infinite-Boundary.scr">
+            <span class="numeral">.scr · 137 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#009" data-work="009" aria-label="009 Life from Nothing · 무에서 생명으로">
+            <span class="work-img"><img src="img/works/009.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">009</span>
+              <span class="work-title"><span lang="ko">무에서 생명으로</span><span lang="en">Life from Nothing</span></span>
+              <span class="work-alt"><span lang="ko">Life from Nothing</span><span lang="en">무에서 생명으로</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-009-Life-from-Nothing.scr" download aria-label="Download GALLERY-009-Life-from-Nothing.scr" title="GALLERY-009-Life-from-Nothing.scr">
+            <span class="numeral">.scr · 134 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#010" data-work="010" aria-label="010 Unpredictable Motion · 예측할 수 없는 운동">
+            <span class="work-img"><img src="img/works/010.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">010</span>
+              <span class="work-title"><span lang="ko">예측할 수 없는 운동</span><span lang="en">Unpredictable Motion</span></span>
+              <span class="work-alt"><span lang="ko">Unpredictable Motion</span><span lang="en">예측할 수 없는 운동</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-010-Unpredictable-Motion.scr" download aria-label="Download GALLERY-010-Unpredictable-Motion.scr" title="GALLERY-010-Unpredictable-Motion.scr">
+            <span class="numeral">.scr · 133 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#011" data-work="011" aria-label="011 Filling the Void · 공백을 채우다">
+            <span class="work-img"><img src="img/works/011.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">011</span>
+              <span class="work-title"><span lang="ko">공백을 채우다</span><span lang="en">Filling the Void</span></span>
+              <span class="work-alt"><span lang="ko">Filling the Void</span><span lang="en">공백을 채우다</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-011-Filling-the-Void.scr" download aria-label="Download GALLERY-011-Filling-the-Void.scr" title="GALLERY-011-Filling-the-Void.scr">
+            <span class="numeral">.scr · 138 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#012" data-work="012" aria-label="012 Collective Intelligence · 집단 지성">
+            <span class="work-img"><img src="img/works/012.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">012</span>
+              <span class="work-title"><span lang="ko">집단 지성</span><span lang="en">Collective Intelligence</span></span>
+              <span class="work-alt"><span lang="ko">Collective Intelligence</span><span lang="en">집단 지성</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-012-Collective-Intelligence.scr" download aria-label="Download GALLERY-012-Collective-Intelligence.scr" title="GALLERY-012-Collective-Intelligence.scr">
+            <span class="numeral">.scr · 146 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        </ol>
+      </section>
+
+      <section class="chapter" id="room-002" aria-labelledby="room-002-title">
+        <header class="chapter-head reveal">
+          <span class="chapter-no">II</span>
+          <div>
+            <h3 class="chapter-title display" id="room-002-title"><span lang="ko">보이지 않는 힘</span><span lang="en">Invisible Forces</span></h3>
+            <p class="chapter-theme"><span lang="ko">보이지 않는 것을, 그것이 움직이는 것으로 본다.</span><span lang="en">What cannot be seen, shown by what it moves.</span></p>
+          </div>
+          <span class="chapter-range numeral">013 — 024</span>
+        </header>
+        <ol class="works">
+        <li class="work reveal">
+          <a class="work-link" href="#013" data-work="013" aria-label="013 Lines of Force · 역선">
+            <span class="work-img"><img src="img/works/013.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">013</span>
+              <span class="work-title"><span lang="ko">역선</span><span lang="en">Lines of Force</span></span>
+              <span class="work-alt"><span lang="ko">Lines of Force</span><span lang="en">역선</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-013-Lines-of-Force.scr" download aria-label="Download GALLERY-013-Lines-of-Force.scr" title="GALLERY-013-Lines-of-Force.scr">
+            <span class="numeral">.scr · 129 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#014" data-work="014" aria-label="014 Celestial Mechanics · 천체의 운행">
+            <span class="work-img"><img src="img/works/014.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">014</span>
+              <span class="work-title"><span lang="ko">천체의 운행</span><span lang="en">Celestial Mechanics</span></span>
+              <span class="work-alt"><span lang="ko">Celestial Mechanics</span><span lang="en">천체의 운행</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-014-Celestial-Mechanics.scr" download aria-label="Download GALLERY-014-Celestial-Mechanics.scr" title="GALLERY-014-Celestial-Mechanics.scr">
+            <span class="numeral">.scr · 140 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#015" data-work="015" aria-label="015 Sound Made Visible · 보이는 소리">
+            <span class="work-img"><img src="img/works/015.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">015</span>
+              <span class="work-title"><span lang="ko">보이는 소리</span><span lang="en">Sound Made Visible</span></span>
+              <span class="work-alt"><span lang="ko">Sound Made Visible</span><span lang="en">보이는 소리</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-015-Sound-Made-Visible.scr" download aria-label="Download GALLERY-015-Sound-Made-Visible.scr" title="GALLERY-015-Sound-Made-Visible.scr">
+            <span class="numeral">.scr · 132 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#016" data-work="016" aria-label="016 Spontaneous Order · 저절로 생긴 질서">
+            <span class="work-img"><img src="img/works/016.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">016</span>
+              <span class="work-title"><span lang="ko">저절로 생긴 질서</span><span lang="en">Spontaneous Order</span></span>
+              <span class="work-alt"><span lang="ko">Spontaneous Order</span><span lang="en">저절로 생긴 질서</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-016-Spontaneous-Order.scr" download aria-label="Download GALLERY-016-Spontaneous-Order.scr" title="GALLERY-016-Spontaneous-Order.scr">
+            <span class="numeral">.scr · 131 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#017" data-work="017" aria-label="017 Three Magnets · 세 개의 자석">
+            <span class="work-img"><img src="img/works/017.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">017</span>
+              <span class="work-title"><span lang="ko">세 개의 자석</span><span lang="en">Three Magnets</span></span>
+              <span class="work-alt"><span lang="ko">Three Magnets</span><span lang="en">세 개의 자석</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-017-Three-Magnets.scr" download aria-label="Download GALLERY-017-Three-Magnets.scr" title="GALLERY-017-Three-Magnets.scr">
+            <span class="numeral">.scr · 137 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#018" data-work="018" aria-label="018 Captive Light · 붙잡힌 빛">
+            <span class="work-img"><img src="img/works/018.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">018</span>
+              <span class="work-title"><span lang="ko">붙잡힌 빛</span><span lang="en">Captive Light</span></span>
+              <span class="work-alt"><span lang="ko">Captive Light</span><span lang="en">붙잡힌 빛</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-018-Captive-Light.scr" download aria-label="Download GALLERY-018-Captive-Light.scr" title="GALLERY-018-Captive-Light.scr">
+            <span class="numeral">.scr · 166 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#019" data-work="019" aria-label="019 Rising Heat · 오르는 열">
+            <span class="work-img"><img src="img/works/019.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">019</span>
+              <span class="work-title"><span lang="ko">오르는 열</span><span lang="en">Rising Heat</span></span>
+              <span class="work-alt"><span lang="ko">Rising Heat</span><span lang="en">오르는 열</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-019-Rising-Heat.scr" download aria-label="Download GALLERY-019-Rising-Heat.scr" title="GALLERY-019-Rising-Heat.scr">
+            <span class="numeral">.scr · 145 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#020" data-work="020" aria-label="020 Bent Light · 휘어진 빛">
+            <span class="work-img"><img src="img/works/020.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">020</span>
+              <span class="work-title"><span lang="ko">휘어진 빛</span><span lang="en">Bent Light</span></span>
+              <span class="work-alt"><span lang="ko">Bent Light</span><span lang="en">휘어진 빛</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-020-Bent-Light.scr" download aria-label="Download GALLERY-020-Bent-Light.scr" title="GALLERY-020-Bent-Light.scr">
+            <span class="numeral">.scr · 133 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#021" data-work="021" aria-label="021 Attraction and Repulsion · 끌림과 밀침">
+            <span class="work-img"><img src="img/works/021.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">021</span>
+              <span class="work-title"><span lang="ko">끌림과 밀침</span><span lang="en">Attraction and Repulsion</span></span>
+              <span class="work-alt"><span lang="ko">Attraction and Repulsion</span><span lang="en">끌림과 밀침</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-021-Attraction-and-Repulsion.scr" download aria-label="Download GALLERY-021-Attraction-and-Repulsion.scr" title="GALLERY-021-Attraction-and-Repulsion.scr">
+            <span class="numeral">.scr · 141 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#022" data-work="022" aria-label="022 Restless Matter · 멈추지 않는 것">
+            <span class="work-img"><img src="img/works/022.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">022</span>
+              <span class="work-title"><span lang="ko">멈추지 않는 것</span><span lang="en">Restless Matter</span></span>
+              <span class="work-alt"><span lang="ko">Restless Matter</span><span lang="en">멈추지 않는 것</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-022-Restless-Matter.scr" download aria-label="Download GALLERY-022-Restless-Matter.scr" title="GALLERY-022-Restless-Matter.scr">
+            <span class="numeral">.scr · 139 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#023" data-work="023" aria-label="023 Least Area · 가장 작은 넓이">
+            <span class="work-img"><img src="img/works/023.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">023</span>
+              <span class="work-title"><span lang="ko">가장 작은 넓이</span><span lang="en">Least Area</span></span>
+              <span class="work-alt"><span lang="ko">Least Area</span><span lang="en">가장 작은 넓이</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-023-Least-Area.scr" download aria-label="Download GALLERY-023-Least-Area.scr" title="GALLERY-023-Least-Area.scr">
+            <span class="numeral">.scr · 177 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#024" data-work="024" aria-label="024 Tides · 조석">
+            <span class="work-img"><img src="img/works/024.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">024</span>
+              <span class="work-title"><span lang="ko">조석</span><span lang="en">Tides</span></span>
+              <span class="work-alt"><span lang="ko">Tides</span><span lang="en">조석</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-024-Tides.scr" download aria-label="Download GALLERY-024-Tides.scr" title="GALLERY-024-Tides.scr">
+            <span class="numeral">.scr · 133 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        </ol>
+      </section>
+
+      <section class="chapter" id="room-003" aria-labelledby="room-003-title">
+        <header class="chapter-head reveal">
+          <span class="chapter-no">III</span>
+          <div>
+            <h3 class="chapter-title display" id="room-003-title"><span lang="ko">선택과 탐색</span><span lang="en">Paths &amp; Decisions</span></h3>
+            <p class="chapter-theme"><span lang="ko">길은 고르지 않은 모든 것이 남긴 자리다.</span><span lang="en">A path is what remains of everything that was not chosen.</span></p>
+          </div>
+          <span class="chapter-range numeral">025 — 036</span>
+        </header>
+        <ol class="works">
+        <li class="work reveal">
+          <a class="work-link" href="#025" data-work="025" aria-label="025 The Shortest Way · 가장 짧은 길">
+            <span class="work-img"><img src="img/works/025.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">025</span>
+              <span class="work-title"><span lang="ko">가장 짧은 길</span><span lang="en">The Shortest Way</span></span>
+              <span class="work-alt"><span lang="ko">The Shortest Way</span><span lang="en">가장 짧은 길</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-025-The-Shortest-Way.scr" download aria-label="Download GALLERY-025-The-Shortest-Way.scr" title="GALLERY-025-The-Shortest-Way.scr">
+            <span class="numeral">.scr · 150 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#026" data-work="026" aria-label="026 Erased Wanderings · 지워진 헤맴">
+            <span class="work-img"><img src="img/works/026.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">026</span>
+              <span class="work-title"><span lang="ko">지워진 헤맴</span><span lang="en">Erased Wanderings</span></span>
+              <span class="work-alt"><span lang="ko">Erased Wanderings</span><span lang="en">지워진 헤맴</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-026-Erased-Wanderings.scr" download aria-label="Download GALLERY-026-Erased-Wanderings.scr" title="GALLERY-026-Erased-Wanderings.scr">
+            <span class="numeral">.scr · 140 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#027" data-work="027" aria-label="027 The Round Trip · 한 바퀴">
+            <span class="work-img"><img src="img/works/027.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">027</span>
+              <span class="work-title"><span lang="ko">한 바퀴</span><span lang="en">The Round Trip</span></span>
+              <span class="work-alt"><span lang="ko">The Round Trip</span><span lang="en">한 바퀴</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-027-The-Round-Trip.scr" download aria-label="Download GALLERY-027-The-Round-Trip.scr" title="GALLERY-027-The-Round-Trip.scr">
+            <span class="numeral">.scr · 160 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#028" data-work="028" aria-label="028 Worn Paths · 닳은 길">
+            <span class="work-img"><img src="img/works/028.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">028</span>
+              <span class="work-title"><span lang="ko">닳은 길</span><span lang="en">Worn Paths</span></span>
+              <span class="work-alt"><span lang="ko">Worn Paths</span><span lang="en">닳은 길</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-028-Worn-Paths.scr" download aria-label="Download GALLERY-028-Worn-Paths.scr" title="GALLERY-028-Worn-Paths.scr">
+            <span class="numeral">.scr · 139 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#029" data-work="029" aria-label="029 Left or Right · 왼쪽 아니면 오른쪽">
+            <span class="work-img"><img src="img/works/029.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">029</span>
+              <span class="work-title"><span lang="ko">왼쪽 아니면 오른쪽</span><span lang="en">Left or Right</span></span>
+              <span class="work-alt"><span lang="ko">Left or Right</span><span lang="en">왼쪽 아니면 오른쪽</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-029-Left-or-Right.scr" download aria-label="Download GALLERY-029-Left-or-Right.scr" title="GALLERY-029-Left-or-Right.scr">
+            <span class="numeral">.scr · 140 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#030" data-work="030" aria-label="030 The Way Down · 내려가는 길">
+            <span class="work-img"><img src="img/works/030.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">030</span>
+              <span class="work-title"><span lang="ko">내려가는 길</span><span lang="en">The Way Down</span></span>
+              <span class="work-alt"><span lang="ko">The Way Down</span><span lang="en">내려가는 길</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-030-The-Way-Down.scr" download aria-label="Download GALLERY-030-The-Way-Down.scr" title="GALLERY-030-The-Way-Down.scr">
+            <span class="numeral">.scr · 134 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#031" data-work="031" aria-label="031 In Order · 차례">
+            <span class="work-img"><img src="img/works/031.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">031</span>
+              <span class="work-title"><span lang="ko">차례</span><span lang="en">In Order</span></span>
+              <span class="work-alt"><span lang="ko">In Order</span><span lang="en">차례</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-031-In-Order.scr" download aria-label="Download GALLERY-031-In-Order.scr" title="GALLERY-031-In-Order.scr">
+            <span class="numeral">.scr · 146 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#032" data-work="032" aria-label="032 Reaching · 뻗는 가지">
+            <span class="work-img"><img src="img/works/032.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">032</span>
+              <span class="work-title"><span lang="ko">뻗는 가지</span><span lang="en">Reaching</span></span>
+              <span class="work-alt"><span lang="ko">Reaching</span><span lang="en">뻗는 가지</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-032-Reaching.scr" download aria-label="Download GALLERY-032-Reaching.scr" title="GALLERY-032-Reaching.scr">
+            <span class="numeral">.scr · 152 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#033" data-work="033" aria-label="033 A Way Through · 건너가는 길">
+            <span class="work-img"><img src="img/works/033.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">033</span>
+              <span class="work-title"><span lang="ko">건너가는 길</span><span lang="en">A Way Through</span></span>
+              <span class="work-alt"><span lang="ko">A Way Through</span><span lang="en">건너가는 길</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-033-A-Way-Through.scr" download aria-label="Download GALLERY-033-A-Way-Through.scr" title="GALLERY-033-A-Way-Through.scr">
+            <span class="numeral">.scr · 138 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#034" data-work="034" aria-label="034 The Tour of the Knight · 기사의 여행">
+            <span class="work-img"><img src="img/works/034.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">034</span>
+              <span class="work-title"><span lang="ko">기사의 여행</span><span lang="en">The Tour of the Knight</span></span>
+              <span class="work-alt"><span lang="ko">The Tour of the Knight</span><span lang="en">기사의 여행</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-034-The-Tour-of-the-Knight.scr" download aria-label="Download GALLERY-034-The-Tour-of-the-Knight.scr" title="GALLERY-034-The-Tour-of-the-Knight.scr">
+            <span class="numeral">.scr · 135 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#035" data-work="035" aria-label="035 Trial and Error · 시행착오">
+            <span class="work-img"><img src="img/works/035.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">035</span>
+              <span class="work-title"><span lang="ko">시행착오</span><span lang="en">Trial and Error</span></span>
+              <span class="work-alt"><span lang="ko">Trial and Error</span><span lang="en">시행착오</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-035-Trial-and-Error.scr" download aria-label="Download GALLERY-035-Trial-and-Error.scr" title="GALLERY-035-Trial-and-Error.scr">
+            <span class="numeral">.scr · 161 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#036" data-work="036" aria-label="036 Hailstones · 우박수">
+            <span class="work-img"><img src="img/works/036.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">036</span>
+              <span class="work-title"><span lang="ko">우박수</span><span lang="en">Hailstones</span></span>
+              <span class="work-alt"><span lang="ko">Hailstones</span><span lang="en">우박수</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-036-Hailstones.scr" download aria-label="Download GALLERY-036-Hailstones.scr" title="GALLERY-036-Hailstones.scr">
+            <span class="numeral">.scr · 137 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        </ol>
+      </section>
+
+      <section class="chapter" id="room-004" aria-labelledby="room-004-title">
+        <header class="chapter-head reveal">
+          <span class="chapter-no">IV</span>
+          <div>
+            <h3 class="chapter-title display" id="room-004-title"><span lang="ko">성장과 진화</span><span lang="en">Growth &amp; Evolution</span></h3>
+            <p class="chapter-theme"><span lang="ko">자라는 것은 어떤 모양이 될지 듣지 못한다.</span><span lang="en">Nothing that grows is told what shape to take.</span></p>
+          </div>
+          <span class="chapter-range numeral">037 — 048</span>
+        </header>
+        <ol class="works">
+        <li class="work reveal">
+          <a class="work-link" href="#037" data-work="037" aria-label="037 Accretion · 붙어 자라는 것">
+            <span class="work-img"><img src="img/works/037.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">037</span>
+              <span class="work-title"><span lang="ko">붙어 자라는 것</span><span lang="en">Accretion</span></span>
+              <span class="work-alt"><span lang="ko">Accretion</span><span lang="en">붙어 자라는 것</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-037-Accretion.scr" download aria-label="Download GALLERY-037-Accretion.scr" title="GALLERY-037-Accretion.scr">
+            <span class="numeral">.scr · 141 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#038" data-work="038" aria-label="038 Six-Fold · 여섯 갈래">
+            <span class="work-img"><img src="img/works/038.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">038</span>
+              <span class="work-title"><span lang="ko">여섯 갈래</span><span lang="en">Six-Fold</span></span>
+              <span class="work-alt"><span lang="ko">Six-Fold</span><span lang="en">여섯 갈래</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-038-Six-Fold.scr" download aria-label="Download GALLERY-038-Six-Fold.scr" title="GALLERY-038-Six-Fold.scr">
+            <span class="numeral">.scr · 134 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#039" data-work="039" aria-label="039 The Grammar of Plants · 풀의 문법">
+            <span class="work-img"><img src="img/works/039.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">039</span>
+              <span class="work-title"><span lang="ko">풀의 문법</span><span lang="en">The Grammar of Plants</span></span>
+              <span class="work-alt"><span lang="ko">The Grammar of Plants</span><span lang="en">풀의 문법</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-039-The-Grammar-of-Plants.scr" download aria-label="Download GALLERY-039-The-Grammar-of-Plants.scr" title="GALLERY-039-The-Grammar-of-Plants.scr">
+            <span class="numeral">.scr · 172 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#040" data-work="040" aria-label="040 Veins · 잎맥">
+            <span class="work-img"><img src="img/works/040.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">040</span>
+              <span class="work-title"><span lang="ko">잎맥</span><span lang="en">Veins</span></span>
+              <span class="work-alt"><span lang="ko">Veins</span><span lang="en">잎맥</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-040-Veins.scr" download aria-label="Download GALLERY-040-Veins.scr" title="GALLERY-040-Veins.scr">
+            <span class="numeral">.scr · 154 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#041" data-work="041" aria-label="041 Folding · 주름">
+            <span class="work-img"><img src="img/works/041.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">041</span>
+              <span class="work-title"><span lang="ko">주름</span><span lang="en">Folding</span></span>
+              <span class="work-alt"><span lang="ko">Folding</span><span lang="en">주름</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-041-Folding.scr" download aria-label="Download GALLERY-041-Folding.scr" title="GALLERY-041-Folding.scr">
+            <span class="numeral">.scr · 139 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#042" data-work="042" aria-label="042 The Shell · 조개">
+            <span class="work-img"><img src="img/works/042.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">042</span>
+              <span class="work-title"><span lang="ko">조개</span><span lang="en">The Shell</span></span>
+              <span class="work-alt"><span lang="ko">The Shell</span><span lang="en">조개</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-042-The-Shell.scr" download aria-label="Download GALLERY-042-The-Shell.scr" title="GALLERY-042-The-Shell.scr">
+            <span class="numeral">.scr · 169 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#043" data-work="043" aria-label="043 Colony · 군체">
+            <span class="work-img"><img src="img/works/043.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">043</span>
+              <span class="work-title"><span lang="ko">군체</span><span lang="en">Colony</span></span>
+              <span class="work-alt"><span lang="ko">Colony</span><span lang="en">군체</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-043-Colony.scr" download aria-label="Download GALLERY-043-Colony.scr" title="GALLERY-043-Colony.scr">
+            <span class="numeral">.scr · 130 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#044" data-work="044" aria-label="044 Without a Mind · 마음 없이">
+            <span class="work-img"><img src="img/works/044.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">044</span>
+              <span class="work-title"><span lang="ko">마음 없이</span><span lang="en">Without a Mind</span></span>
+              <span class="work-alt"><span lang="ko">Without a Mind</span><span lang="en">마음 없이</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-044-Without-a-Mind.scr" download aria-label="Download GALLERY-044-Without-a-Mind.scr" title="GALLERY-044-Without-a-Mind.scr">
+            <span class="numeral">.scr · 132 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#045" data-work="045" aria-label="045 Three Rivals · 세 맞수">
+            <span class="work-img"><img src="img/works/045.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">045</span>
+              <span class="work-title"><span lang="ko">세 맞수</span><span lang="en">Three Rivals</span></span>
+              <span class="work-alt"><span lang="ko">Three Rivals</span><span lang="en">세 맞수</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-045-Three-Rivals.scr" download aria-label="Download GALLERY-045-Three-Rivals.scr" title="GALLERY-045-Three-Rivals.scr">
+            <span class="numeral">.scr · 131 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#046" data-work="046" aria-label="046 Drift · 부동">
+            <span class="work-img"><img src="img/works/046.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">046</span>
+              <span class="work-title"><span lang="ko">부동</span><span lang="en">Drift</span></span>
+              <span class="work-alt"><span lang="ko">Drift</span><span lang="en">부동</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-046-Drift.scr" download aria-label="Download GALLERY-046-Drift.scr" title="GALLERY-046-Drift.scr">
+            <span class="numeral">.scr · 130 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#047" data-work="047" aria-label="047 Common Descent · 공통 조상">
+            <span class="work-img"><img src="img/works/047.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">047</span>
+              <span class="work-title"><span lang="ko">공통 조상</span><span lang="en">Common Descent</span></span>
+              <span class="work-alt"><span lang="ko">Common Descent</span><span lang="en">공통 조상</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-047-Common-Descent.scr" download aria-label="Download GALLERY-047-Common-Descent.scr" title="GALLERY-047-Common-Descent.scr">
+            <span class="numeral">.scr · 133 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#048" data-work="048" aria-label="048 Canopy · 숲지붕">
+            <span class="work-img"><img src="img/works/048.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">048</span>
+              <span class="work-title"><span lang="ko">숲지붕</span><span lang="en">Canopy</span></span>
+              <span class="work-alt"><span lang="ko">Canopy</span><span lang="en">숲지붕</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-048-Canopy.scr" download aria-label="Download GALLERY-048-Canopy.scr" title="GALLERY-048-Canopy.scr">
+            <span class="numeral">.scr · 139 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        </ol>
+      </section>
+
+      <section class="chapter" id="room-005" aria-labelledby="room-005-title">
+        <header class="chapter-head reveal">
+          <span class="chapter-no">V</span>
+          <div>
+            <h3 class="chapter-title display" id="room-005-title"><span lang="ko">빛과 물질</span><span lang="en">Light &amp; Matter</span></h3>
+            <p class="chapter-theme"><span lang="ko">빛은 무언가에 닿은 자리에서만 보인다.</span><span lang="en">Light is seen only where it meets something.</span></p>
+          </div>
+          <span class="chapter-range numeral">049 — 060</span>
+        </header>
+        <ol class="works">
+        <li class="work reveal">
+          <a class="work-link" href="#049" data-work="049" aria-label="049 Nets of Light · 빛의 그물">
+            <span class="work-img"><img src="img/works/049.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">049</span>
+              <span class="work-title"><span lang="ko">빛의 그물</span><span lang="en">Nets of Light</span></span>
+              <span class="work-alt"><span lang="ko">Nets of Light</span><span lang="en">빛의 그물</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-049-Nets-of-Light.scr" download aria-label="Download GALLERY-049-Nets-of-Light.scr" title="GALLERY-049-Nets-of-Light.scr">
+            <span class="numeral">.scr · 140 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#050" data-work="050" aria-label="050 The Bow · 무지개">
+            <span class="work-img"><img src="img/works/050.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">050</span>
+              <span class="work-title"><span lang="ko">무지개</span><span lang="en">The Bow</span></span>
+              <span class="work-alt"><span lang="ko">The Bow</span><span lang="en">무지개</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-050-The-Bow.scr" download aria-label="Download GALLERY-050-The-Bow.scr" title="GALLERY-050-The-Bow.scr">
+            <span class="numeral">.scr · 136 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#051" data-work="051" aria-label="051 Through Stone · 돌 속의 빛">
+            <span class="work-img"><img src="img/works/051.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">051</span>
+              <span class="work-title"><span lang="ko">돌 속의 빛</span><span lang="en">Through Stone</span></span>
+              <span class="work-alt"><span lang="ko">Through Stone</span><span lang="en">돌 속의 빛</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-051-Through-Stone.scr" download aria-label="Download GALLERY-051-Through-Stone.scr" title="GALLERY-051-Through-Stone.scr">
+            <span class="numeral">.scr · 139 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#052" data-work="052" aria-label="052 The Edge of Shadow · 그림자의 가장자리">
+            <span class="work-img"><img src="img/works/052.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">052</span>
+              <span class="work-title"><span lang="ko">그림자의 가장자리</span><span lang="en">The Edge of Shadow</span></span>
+              <span class="work-alt"><span lang="ko">The Edge of Shadow</span><span lang="en">그림자의 가장자리</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-052-The-Edge-of-Shadow.scr" download aria-label="Download GALLERY-052-The-Edge-of-Shadow.scr" title="GALLERY-052-The-Edge-of-Shadow.scr">
+            <span class="numeral">.scr · 141 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#053" data-work="053" aria-label="053 One at a Time · 한 번에 하나">
+            <span class="work-img"><img src="img/works/053.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">053</span>
+              <span class="work-title"><span lang="ko">한 번에 하나</span><span lang="en">One at a Time</span></span>
+              <span class="work-alt"><span lang="ko">One at a Time</span><span lang="en">한 번에 하나</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-053-One-at-a-Time.scr" download aria-label="Download GALLERY-053-One-at-a-Time.scr" title="GALLERY-053-One-at-a-Time.scr">
+            <span class="numeral">.scr · 133 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#054" data-work="054" aria-label="054 Under Strain · 눌린 유리">
+            <span class="work-img"><img src="img/works/054.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">054</span>
+              <span class="work-title"><span lang="ko">눌린 유리</span><span lang="en">Under Strain</span></span>
+              <span class="work-alt"><span lang="ko">Under Strain</span><span lang="en">눌린 유리</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-054-Under-Strain.scr" download aria-label="Download GALLERY-054-Under-Strain.scr" title="GALLERY-054-Under-Strain.scr">
+            <span class="numeral">.scr · 135 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#055" data-work="055" aria-label="055 Incandescence · 백열">
+            <span class="work-img"><img src="img/works/055.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">055</span>
+              <span class="work-title"><span lang="ko">백열</span><span lang="en">Incandescence</span></span>
+              <span class="work-alt"><span lang="ko">Incandescence</span><span lang="en">백열</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-055-Incandescence.scr" download aria-label="Download GALLERY-055-Incandescence.scr" title="GALLERY-055-Incandescence.scr">
+            <span class="numeral">.scr · 139 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#056" data-work="056" aria-label="056 The Colour of Air · 공기의 빛깔">
+            <span class="work-img"><img src="img/works/056.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">056</span>
+              <span class="work-title"><span lang="ko">공기의 빛깔</span><span lang="en">The Colour of Air</span></span>
+              <span class="work-alt"><span lang="ko">The Colour of Air</span><span lang="en">공기의 빛깔</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-056-The-Colour-of-Air.scr" download aria-label="Download GALLERY-056-The-Colour-of-Air.scr" title="GALLERY-056-The-Colour-of-Air.scr">
+            <span class="numeral">.scr · 139 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#057" data-work="057" aria-label="057 Where the Electron Is · 전자가 있는 곳">
+            <span class="work-img"><img src="img/works/057.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">057</span>
+              <span class="work-title"><span lang="ko">전자가 있는 곳</span><span lang="en">Where the Electron Is</span></span>
+              <span class="work-alt"><span lang="ko">Where the Electron Is</span><span lang="en">전자가 있는 곳</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-057-Where-the-Electron-Is.scr" download aria-label="Download GALLERY-057-Where-the-Electron-Is.scr" title="GALLERY-057-Where-the-Electron-Is.scr">
+            <span class="numeral">.scr · 140 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#058" data-work="058" aria-label="058 Cut Stone · 깎은 돌">
+            <span class="work-img"><img src="img/works/058.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">058</span>
+              <span class="work-title"><span lang="ko">깎은 돌</span><span lang="en">Cut Stone</span></span>
+              <span class="work-alt"><span lang="ko">Cut Stone</span><span lang="en">깎은 돌</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-058-Cut-Stone.scr" download aria-label="Download GALLERY-058-Cut-Stone.scr" title="GALLERY-058-Cut-Stone.scr">
+            <span class="numeral">.scr · 141 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#059" data-work="059" aria-label="059 The Wave Enters Glass · 유리에 든 파동">
+            <span class="work-img"><img src="img/works/059.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">059</span>
+              <span class="work-title"><span lang="ko">유리에 든 파동</span><span lang="en">The Wave Enters Glass</span></span>
+              <span class="work-alt"><span lang="ko">The Wave Enters Glass</span><span lang="en">유리에 든 파동</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-059-The-Wave-Enters-Glass.scr" download aria-label="Download GALLERY-059-The-Wave-Enters-Glass.scr" title="GALLERY-059-The-Wave-Enters-Glass.scr">
+            <span class="numeral">.scr · 140 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        <li class="work reveal">
+          <a class="work-link" href="#060" data-work="060" aria-label="060 Every Path · 모든 길">
+            <span class="work-img"><img src="img/works/060.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+            <span class="work-cap">
+              <span class="work-no numeral">060</span>
+              <span class="work-title"><span lang="ko">모든 길</span><span lang="en">Every Path</span></span>
+              <span class="work-alt"><span lang="ko">Every Path</span><span lang="en">모든 길</span></span>
+            </span>
+          </a>
+          <a class="work-dl" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-060-Every-Path.scr" download aria-label="Download GALLERY-060-Every-Path.scr" title="GALLERY-060-Every-Path.scr">
+            <span class="numeral">.scr · 147 KB</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+          </a>
+        </li>
+        </ol>
+      </section>
+      <!-- catalogue:end -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────────────────────────── Installation ────────────────────────── -->
+    <section class="install" id="install" aria-labelledby="install-title">
+      <div class="wrap">
+        <header class="sec-head reveal">
+          <p class="label"><span lang="ko">설치</span><span lang="en">Installation</span></p>
+          <h2 class="display sec-title" id="install-title">
+            <span lang="ko">세 번의 손짓이면<br><em>충분하다.</em></span>
+            <span lang="en">Three gestures,<br><em>and it is yours.</em></span>
+          </h2>
+        </header>
+        <ol class="steps">
+          <li class="step reveal" style="--d:0s">
+            <span class="step-no numeral">01</span>
+            <h3 class="step-title display"><span lang="ko">받기</span><span lang="en">Download</span></h3>
+            <p><span lang="ko">원하는 작품의 <code>.scr</code> 파일 하나, 또는 60점이 모두 든 ZIP을 받는다.</span><span lang="en">Take a single work’s <code>.scr</code>, or the ZIP with all sixty.</span></p>
+          </li>
+          <li class="step reveal" style="--d:.12s">
+            <span class="step-no numeral">02</span>
+            <h3 class="step-title display"><span lang="ko">설치</span><span lang="en">Install</span></h3>
+            <p><span lang="ko">파일을 우클릭하고 <b>설치</b>를 누른다. 여러 점을 한꺼번에 넣으려면 ZIP을 풀어 <code>C:\Windows\System32</code>에 복사한다. 목록에는 <i>GALLERY 005 · Interference</i>처럼 나타난다.</span><span lang="en">Right-click the file and choose <b>Install</b>. For several at once, unzip and copy them to <code>C:\Windows\System32</code>. They appear in the list as <i>GALLERY 005 · Interference</i>.</span></p>
+          </li>
+          <li class="step reveal" style="--d:.24s">
+            <span class="step-no numeral">03</span>
+            <h3 class="step-title display"><span lang="ko">설정</span><span lang="en">Configure</span></h3>
+            <p><span lang="ko">화면 보호기 설정에서 품질과 변주 간격을 고른다. 모든 GALLERY 화면 보호기가 이 설정을 함께 쓴다.</span><span lang="en">In Screen Saver Settings, choose the quality and how long each variation stays. Every GALLERY screensaver shares these settings.</span></p>
+          </li>
+        </ol>
+        <aside class="note reveal">
+          <span class="note-mark" aria-hidden="true">※</span>
+          <p><span lang="ko">코드 서명이 없는 파일이라 SmartScreen이 경고할 수 있다. <b>추가 정보 → 실행</b>을 누르면 된다. OpenGL 3.3 이상을 지원하는 그래픽이 필요하다.</span><span lang="en">The files are not code-signed, so SmartScreen may warn you: choose <b>More info → Run anyway</b>. A graphics card with OpenGL 3.3 or later is required.</span></p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ─────────────────────────── Specifications ───────────────────────── -->
+    <section class="specs" id="specs" aria-labelledby="specs-title">
+      <div class="wrap specs-grid">
+        <header class="sec-head reveal">
+          <p class="label"><span lang="ko">사양</span><span lang="en">Specifications</span></p>
+          <h2 class="display sec-title" id="specs-title">
+            <span lang="ko">작은 파일,<br><em>정확한 그림.</em></span>
+            <span lang="en">Small files,<br><em>exact pictures.</em></span>
+          </h2>
+          <p class="lede"><span lang="ko">시계의 무브먼트처럼, 보이지 않는 곳까지 정성을 들였다.</span><span lang="en">Like a watch movement, finished even where no one looks.</span></p>
+        </header>
+        <dl class="spec reveal">
+          <div><dt><span lang="ko">형식</span><span lang="en">Format</span></dt><dd><span lang="ko">Windows 화면 보호기 (.scr), 작품당 하나</span><span lang="en">Windows screensaver (.scr), one per work</span></dd></div>
+          <div><dt><span lang="ko">크기</span><span lang="en">Size</span></dt><dd><span lang="ko">작품당 120–180 KB · 전체 ZIP <span data-zip-size>3.9 MB</span></span><span lang="en">120–180 KB per work · <span data-zip-size>3.9 MB</span> for all sixty</span></dd></div>
+          <div><dt><span lang="ko">그리기</span><span lang="en">Rendering</span></dt><dd><span lang="ko">OpenGL 3.3 · GLSL, GPU에서 실시간으로</span><span lang="en">OpenGL 3.3 · GLSL, live on the GPU</span></dd></div>
+          <div><dt><span lang="ko">의존성</span><span lang="en">Dependencies</span></dt><dd><span lang="ko">없음. 정적 링크 — 웹뷰·런타임·네트워크가 필요 없다</span><span lang="en">None. Statically linked — no web view, runtime or network</span></dd></div>
+          <div><dt><span lang="ko">충실도</span><span lang="en">Fidelity</span></dt><dd><span lang="ko">갤러리와 같은 시드 RNG(sfc32), OKLab 팔레트, 고정 스텝 러너, 원본 GLSL</span><span lang="en">The gallery’s seeded RNG (sfc32), OKLab palettes, fixed-step runner and original GLSL</span></dd></div>
+          <div><dt><span lang="ko">디스플레이</span><span lang="en">Displays</span></dt><dd><span lang="ko">멀티 모니터 — 모니터마다 다른 변주</span><span lang="en">Multi-monitor — a different variation on each</span></dd></div>
+          <div><dt><span lang="ko">품질</span><span lang="en">Quality</span></dt><dd><span lang="ko">자동(느리면 한 단계씩 낮춤) 또는 수동</span><span lang="en">Automatic (steps down when slow) or manual</span></dd></div>
+          <div><dt><span lang="ko">요구 사항</span><span lang="en">Requirements</span></dt><dd><span lang="ko">Windows 64비트 · OpenGL 3.3 이상</span><span lang="en">64-bit Windows · OpenGL 3.3 or later</span></dd></div>
+          <div><dt><span lang="ko">버전</span><span lang="en">Version</span></dt><dd class="numeral"><span data-version>1.0.0</span> · <span data-published>2026-12-05</span></dd></div>
+          <div><dt><span lang="ko">소스</span><span lang="en">Source</span></dt><dd><a class="link" href="https://github.com/geniuskey/screensavers">github.com/geniuskey/screensavers</a> <span class="faint">— C · Win32 · OpenGL</span></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────── Finale ─────────────────────────────── -->
+    <section class="finale" aria-labelledby="finale-title">
+      <div class="finale-art" aria-hidden="true"></div>
+      <div class="wrap finale-inner reveal">
+        <p class="label numeral">v<span data-version>1.0.0</span></p>
+        <h2 class="display finale-title" id="finale-title">
+          <span lang="ko">화면이 쉴 때,<br><em>작품 한 점을.</em></span>
+          <span lang="en">When the screen rests,<br><em>let it rest on art.</em></span>
+        </h2>
+        <div class="hero-cta finale-cta">
+          <a class="btn btn-solid" href="https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-Screensavers-v1.0.0.zip" data-zip download>
+            <svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+            <span class="btn-text"><span lang="ko">컬렉션 전체 받기</span><span lang="en">Download the collection</span></span>
+            <span class="btn-meta numeral">ZIP · <span data-zip-size>3.9 MB</span></span>
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/geniuskey/screensavers/releases">
+            <span class="btn-text"><span lang="ko">모든 릴리스</span><span lang="en">All releases</span></span>
+            <svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5 8.5 3.5M4 3.5h4.5V8"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <div class="foot-brand">
+        <span class="brand-mark">GALLERY</span>
+        <p><span lang="ko">계산의 예술 —</span><span lang="en">The Art of Computation —</span> <a class="link" href="https://gallery.euiyun.com">gallery.euiyun.com</a></p>
+      </div>
+      <nav class="foot-links" aria-label="Links">
+        <a class="link" href="https://gallery.euiyun.com">GALLERY</a>
+        <a class="link" href="https://github.com/geniuskey/screensavers">GitHub</a>
+        <a class="link" href="https://github.com/geniuskey/screensavers/releases">Releases</a>
+      </nav>
+      <div class="foot-legal">
+        <p><span lang="ko">작품</span><span lang="en">Works</span> © 2026 EUIYUN.</p>
+        <p><span lang="ko">사이트</span><span lang="en">Site</span> © 2026 <a class="link" href="https://euiyun.com">Euiyun Lab</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <dialog class="detail" data-detail aria-labelledby="detail-title">
+    <div class="detail-inner">
+      <button class="detail-close" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12"/></svg>
+      </button>
+      <figure class="detail-screen">
+        <div class="detail-glass"><img data-d-img alt="" width="1600" height="900"></div>
+      </figure>
+      <div class="detail-body">
+        <p class="label detail-room" data-d-room></p>
+        <h2 class="display detail-title" id="detail-title" data-d-title></h2>
+        <p class="detail-alt" data-d-alt></p>
+        <p class="detail-tagline" data-d-tagline></p>
+        <p class="detail-desc" data-d-desc></p>
+        <div class="detail-vars">
+          <p class="label" data-d-vars-label></p>
+          <ol data-d-vars></ol>
+        </div>
+        <div class="detail-actions">
+          <a class="btn btn-solid" data-d-dl download>
+            <svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+            <span class="btn-text"><span lang="ko">이 작품 받기</span><span lang="en">Download this work</span></span>
+            <span class="btn-meta numeral" data-d-size></span>
+          </a>
+          <a class="btn btn-ghost" data-d-gallery>
+            <span class="btn-text"><span lang="ko">갤러리에서 보기</span><span lang="en">View in GALLERY</span></span>
+            <svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5 8.5 3.5M4 3.5h4.5V8"/></svg>
+          </a>
+        </div>
+        <p class="detail-file numeral" data-d-file></p>
+      </div>
+      <nav class="detail-nav" aria-label="Works">
+        <button type="button" data-prev aria-label="Previous work"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 4 7l5 5"/></svg></button>
+        <span class="numeral" data-d-count></span>
+        <button type="button" data-next aria-label="Next work"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="m5 2 5 5-5 5"/></svg></button>
+      </nav>
+    </div>
+  </dialog>
+
+      <!-- data:start -->
+    <script type="application/json" id="works-data">{"version":"v1.0.0","published":"2026-12-05","zip":{"file":"GALLERY-Screensavers-v1.0.0.zip","size":3947699,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-Screensavers-v1.0.0.zip"},"collections":[{"id":"001","slug":"order-and-chaos","title":{"en":"Order & Chaos","ko":"질서와 혼돈"},"theme":{"en":"How simple rules give birth to complex beauty.","ko":"단순한 규칙에서 복잡한 아름다움이 태어나는 과정."}},{"id":"002","slug":"invisible-forces","title":{"en":"Invisible Forces","ko":"보이지 않는 힘"},"theme":{"en":"What cannot be seen, shown by what it moves.","ko":"보이지 않는 것을, 그것이 움직이는 것으로 본다."}},{"id":"003","slug":"paths-and-decisions","title":{"en":"Paths & Decisions","ko":"선택과 탐색"},"theme":{"en":"A path is what remains of everything that was not chosen.","ko":"길은 고르지 않은 모든 것이 남긴 자리다."}},{"id":"004","slug":"growth-and-evolution","title":{"en":"Growth & Evolution","ko":"성장과 진화"},"theme":{"en":"Nothing that grows is told what shape to take.","ko":"자라는 것은 어떤 모양이 될지 듣지 못한다."}},{"id":"005","slug":"light-and-matter","title":{"en":"Light & Matter","ko":"빛과 물질"},"theme":{"en":"Light is seen only where it meets something.","ko":"빛은 무언가에 닿은 자리에서만 보인다."}}],"works":[{"id":"001","slug":"strange-attractor","title":{"en":"Strange Attractor","ko":"기이한 끌개"},"tagline":{"en":"A thread of light that never crosses itself and never repeats.","ko":"스스로를 가로지르지도, 되풀이하지도 않는 빛의 실."},"description":{"en":"Hundreds of trajectories of the Lorenz system start almost exactly together. For a while they move as one line; then, without any randomness at all, they come apart and weave the two wings of the attractor.","ko":"로렌츠 계의 궤적 수백 가닥이 거의 한 점에서 출발한다. 한동안은 한 줄처럼 움직이다가, 어떤 무작위도 없이 서로 갈라져 끌개의 두 날개를 엮어 낸다."},"collection":"001","variations":[{"en":"Butterfly","ko":"나비"},{"en":"Periodic Window","ko":"주기의 창"},{"en":"Two Wings","ko":"두 날개"},{"en":"Stardust","ko":"별먼지"},{"en":"Coming to Rest","ko":"멈춤을 향하여"},{"en":"Ribbon","ko":"띠"}],"file":"GALLERY-001-Strange-Attractor.scr","size":152064,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-001-Strange-Attractor.scr"},{"id":"002","slug":"invisible-currents","title":{"en":"Invisible Currents","ko":"보이지 않는 흐름"},"tagline":{"en":"A field has no shape until something is carried by it.","ko":"장은 무언가를 실어 나르기 전까지 형태가 없다."},"description":{"en":"A hundred thousand weightless particles are released into a slowly changing, incompressible vector field. None of them is drawn as an object; only the paths they leave behind accumulate into the image.","ko":"무게 없는 입자 십만여 개를 천천히 변하는 비압축성 벡터장에 풀어놓는다. 입자 자체는 그려지지 않는다. 그들이 남긴 길만이 쌓여 상이 된다."},"collection":"001","variations":[{"en":"Tidewater","ko":"조수"},{"en":"Ink on Paper","ko":"종이 위의 먹"},{"en":"Solar Wind","ko":"태양풍"},{"en":"Compass","ko":"나침반"},{"en":"Gold Leaf","ko":"금박"},{"en":"Northern Lights","ko":"북극광"}],"file":"GALLERY-002-Invisible-Currents.scr","size":128000,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-002-Invisible-Currents.scr"},{"id":"003","slug":"the-living-pattern","title":{"en":"The Living Pattern","ko":"살아 있는 무늬"},"tagline":{"en":"Two chemicals that react and spread, and the skins of animals that follow.","ko":"반응하고 퍼지는 두 물질, 그리고 그 뒤를 따르는 동물의 무늬."},"description":{"en":"Two substances diffuse across a surface; one feeds on the other. Nothing else is given, yet spots, stripes, labyrinths and dividing cells appear, and slowly turn into one another as the piece travels across the map of its own two parameters.","ko":"두 물질이 표면 위로 퍼지고, 한쪽이 다른 쪽을 먹고 자란다. 주어진 것은 그것뿐인데 점과 줄, 미로와 분열하는 세포가 나타난다. 작품이 자신의 두 파라미터로 그린 지도 위를 여행하는 동안 그 무늬들은 천천히 서로에게로 변해 간다."},"collection":"001","variations":[{"en":"Morphogenesis","ko":"형태 발생"},{"en":"Mitosis","ko":"분열"},{"en":"Reef","ko":"산호초"},{"en":"Thumbprint","ko":"지장"},{"en":"Phosphorescence","ko":"야광"},{"en":"Atlas","ko":"지도책"}],"file":"GALLERY-003-The-Living-Pattern.scr","size":133120,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-003-The-Living-Pattern.scr"},{"id":"004","slug":"golden-growth","title":{"en":"Golden Growth","ko":"황금의 성장"},"tagline":{"en":"One angle, repeated, packs a sunflower.","ko":"한 각도를 되풀이하면 해바라기가 채워진다."},"description":{"en":"A flower head that never stops growing. Each new floret appears at the centre, a fixed angle round from the one before, and pushes every older floret outward. Distance from the centre is age: the middle of the picture is now, and the rim is the past.","ko":"성장을 멈추지 않는 꽃차례. 새 낱꽃은 앞의 것에서 정해진 각도만큼 돌아선 자리, 중심에서 태어나 먼저 난 낱꽃을 모두 바깥으로 밀어낸다. 중심에서의 거리는 곧 나이다. 그림의 한가운데가 지금이고, 가장자리가 과거다."},"collection":"001","variations":[{"en":"Bloom","ko":"만개"},{"en":"Dahlia","ko":"달리아"},{"en":"A Fifth of a Degree","ko":"5분의 1도"},{"en":"Thirty-Four","ko":"서른넷"},{"en":"Growth Rings","ko":"나이테"},{"en":"Just Past Three Eighths","ko":"8분의 3을 조금 지나"}],"file":"GALLERY-004-Golden-Growth.scr","size":126464,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-004-Golden-Growth.scr"},{"id":"005","slug":"interference","title":{"en":"Interference","ko":"간섭"},"tagline":{"en":"Where two waves meet, they do not collide. They add.","ko":"두 파동이 만나면 부딪히지 않는다. 더해진다."},"description":{"en":"A handful of point sources emit circular waves into the same plane. Each wave passes through the others unchanged, yet their sum is a lattice of stillness and motion far finer than any one of them.","ko":"몇 개의 점 파원이 같은 평면으로 원형 파동을 내보낸다. 각 파동은 다른 파동을 그대로 통과하지만, 그 합은 어느 하나보다도 훨씬 섬세한 고요와 움직임의 격자가 된다."},"collection":"001","variations":[{"en":"Guilloché","ko":"기요셰"},{"en":"Quasicrystal","ko":"준결정"},{"en":"Double Slit","ko":"이중 슬릿"},{"en":"Moiré Study","ko":"무아레 습작"},{"en":"Phased Array","ko":"위상 배열"},{"en":"Five, in Silver","ko":"다섯, 은빛으로"}],"file":"GALLERY-005-Interference.scr","size":119808,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-005-Interference.scr"},{"id":"006","slug":"drawing-with-frequencies","title":{"en":"Drawing with Frequencies","ko":"진동수로 그리기"},"tagline":{"en":"Any closed line is a sum of turning circles.","ko":"어떤 닫힌 선이든 회전하는 원들의 합이다."},"description":{"en":"A drawing machine made of circles. A closed line is taken apart into turning circles, the circles are chained rim to centre, and the last one holds a pen. The machine draws the line again and again on the same sheet, each time with more circles, without lifting the pen: the early attempts dry to pale ghosts and the last one is the line. Then it is sealed, and the sheet is changed.","ko":"원으로 만든 제도기. 닫힌 선 하나를 회전하는 원들로 풀어, 원의 가장자리에 다음 원의 중심을 차례로 얹고, 마지막 원에 펜을 쥐여 준다. 기계는 같은 종이 위에 그 선을 되풀이해 그린다. 그릴 때마다 원이 늘고, 펜은 한 번도 떨어지지 않는다. 앞선 시도는 옅은 흔적으로 마르고 마지막 것이 선이 된다. 그러면 낙관을 찍고 종이를 바꾼다."},"collection":"001","variations":[{"en":"Pentimento","ko":"고쳐 그린 선"},{"en":"Signed","ko":"낙관"},{"en":"Ringing","ko":"울림"},{"en":"Four Circles","ko":"원 네 개"},{"en":"One at a Time","ko":"하나씩"},{"en":"Two Hundred and Forty","ko":"이백마흔 개"}],"file":"GALLERY-006-Drawing-with-Frequencies.scr","size":147456,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-006-Drawing-with-Frequencies.scr"},{"id":"007","slug":"territories","title":{"en":"Territories","ko":"영역"},"tagline":{"en":"Every point belongs to whichever centre is nearest.","ko":"모든 점은 가장 가까운 중심에 속한다."},"description":{"en":"A window of leaded glass that is never finished. A few hundred centres divide the plane between them by one rule — each point goes to the nearest — and the borders that follow are the lead. The centres drift, settle toward the middle of what they own, die and are born, so the panes migrate, close to a point and open out of one, while the light behind the window passes through them all.","ko":"끝내 완성되지 않는 납선 유리창. 수백 개의 중심이 규칙 하나로 평면을 나누어 가진다. 모든 점은 가장 가까운 중심의 것이다. 그렇게 생긴 경계가 납선이 된다. 중심들은 떠내려가고, 제 땅의 한가운데로 자리를 잡고, 죽고 태어난다. 그래서 유리 조각들은 옮겨 가고, 한 점으로 닫히고, 한 점에서 열린다. 창 뒤의 빛은 그 모두를 지나온다."},"collection":"001","variations":[{"en":"Window","ko":"창"},{"en":"Shards","ko":"파편"},{"en":"Honeycomb","ko":"벌집"},{"en":"Embers","ko":"잉걸불"},{"en":"Opal","ko":"오팔"},{"en":"Dragonfly Wing","ko":"잠자리 날개"}],"file":"GALLERY-007-Territories.scr","size":146432,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-007-Territories.scr"},{"id":"008","slug":"infinite-boundary","title":{"en":"Infinite Boundary","ko":"무한한 경계"},"tagline":{"en":"A coastline that grows longer the closer you look.","ko":"가까이 볼수록 길어지는 해안선."},"description":{"en":"An endless fall into the edge of the Mandelbrot set. Each descent follows its filaments down through nine orders of magnitude and ends at a small copy of the whole set — which fills the frame, and becomes the place the next descent starts from.","ko":"망델브로 집합의 가장자리로 끝없이 떨어진다. 한 번의 하강은 가는 줄기를 따라 아홉 자릿수를 내려가 집합 전체의 작은 복사본에 닿는다. 복사본은 화면을 채우고, 다음 하강이 시작되는 자리가 된다."},"collection":"001","variations":[{"en":"Hoarfrost","ko":"서리꽃"},{"en":"Arrival","ko":"도착"},{"en":"Herbarium","ko":"식물 표본"},{"en":"Blue and White","ko":"청화"},{"en":"Eclipse","ko":"일식"},{"en":"Coral","ko":"산호"}],"file":"GALLERY-008-Infinite-Boundary.scr","size":137216,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-008-Infinite-Boundary.scr"},{"id":"009","slug":"life-from-nothing","title":{"en":"Life from Nothing","ko":"무에서 생명으로"},"tagline":{"en":"Four rules about neighbours, and something that looks alive.","ko":"이웃에 관한 네 가지 규칙, 그리고 살아 있는 듯한 무언가."},"description":{"en":"Each cell of a grid looks at its eight neighbours and is alive or dead in the next moment; that is the whole law. Out of it come colonies that swell and collapse, travellers that cross the dark, and constellations that stand still for minutes. Wherever the world has gone quiet its lights go out, and five new cells are set down in the dark.","ko":"격자의 칸마다 여덟 이웃을 보고 다음 순간에 살거나 죽는다. 법칙은 그것이 전부다. 거기서 부풀었다 무너지는 군체, 어둠을 건너는 여행자, 몇 분씩 가만히 서 있는 별자리가 나온다. 세계가 조용해진 곳에서는 불빛이 꺼지고, 그 어둠에 새 칸 다섯 개가 놓인다."},"collection":"001","variations":[{"en":"Phosphor","ko":"인광"},{"en":"First Light","ko":"첫 빛"},{"en":"Soot","ko":"그을음"},{"en":"Night Flight","ko":"야간 비행"},{"en":"Never Still","ko":"멎지 않는"},{"en":"Culture","ko":"배양"}],"file":"GALLERY-009-Life-from-Nothing.scr","size":134144,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-009-Life-from-Nothing.scr"},{"id":"010","slug":"unpredictable-motion","title":{"en":"Unpredictable Motion","ko":"예측할 수 없는 운동"},"tagline":{"en":"Two rods, two hinges, no forecast.","ko":"막대 둘, 경첩 둘, 그리고 불가능한 예측."},"description":{"en":"A long exposure of four hundred double pendulums let go from positions a thousandth of a degree apart. Only the light of the lower bobs is recorded. For a while they draw a single line; then the line opens into a sheet, the sheet folds, and every thread goes its own way. The exposure fades and they are released again, from somewhere else.","ko":"천분의 1도 간격으로 놓은 이중 진자 사백 개의 장노출. 기록되는 것은 아래 추의 빛뿐이다. 한동안은 한 줄만 그려진다. 이윽고 그 줄이 면으로 벌어지고, 면이 접히고, 실 하나하나가 제 길로 간다. 노출이 스러지면 진자들은 다른 자리에서 다시 놓인다."},"collection":"001","variations":[{"en":"Parting","ko":"갈라짐"},{"en":"Annulus","ko":"고리"},{"en":"Below the Threshold","ko":"문턱 아래"},{"en":"A Degree Apart","ko":"1도의 차이"},{"en":"Drypoint","ko":"드라이포인트"},{"en":"Whip","ko":"채찍"}],"file":"GALLERY-010-Unpredictable-Motion.scr","size":132608,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-010-Unpredictable-Motion.scr"},{"id":"011","slug":"filling-the-void","title":{"en":"Filling the Void","ko":"공백을 채우다"},"tagline":{"en":"A line with no width that leaves no point of the square untouched.","ko":"폭이 없으면서도 정사각형의 어떤 점도 남기지 않는 선."},"description":{"en":"A single thread laid along the Hilbert curve. It folds itself finer and finer, order upon order, until the square it lies in has become cloth, and then relaxes. The fold travels along the thread as a wave, so the same line is seen at two or three scales at once. Colour runs along the length of the thread: what is near on the line is near in the plane, and the dye gathers into fields.","ko":"힐베르트 곡선을 따라 놓인 실 한 가닥. 실은 차수를 거듭하며 스스로를 더 잘게 접어, 놓여 있던 정사각형이 천이 될 때까지 나아갔다가 다시 풀린다. 접힘은 실을 따라 물결처럼 나아가므로 같은 선이 두세 가지 축척으로 한꺼번에 보인다. 색은 실의 길이를 따라 흐른다. 선 위에서 가까운 것은 평면에서도 가까워서, 물든 색은 밭을 이룬다."},"collection":"001","variations":[{"en":"Thread","ko":"실"},{"en":"Brocade","ko":"금란"},{"en":"Sashiko","ko":"누비"},{"en":"Moore’s Loop","ko":"무어의 고리"},{"en":"Four Scales","ko":"네 개의 축척"},{"en":"Warp and Weft","ko":"날실과 씨실"}],"file":"GALLERY-011-Filling-the-Void.scr","size":137728,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-011-Filling-the-Void.scr"},{"id":"012","slug":"collective-intelligence","title":{"en":"Collective Intelligence","ko":"집단 지성"},"tagline":{"en":"No bird leads the flock.","ko":"어떤 새도 무리를 이끌지 않는다."},"description":{"en":"Five thousand birds, each watching only its seven nearest neighbours and obeying three rules: do not crowd them, fly the way they fly, stay with them. Nothing in the program describes the flock, and yet a flock is what stretches, folds and turns against the evening sky.","ko":"새 오천 마리가 저마다 가장 가까운 일곱 이웃만 바라보며 세 가지 규칙을 따른다. 너무 붙지 말 것, 이웃이 나는 쪽으로 날 것, 이웃 곁에 머물 것. 프로그램 어디에도 무리를 기술한 줄은 없다. 그런데도 저녁 하늘에서 늘어나고 접히고 돌아서는 것은 무리다."},"collection":"001","variations":[{"en":"Murmuration","ko":"군무"},{"en":"Brushwork","ko":"붓질"},{"en":"Falcon","ko":"매"},{"en":"Without Alignment","ko":"정렬 없이"},{"en":"Night Roost","ko":"밤의 보금자리"},{"en":"Twelve Thousand","ko":"만 이천"}],"file":"GALLERY-012-Collective-Intelligence.scr","size":145920,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-012-Collective-Intelligence.scr"},{"id":"013","slug":"lines-of-force","title":{"en":"Lines of Force","ko":"역선"},"tagline":{"en":"A handful of charges, and the space between them takes on a grain.","ko":"전하 몇 개가 놓이면 그 사이의 빈 곳에 결이 생긴다."},"description":{"en":"A few charges, held and slowly moved, rule the plane between them. Lines of force leave the positive ones and end on the negative; they swell where the field is strong, thin to hairlines where it is weak, and leave the paper bare at the few points where it vanishes.","ko":"붙들린 채 천천히 옮겨지는 전하 몇 개가 그 사이의 평면에 선을 긋는다. 역선은 양전하를 떠나 음전하에서 끝난다. 장이 센 곳에서 굵어지고 약한 곳에서 머리카락처럼 가늘어지며, 장이 사라지는 몇 점에서는 종이를 그대로 남겨 둔다."},"collection":"002","variations":[{"en":"Plate I","ko":"도판 I"},{"en":"Faraday’s Count","ko":"패러데이의 셈"},{"en":"Two Poles","ko":"두 극"},{"en":"Curvilinear Squares","ko":"굽은 정사각형"},{"en":"Like Repels Like","ko":"같은 것은 밀어낸다"},{"en":"Level Ground","ko":"같은 높이"}],"file":"GALLERY-013-Lines-of-Force.scr","size":129024,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-013-Lines-of-Force.scr"},{"id":"014","slug":"celestial-mechanics","title":{"en":"Celestial Mechanics","ko":"천체의 운행"},"tagline":{"en":"Every body pulls on every other, and the sky keeps time.","ko":"모든 것이 모든 것을 끌어당기고, 하늘은 박자를 지킨다."},"description":{"en":"A star, five planets and three moons, each pulling on all the others, printed as a cyanotype. The plate rides on one of the planets and records where everything else has been, so what it shows is that planet’s sky: the star going round it once a year, the other planets advancing, halting, looping back and going on. The record fades in a minute or so and is always being redrawn. Every three minutes there is another sky.","ko":"별 하나, 행성 다섯, 달 셋이 서로를 모두 끌어당기는 모습을 청사진으로 인화했다. 건판은 행성 하나에 실려 다른 모든 것이 지나간 자리를 기록한다. 그래서 여기 보이는 것은 그 행성의 하늘이다. 별은 한 해에 한 번 둘레를 돌고, 다른 행성들은 나아가다 멈추고, 고리를 그리며 되돌아갔다가 다시 나아간다. 기록은 일 분 남짓이면 스러지고 끊임없이 다시 그려진다. 삼 분마다 다른 하늘이 온다."},"collection":"002","variations":[{"en":"Wanderers","ko":"떠돌이별"},{"en":"Copernicus","ko":"코페르니쿠스"},{"en":"Retrograde","ko":"역행"},{"en":"Ferguson’s Plate","ko":"퍼거슨의 도판"},{"en":"Seven Spheres","ko":"일곱 겹의 하늘"},{"en":"Armillary","ko":"혼천의"}],"file":"GALLERY-014-Celestial-Mechanics.scr","size":140288,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-014-Celestial-Mechanics.scr"},{"id":"015","slug":"sound-made-visible","title":{"en":"Sound Made Visible","ko":"보이는 소리"},"tagline":{"en":"Sand runs from wherever the plate moves and settles where it is still.","ko":"모래는 판이 떨리는 곳에서 달아나 고요한 곳에 내려앉는다."},"description":{"en":"A hundred and sixty thousand grains of sand on a plate that is made to sound. Wherever the plate moves the sand is thrown about; it comes to rest only along the lines that stay still, and so draws the shape of the note. The note creeps, and the figure bends with it; then it leaps, the sand is flung loose, and another figure gathers out of the scatter.","ko":"소리를 내는 판 위에 모래알 십육만 개가 놓여 있다. 판이 움직이는 곳에서는 모래가 튀어 오르고, 움직이지 않는 선 위에서만 멈춘다. 그렇게 모래는 음의 모양을 그린다. 음이 조금씩 미끄러지면 도형도 따라 휘고, 음이 건너뛰면 모래는 흩어졌다가 그 흩어짐 속에서 다른 도형으로 모인다."},"collection":"002","variations":[{"en":"Figure","ko":"도형"},{"en":"Klangfigur","ko":"클랑피구어"},{"en":"Bowed at the Corner","ko":"모서리에서 켠 판"},{"en":"A Dull Plate","ko":"무딘 판"},{"en":"Treble","ko":"높은 음"},{"en":"Between Two Notes","ko":"두 음 사이"}],"file":"GALLERY-015-Sound-Made-Visible.scr","size":132096,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-015-Sound-Made-Visible.scr"},{"id":"016","slug":"spontaneous-order","title":{"en":"Spontaneous Order","ko":"저절로 생긴 질서"},"tagline":{"en":"Each spin asks only its four neighbours, and below one temperature they agree.","ko":"스핀은 네 이웃에게만 묻는다. 어느 온도 아래에서 그들은 뜻을 모은다."},"description":{"en":"A third of a million spins, each pointing up or down, each inclined to agree with its four neighbours and each jostled by heat. Hot, they are a grain with no pattern. Cold, they are continents whose shores slowly straighten. At one exact temperature between the two there are islands inside lakes inside islands, at every size at once — and the piece keeps returning there.","ko":"삼십삼만 개의 스핀이 저마다 위나 아래를 가리킨다. 네 이웃과 같아지려 하고, 열에 떠밀린다. 뜨거우면 무늬 없는 결이 되고, 차가우면 해안선이 천천히 펴지는 대륙이 된다. 그 사이의 정확히 한 온도에서는 호수 안의 섬 안의 호수가, 모든 크기로 한꺼번에 나타난다. 작품은 자꾸 그곳으로 돌아온다."},"collection":"002","variations":[{"en":"Critical","ko":"임계"},{"en":"Continents","ko":"대륙"},{"en":"Bitter Pattern","ko":"비터 무늬"},{"en":"Archipelago","ko":"군도"},{"en":"Rubbing","ko":"탁본"},{"en":"Afterimage","ko":"잔상"}],"file":"GALLERY-016-Spontaneous-Order.scr","size":130560,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-016-Spontaneous-Order.scr"},{"id":"017","slug":"three-magnets","title":{"en":"Three Magnets","ko":"세 개의 자석"},"tagline":{"en":"Where the pendulum comes to rest depends on where it was let go — almost everywhere, unknowably.","ko":"진자가 어디에 멈출지는 어디서 놓았는지에 달렸다. 거의 모든 곳에서, 알 수 없게."},"description":{"en":"A pendulum hangs over three magnets. Every point of the canvas is a place it could be let go from, coloured by the magnet that finally holds it and shaded by how long it wandered first. Near each magnet the answer is plain; everywhere else the three colours are folded into one another without end, like inks drawn through water.","ko":"세 개의 자석 위에 진자가 매달려 있다. 화면의 모든 점은 진자를 놓을 수 있는 자리이고, 끝내 진자를 붙드는 자석의 색으로 칠해지며, 그 전에 얼마나 헤맸는지에 따라 짙어진다. 자석 가까이에서는 답이 분명하다. 그 밖의 모든 곳에서는 세 가지 색이 물 위에 풀어 저은 물감처럼 끝없이 서로에게 접혀 들어간다."},"collection":"002","variations":[{"en":"Peacock","ko":"공작"},{"en":"Rhodochrosite","ko":"능망간석"},{"en":"Ebru","ko":"에브루"},{"en":"Tiger’s Eye","ko":"호안석"},{"en":"Suminagashi","ko":"먹흘림"},{"en":"The Fourth Place","ko":"네 번째 자리"}],"file":"GALLERY-017-Three-Magnets.scr","size":136704,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-017-Three-Magnets.scr"},{"id":"018","slug":"captive-light","title":{"en":"Captive Light","ko":"붙잡힌 빛"},"tagline":{"en":"Charged particles cannot cross a magnetic field; they can only wind around it.","ko":"전하를 띤 입자는 자기장을 가로지르지 못한다. 그것을 감아 돌 뿐이다."},"description":{"en":"A few hundred charged particles are let go around a magnetised body that is not drawn. Each winds along a line it cannot see, tightens its coil as the field grows stronger, is turned back before it reaches the ground, and returns the way it came. Those that are not turned back in time fall into the upper air and leave a ring of light around each pole.","ko":"그려지지 않은 자석 천체 둘레에 전하를 띤 입자 수백 개를 놓는다. 입자는 저마다 보이지 않는 선을 감아 나아가고, 장이 세질수록 고리를 조이다가, 땅에 닿기 전에 되돌려져 왔던 길로 돌아간다. 제때 되돌려지지 못한 것들은 높은 대기로 떨어져 두 극 둘레에 빛의 고리를 남긴다."},"collection":"002","variations":[{"en":"Aurora","ko":"극광"},{"en":"Two Charges","ko":"두 전하"},{"en":"Falling Light","ko":"내리는 빛"},{"en":"Barely Held","ko":"겨우 붙잡힌"},{"en":"Corolla","ko":"화관"},{"en":"Mirror Point","ko":"거울점"}],"file":"GALLERY-018-Captive-Light.scr","size":165888,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-018-Captive-Light.scr"},{"id":"019","slug":"rising-heat","title":{"en":"Rising Heat","ko":"오르는 열"},"tagline":{"en":"Warmth from below, and the still fluid arranges itself into rolls.","ko":"아래에서 데우면 고요하던 유체가 스스로 두루마리를 이룬다."},"description":{"en":"A layer of clear fluid between a warm plate and a cool one. Nothing in it can be seen until light is sent through: warm fluid bends the light a little, and the bending is what the image is made of. Plumes leave the lower plate, cold ones fall from the upper, and between them the layer turns in slow rolls that never repeat.","ko":"따뜻한 판과 차가운 판 사이에 놓인 투명한 유체의 층. 빛을 통과시키기 전에는 아무것도 보이지 않는다. 따뜻한 유체는 빛을 조금 꺾고, 상은 그 꺾임으로 이루어진다. 아래 판에서 기둥이 떠오르고 위 판에서는 차가운 기둥이 떨어지며, 그 사이에서 층은 되풀이되지 않는 느린 두루마리로 돈다."},"collection":"002","variations":[{"en":"Schlieren","ko":"슐리렌"},{"en":"Silk","ko":"비단"},{"en":"Knife Edge","ko":"칼날"},{"en":"Shadow on Water","ko":"물그림자"},{"en":"Interferogram","ko":"간섭계"},{"en":"Syrup","ko":"시럽"}],"file":"GALLERY-019-Rising-Heat.scr","size":144896,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-019-Rising-Heat.scr"},{"id":"020","slug":"bent-light","title":{"en":"Bent Light","ko":"휘어진 빛"},"tagline":{"en":"A mass that gives off nothing still shows itself in what lies behind it.","ko":"아무 빛도 내지 않는 질량도 제 뒤에 놓인 것을 통해 모습을 드러낸다."},"description":{"en":"A few masses that give off no light drift in front of a deep sky. Nothing marks where they are; but every star and galaxy behind them is moved, stretched into an arc, shown twice or three times over, and now and then, when one passes exactly behind, drawn out into a closed ring.","ko":"빛을 내지 않는 질량 몇 개가 깊은 하늘 앞을 떠다닌다. 그것이 어디 있는지 알려 주는 표시는 없다. 그러나 그 뒤의 별과 은하는 모두 자리를 옮기고, 호로 늘어나고, 둘이나 셋으로 겹쳐 보이며, 이따금 하나가 정확히 뒤를 지날 때에는 닫힌 고리로 펼쳐진다."},"collection":"002","variations":[{"en":"Einstein Ring","ko":"아인슈타인 고리"},{"en":"Point Mass","ko":"점질량"},{"en":"Tide","ko":"조석"},{"en":"Negative","ko":"음화"},{"en":"Binary","ko":"쌍성"},{"en":"Cluster","ko":"은하단"}],"file":"GALLERY-020-Bent-Light.scr","size":133120,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-020-Bent-Light.scr"},{"id":"021","slug":"attraction-and-repulsion","title":{"en":"Attraction and Repulsion","ko":"끌림과 밀침"},"tagline":{"en":"Close enough to hold, never close enough to touch: one curve makes gas, liquid and crystal.","ko":"붙들 만큼 가깝되 닿을 만큼 가깝지는 않게. 곡선 하나가 기체와 액체와 결정을 만든다."},"description":{"en":"Eight thousand identical atoms, and one rule between any two of them: too close and they are pushed apart, a little further and they are drawn together. Cold, they stack six around one into crystal, in grains that disagree about which way the rows run. Warmer, the grains come loose from their edges inward and run together as liquid. Hotter still, they fill the sheet. The temperature travels through all three and returns, and the crystal never sets the same way twice.","ko":"똑같은 원자 팔천 개, 그리고 어느 둘 사이에나 있는 규칙 하나. 너무 가까우면 밀려나고, 조금 떨어지면 끌려온다. 차가우면 하나 둘레에 여섯씩 쌓여 결정이 되는데, 줄이 어느 쪽으로 나는지는 결정립마다 생각이 다르다. 따뜻해지면 결정립은 가장자리부터 풀려 액체로 흘러 모이고, 더 뜨거워지면 종이를 가득 채운다. 온도는 이 셋을 모두 지나 돌아오고, 결정은 한 번도 같은 모양으로 굳지 않는다."},"collection":"002","variations":[{"en":"Polycrystal","ko":"다결정"},{"en":"Condensation","ko":"응결"},{"en":"Lace","ko":"레이스"},{"en":"Melting","ko":"녹는 중"},{"en":"Metallograph","ko":"금속 조직"},{"en":"Annealing","ko":"풀림"}],"file":"GALLERY-021-Attraction-and-Repulsion.scr","size":141312,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-021-Attraction-and-Repulsion.scr"},{"id":"022","slug":"restless","title":{"en":"Restless Matter","ko":"멈추지 않는 것"},"tagline":{"en":"A grain that will not lie still, pushed by a crowd too small to see.","ko":"보이지 않을 만큼 작은 무리에 떠밀려, 가만히 있지 못하는 알갱이."},"description":{"en":"Drops of gamboge grains let go on a wet sheet. Nothing is seen to push them and none of them lies still: each wanders, and the track it leaves stains the paper. A drop begins as a dark point, opens into a skein of threads and thins into a veil as wide as the square root of its age. The stain washes out behind it, and the grains are let go again somewhere else.","ko":"젖은 종이 위에 놓인 등황 알갱이의 방울들. 미는 것은 보이지 않는데 어느 알갱이도 가만히 있지 않는다. 저마다 헤매고, 지나간 자리가 종이를 물들인다. 방울은 짙은 점으로 시작해 실타래로 풀리고, 나이의 제곱근만큼 넓어지며 엷은 너울이 된다. 얼룩은 뒤에서부터 씻겨 나가고, 알갱이들은 다른 자리에서 다시 놓인다."},"collection":"002","variations":[{"en":"Gamboge","ko":"등황"},{"en":"Perrin’s Plate","ko":"페랭의 건판"},{"en":"Lichen","ko":"지의류"},{"en":"Heavy Grains","ko":"무거운 알갱이"},{"en":"Hooker’s Green","ko":"후커 그린"},{"en":"Sediment","ko":"가라앉음"}],"file":"GALLERY-022-Restless-Matter.scr","size":138752,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-022-Restless-Matter.scr"},{"id":"023","slug":"least-area","title":{"en":"Least Area","ko":"가장 작은 넓이"},"tagline":{"en":"A film of soap has one wish: to be as small as its frame allows.","ko":"비누막의 바람은 하나뿐이다. 틀이 허락하는 한 가장 작아지는 것."},"description":{"en":"A soap film hangs between two wire rings. As the rings are drawn slowly apart the film narrows to a waist, and a little past a separation that can be written down in advance it can no longer span them: the waist closes, the film parts, and each ring is left holding a flat disc. Then the frame is dipped again. The colours are the film’s own thickness, read by light.","ko":"두 철사 고리 사이에 비누막이 걸려 있다. 고리가 천천히 멀어지면 막은 허리를 조이고, 미리 적어 둘 수 있는 어떤 거리를 조금 지나면 더는 둘을 이을 수 없게 된다. 허리가 닫히고 막은 갈라져, 고리마다 평평한 원판 하나가 남는다. 그러면 틀을 다시 담근다. 색은 막 자신의 두께이며, 빛이 그것을 읽는다."},"collection":"002","variations":[{"en":"Catenoid","ko":"현수면"},{"en":"Two Discs","ko":"두 원판"},{"en":"The Instant","ko":"끊어지는 순간"},{"en":"Enneper’s Wire","ko":"에네퍼의 철사"},{"en":"Helicoid","ko":"나선면"},{"en":"Sodium Lamp","ko":"나트륨등"}],"file":"GALLERY-023-Least-Area.scr","size":176640,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-023-Least-Area.scr"},{"id":"024","slug":"tides","title":{"en":"Tides","ko":"조석"},"tagline":{"en":"Two galaxies pass, and each draws the other out into a long arm.","ko":"두 은하가 스쳐 지나가고, 서로를 긴 팔로 끌어 늘인다."},"description":{"en":"Two discs of dust, one of cinnabar and one of soot, each turning about a weight that is not drawn. The weights swing past each other once. The near side of each disc is pulled a little harder than its centre and the far side a little less, and out of that difference a bridge reaches across and a long arm is thrown the other way. Then the sheet clears, and two other discs meet at another angle.","ko":"진사 가루와 그을음 가루로 된 두 원반이, 그려지지 않은 무게를 저마다 하나씩 돌고 있다. 두 무게는 한 번 서로를 스쳐 지나간다. 원반의 가까운 쪽은 중심보다 조금 더, 먼 쪽은 조금 덜 끌리고, 그 차이에서 다리 하나가 건너가고 긴 팔 하나가 반대쪽으로 던져진다. 그러고 나면 종이가 비워지고, 다른 두 원반이 다른 각도로 만난다."},"collection":"002","variations":[{"en":"Cinnabar and Soot","ko":"주묵"},{"en":"Antennae","ko":"더듬이"},{"en":"Twelve Rings","ko":"열두 고리"},{"en":"Against the Grain","ko":"거슬러 도는 원반"},{"en":"Something Passed","ko":"무언가 지나갔다"},{"en":"From the Side","ko":"옆에서"}],"file":"GALLERY-024-Tides.scr","size":133120,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-024-Tides.scr"},{"id":"025","slug":"the-shortest-way","title":{"en":"The Shortest Way","ko":"가장 짧은 길"},"tagline":{"en":"A front spreads from one point and every place learns how far away it is.","ko":"한 점에서 물결이 번지고, 모든 자리가 제 거리를 알게 된다."},"description":{"en":"A front leaves one point and crosses uneven ground, quick here and slow there, and the lines where it stood at equal intervals stay on the paper like the contours of a map. From every place the shortest way home is then followed back; the ways run together as streams do and swell as they gather. Where the front went round an obstacle and met itself, two ways of equal length arrive from different sides, and the paper keeps a seam.","ko":"한 점을 떠난 물결이 고르지 않은 땅을 건넌다. 어떤 곳에서는 빠르고 어떤 곳에서는 더디다. 같은 간격으로 물결이 서 있던 자리가 지도의 등고선처럼 종이에 남는다. 그다음 모든 자리에서 근원으로 돌아가는 가장 짧은 길을 되짚는다. 길들은 냇물처럼 모이고, 모일수록 굵어진다. 물결이 걸림돌을 돌아 저 자신과 만난 곳에서는 길이가 같은 두 길이 서로 다른 쪽에서 닿고, 종이에는 이음매가 남는다."},"collection":"003","variations":[{"en":"Sheet I","ko":"도엽 I"},{"en":"The Divide","ko":"분수령"},{"en":"Roads","ko":"길이 난 땅"},{"en":"Even Ground","ko":"평지"},{"en":"Along the Beds","ko":"켜를 따라"},{"en":"Three Fronts","ko":"세 물결"}],"file":"GALLERY-025-The-Shortest-Way.scr","size":149504,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-025-The-Shortest-Way.scr"},{"id":"026","slug":"erased-wanderings","title":{"en":"Erased Wanderings","ko":"지워진 헤맴"},"tagline":{"en":"A walk forgets every circle it made, and what remains is a maze.","ko":"걸음은 제가 돈 고리를 모두 잊고, 남은 것이 미로가 된다."},"description":{"en":"A walker sets out with no destination and takes each step at random. Whenever it treads on its own path, the whole circle it has just walked is forgotten: it flares once and leaves only a warmth on the ground. When the walker reaches what has already been stitched, the path it still remembers becomes a branch of gold thread. When every cell has been taken in, the thread is a maze with exactly one way between any two places — and it is one maze drawn fairly from all the mazes the ground could hold, a number with more than eight thousand digits. Lights run a few of those ways; then the gold tarnishes, and the next maze is stitched over it.","ko":"걷는 이가 갈 곳 없이 길을 나서서 걸음마다 아무 쪽으로나 간다. 제가 지나온 길을 다시 밟으면 방금 돈 고리를 통째로 잊는다. 고리는 한 번 빛나고, 바닥에 온기만 남긴다. 이미 수놓인 것에 닿으면 아직 기억하고 있는 길이 금실의 가지가 된다. 모든 칸이 실에 들면 그것은 어느 두 곳 사이에도 길이 꼭 하나뿐인 미로이고, 이 바탕이 품을 수 있는 모든 미로 가운데에서 공평하게 뽑힌 하나다. 그 가짓수는 팔천 자리가 넘는 수다. 빛이 그 길 몇을 달리고 나면 금은 바래고, 그 위에 다음 미로가 수놓인다."},"collection":"003","variations":[{"en":"Erased Wanderings","ko":"지워진 헤맴"},{"en":"The First Walk","ko":"첫 걸음"},{"en":"Only One Way","ko":"길은 하나뿐"},{"en":"Far from the Root","ko":"뿌리에서 먼 곳"},{"en":"Frost","ko":"서리"},{"en":"Plate","ko":"동판"}],"file":"GALLERY-026-Erased-Wanderings.scr","size":139776,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-026-Erased-Wanderings.scr"},{"id":"027","slug":"the-round-trip","title":{"en":"The Round Trip","ko":"한 바퀴"},"tagline":{"en":"One line through every point, pulled shorter until it cannot be.","ko":"모든 점을 지나는 한 줄을, 더 줄일 수 없을 때까지 당긴다."},"description":{"en":"Ten thousand points and one closed line that passes through each of them once. It begins as a tangle. Two strands are taken out and joined the other way; if the line is shorter for it the change is kept, and while there is warmth left it is sometimes kept even when the line is longer. Crossing by crossing the tangle clears, until the line nowhere crosses itself, and because the points were set close together where a drawing is light, what remains is that drawing, made in a single stroke. Then the line is unpicked from one point, both ways round, and carried to the points of the next.","ko":"만 개의 점과, 그 하나하나를 한 번씩 지나 제자리로 돌아오는 한 줄. 처음에는 엉킨 실뭉치다. 두 가닥을 끊어 반대로 잇는다. 그래서 줄이 짧아지면 그대로 두고, 아직 온기가 남아 있는 동안에는 길어져도 가끔 그대로 둔다. 엇갈림이 하나씩 풀려 엉킴이 걷히고, 마침내 줄은 어디에서도 저를 가로지르지 않는다. 점들은 어떤 그림의 밝은 곳에 촘촘히 놓여 있었으므로, 남은 것은 한 획으로 그린 그 그림이다. 그러고 나면 줄은 한 점에서부터 양쪽으로 풀려, 다음 그림의 점들로 옮겨 간다."},"collection":"003","variations":[{"en":"Round Trip","ko":"한 바퀴"},{"en":"Unpicked","ko":"풀리는 중"},{"en":"Croes, 1958","ko":"크로스, 1958"},{"en":"Whorl","ko":"소용돌이"},{"en":"Nearest First","ko":"가까운 곳부터"},{"en":"Etching","ko":"동판화"}],"file":"GALLERY-027-The-Round-Trip.scr","size":160256,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-027-The-Round-Trip.scr"},{"id":"028","slug":"worn-paths","title":{"en":"Worn Paths","ko":"닳은 길"},"tagline":{"en":"No walker knows the way; the ground remembers it for them.","ko":"길을 아는 이는 없고, 땅이 대신 기억한다."},"description":{"en":"Twenty-four thousand walkers leave one nest with no idea where the food is. Each one that stumbles on some walks back the way it came and leaves a trace; each one that sets out leans towards the traces it meets. The traces dry. A way that is short is walked back sooner and repainted more often, so it stays lit; a way that is long, or leads to food that has run out, cools from gold to violet and is gone. The stones drift, the food moves, and the roads are worn again somewhere else.","ko":"이만 사천의 걷는 이가 먹이가 어디 있는지 모르는 채로 한 둥지를 떠난다. 우연히 먹이에 닿은 이는 온 길을 되짚어 돌아가며 흔적을 남기고, 길을 나서는 이는 마주친 흔적 쪽으로 기운다. 흔적은 마른다. 짧은 길은 더 빨리 되짚어지고 더 자주 덧칠되어 불이 꺼지지 않는다. 긴 길, 먹이가 다한 곳으로 가는 길은 금빛에서 보랏빛으로 식다가 사라진다. 돌은 떠다니고 먹이는 자리를 옮기며, 길은 다른 곳에 다시 닳는다."},"collection":"003","variations":[{"en":"Worn Paths","ko":"닳은 길"},{"en":"Open Ground","ko":"빈 들"},{"en":"Survey","ko":"답사"},{"en":"Every Way Tried","ko":"가 본 모든 길"},{"en":"Slow to Forget","ko":"더디 잊는 땅"},{"en":"Rolling Stones","ko":"구르는 돌"}],"file":"GALLERY-028-Worn-Paths.scr","size":138752,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-028-Worn-Paths.scr"},{"id":"029","slug":"left-or-right","title":{"en":"Left or Right","ko":"왼쪽 아니면 오른쪽"},"tagline":{"en":"Each fall is a coin; ten thousand falls are a curve.","ko":"떨어짐 하나는 동전이고, 만 번의 떨어짐은 곡선이다."},"description":{"en":"A bead meets a pin and goes left or right. That is the only thing that ever happens here, up to forty times to each bead, decided each time by a coin. One bead draws a crooked line that means nothing. A few thousand wear a fan into the board, bright where many went and dark where few did, and under every fan the fallen beads lie in a heap whose outline nobody chose: the binomial distribution, already almost the bell curve. Thirteen sources rain and rest in turn, the newest beads lie palest on top, the oldest sink out through the floor, and the range of heaps rises and falls for as long as the piece runs.","ko":"구슬이 못을 만나 왼쪽이나 오른쪽으로 간다. 여기서 일어나는 일은 그것뿐이고, 구슬마다 많게는 마흔 번, 번번이 동전이 정한다. 구슬 하나는 아무 뜻도 없는 갈지자를 긋는다. 수천 개는 판에 부채꼴을 닳게 한다. 많이 지나간 곳은 밝고 드물게 지나간 곳은 어둡다. 부채꼴마다 그 아래에는 떨어진 구슬이 더미로 쌓이고, 그 윤곽은 아무도 고르지 않았다. 이항 분포이며 이미 거의 종 곡선이다. 열세 개의 샘이 번갈아 내리고 쉬며, 가장 새 구슬은 가장 엷은 빛으로 맨 위에 놓이고 가장 오래된 구슬은 바닥으로 빠져나간다. 더미의 산줄기는 작품이 도는 내내 솟았다 꺼진다."},"collection":"003","variations":[{"en":"Left or Right","ko":"왼쪽 아니면 오른쪽"},{"en":"De Moivre’s Curve","ko":"드 무아브르의 곡선"},{"en":"Loaded","ko":"기운 동전"},{"en":"A Handful","ko":"한 줌"},{"en":"Tally","ko":"셈"},{"en":"Fine Grain","ko":"고운 알갱이"}],"file":"GALLERY-029-Left-or-Right.scr","size":139776,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-029-Left-or-Right.scr"},{"id":"030","slug":"the-way-down","title":{"en":"The Way Down","ko":"내려가는 길"},"tagline":{"en":"Asking only which way is down, and ending up somewhere.","ko":"어느 쪽이 내리막인지만 묻고도, 어딘가에 닿는다."},"description":{"en":"Twenty-eight hundred walkers are set down on a land that is never drawn. None can see it; each feels only the slope under its feet and steps downhill, leaving a thread. Where threads part there is a ridge, where they gather a valley, where they end a hollow: the land appears as the sum of the ways down it. Then the rule changes — walkers with inertia swing past the hollows that held the others, walkers that trust only the sign of the slope cross the land on the diagonal — and the same land is drawn again in another hand, while it slowly becomes a different land.","ko":"그려지지 않는 땅 위에 이천팔백의 걷는 이를 내려놓는다. 아무도 땅을 보지 못한다. 저마다 발밑의 기울기만 느끼고 내리막으로 한 걸음을 떼며 실을 남긴다. 실이 갈라지는 곳이 능선이고, 모이는 곳이 골짜기이며, 끝나는 곳이 웅덩이다. 땅은 그 위를 내려간 길들의 합으로 드러난다. 그러다 규칙이 바뀐다. 관성을 지닌 이들은 앞선 이들을 붙잡았던 웅덩이를 지나쳐 휘돌고, 기울기의 부호만 믿는 이들은 땅을 대각선으로 건넌다. 같은 땅이 다른 손으로 다시 그려지고, 그동안 땅은 천천히 다른 땅이 된다."},"collection":"003","variations":[{"en":"The Way Down","ko":"내려가는 길"},{"en":"Hachures","ko":"우모"},{"en":"Heavy Ball","ko":"무거운 공"},{"en":"Too Long a Stride","ko":"너무 큰 보폭"},{"en":"Only the Sign","ko":"부호만"},{"en":"Unsure Footing","ko":"흔들리는 발밑"}],"file":"GALLERY-030-The-Way-Down.scr","size":133632,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-030-The-Way-Down.scr"},{"id":"031","slug":"in-order","title":{"en":"In Order","ko":"차례"},"tagline":{"en":"Two things are compared, and sometimes they change places. Nothing else happens.","ko":"둘을 견주고, 때로 자리를 바꾼다. 그 밖의 일은 일어나지 않는다."},"description":{"en":"An endless warp passes a reed. The threads are dyed by rank, palest to darkest, and where they lie in that order the cloth is a plain gradient. Again and again the order is undone and an algorithm finds it once more, by the only two acts a sort has: two threads are compared, and sometimes they change places. Every exchange is a crossing, the greater thread passing over the lesser; every comparison that changed nothing stays as a knot. Each algorithm leaves a different cloth: neighbours only make a close lattice, a sorting network throws whole ribbons across.","ko":"끝없는 날실이 바디를 지난다. 실은 차례에 따라 가장 엷은 색에서 가장 짙은 색으로 물들어 있어서, 차례대로 놓인 곳에서 천은 고른 그러데이션이다. 그 차례는 거듭 풀리고, 알고리즘이 그것을 다시 찾는다. 정렬이 할 수 있는 일은 둘뿐이다. 두 가닥을 견주고, 때로 자리를 바꾼다. 자리바꿈은 모두 실의 교차이고 큰 실이 작은 실 위로 넘어간다. 아무것도 바꾸지 않은 비교는 매듭으로 남는다. 알고리즘마다 남기는 천이 다르다. 이웃끼리만 바꾸는 것은 촘촘한 격자를 짜고, 정렬망은 실의 띠를 통째로 건너보낸다."},"collection":"003","variations":[{"en":"In Order","ko":"차례"},{"en":"Every Pair Once","ko":"모든 쌍이 한 번씩"},{"en":"Plain Weave","ko":"평직"},{"en":"Zeros and Ones","ko":"영과 일"},{"en":"Partition","ko":"분할"},{"en":"Ribbons","ko":"띠"}],"file":"GALLERY-031-In-Order.scr","size":146432,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-031-In-Order.scr"},{"id":"032","slug":"reaching","title":{"en":"Reaching","ko":"뻗는 가지"},"tagline":{"en":"A tree grows towards wherever it has not yet been.","ko":"나무는 아직 가 보지 않은 쪽으로 자란다."},"description":{"en":"A point is thrown down anywhere on the dark pane, and whichever twig of the tree is nearest reaches one step towards it. Nothing more is asked, and it is enough: the twigs on the outside are nearest to the most emptiness, so the tree grows into what it has not seen. A new twig joins whichever neighbour makes the way back to the root shortest, and its neighbours leave their own parents for it when that is shorter for them, so that the branches straighten behind the growth and stand like frost on a window, bent only where something unseen is in the way. When a twig lands on one of the places the tree was meant to find, the way to it is drawn heavy. Every branch that reached nothing stays.","ko":"어두운 유리 위 아무 데나 점 하나가 떨어지고, 나무에서 그 점에 가장 가까운 가지가 그쪽으로 한 마디 뻗는다. 시키는 것은 그뿐인데 그것으로 충분하다. 바깥쪽 가지일수록 가장 넓은 빈 곳과 가까우므로, 나무는 아직 보지 못한 쪽으로 자란다. 새 가지는 뿌리까지의 길이 가장 짧아지는 이웃에 붙고, 이웃들은 새 가지를 거치는 편이 더 짧으면 제 부모를 떠나 갈아탄다. 그래서 가지는 자란 자리 뒤에서부터 곧게 펴져 창에 낀 서리처럼 서고, 보이지 않는 무언가가 막고 있는 곳에서만 꺾인다. 가지 하나가 나무가 찾아야 했던 자리에 닿으면 거기까지의 길이 굵어진다. 아무 데도 닿지 못한 가지는 모두 그대로 남는다."},"collection":"003","variations":[{"en":"Reaching","ko":"뻗는 가지"},{"en":"The First Way","ko":"첫 길"},{"en":"LaValle, 1998","ko":"라발, 1998"},{"en":"Coral","ko":"산호"},{"en":"Drypoint","ko":"드라이포인트"},{"en":"Doors","ko":"문"}],"file":"GALLERY-032-Reaching.scr","size":152064,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-032-Reaching.scr"},{"id":"033","slug":"a-way-through","title":{"en":"A Way Through","ko":"건너가는 길"},"tagline":{"en":"Water always takes the easiest door. The first time it reaches the far side, the way it found is a fractal.","ko":"물은 언제나 가장 열기 쉬운 문으로 든다. 처음 건너편에 닿았을 때, 물이 찾은 길은 프랙탈이다."},"description":{"en":"A sheet of paper with three hundred thousand pores, every door between them with its own resistance. Water enters along one side and, step by step, opens the easiest door on its whole wet frontier — invasion percolation, computed exactly. The moment it touches the far side, the stain is sorted: the few pores that lie on a way across are washed to white, and everything else the water tried is left to dry as a pale tide mark.","ko":"구멍이 삼십만 개 난 종이 한 장. 구멍 사이의 문마다 열리기 어려운 정도가 다르다. 물은 한 변으로 들어와, 젖은 가장자리 전체에서 가장 열기 쉬운 문을 한 번에 하나씩 연다. 침투 삼투를 정확히 계산한 것이다. 물이 건너편에 닿는 순간 얼룩이 갈린다. 건너가는 길 위에 있는 얼마 안 되는 구멍은 희게 씻기고, 물이 가 보았던 나머지는 모두 엷은 물자국으로 마른다."},"collection":"003","variations":[{"en":"A Way Through","ko":"건너가는 길"},{"en":"Rooms","ko":"방"},{"en":"Against the Slope","ko":"거슬러 오르는 물"},{"en":"Rivulet","ko":"실개울"},{"en":"By One Pore","ko":"구멍 하나로"},{"en":"Only the Way","ko":"길만 남기고"}],"file":"GALLERY-033-A-Way-Through.scr","size":138240,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-033-A-Way-Through.scr"},{"id":"034","slug":"the-tour-of-the-knight","title":{"en":"The Tour of the Knight","ko":"기사의 여행"},"tagline":{"en":"Every square once, by always going where the fewest ways lead on.","ko":"가장 길이 적은 칸으로만 가서, 모든 칸을 한 번씩."},"description":{"en":"A knight crosses a round board and must stand on every square exactly once. It has one rule for choosing the next square: go where the fewest ways lead on. Its path is laid down as a single silver thread, and on a board of thousands of squares the thread becomes lace: rings of hairpins where the rule ran along the rim, tangles where it hesitated. Where several squares were equally good a second rule decided, and that second rule is the whole difference between a walk that gets through and one that stops with squares to spare. A walk that stops is not taken back. It stays, faint, and the knight begins again on top of it.","ko":"기사가 둥근 판을 건너며 모든 칸을 꼭 한 번씩 밟아야 한다. 다음 칸을 고르는 규칙은 하나뿐이다. 거기서 나갈 길이 가장 적은 칸으로 간다. 그 자취는 은실 한 가닥으로 놓이고, 칸이 수천인 판에서 실은 레이스가 된다. 규칙이 가장자리를 따라 달린 곳에는 머리핀 모양의 고리가 겹겹이, 머뭇거린 곳에는 엉킴이 남는다. 똑같이 좋은 칸이 여럿일 때는 둘째 규칙이 정하는데, 끝까지 가는 걸음과 칸을 남긴 채 멈추는 걸음의 차이가 모두 그 둘째 규칙에 있다. 멈춘 걸음은 무르지 않는다. 엷게 남고, 기사는 그 위에서 다시 시작한다."},"collection":"003","variations":[{"en":"The Tour of the Knight","ko":"기사의 여행"},{"en":"Inward","ko":"안쪽으로"},{"en":"Brocade","ko":"금란"},{"en":"Re-entrant","ko":"돌아오는 여행"},{"en":"The Fifth Attempt","ko":"다섯째 시도"},{"en":"As the Knight Moves","ko":"기사의 수 그대로"}],"file":"GALLERY-034-The-Tour-of-the-Knight.scr","size":134656,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-034-The-Tour-of-the-Knight.scr"},{"id":"035","slug":"trial-and-error","title":{"en":"Trial and Error","ko":"시행착오"},"tagline":{"en":"A piece is laid, found wrong, and taken up again.","ko":"한 조각을 놓고, 틀렸음을 알고, 다시 집어 든다."},"description":{"en":"A marquetry panel that is never finished for long. In it the twelve pentominoes are laid into a bed one at a time, always where there are fewest ways left to go on; when a cell is found that nothing can cover, the last piece is taken up and the next tried. A panel that fills rests under a passing light, then is opened again for the next way of filling it. What was lifted stays in the green baize of the bed: a knife line round every piece that lay there, a prick in every cell that could not be covered.","ko":"오래 완성되어 있는 법이 없는 쪽매 판. 열두 개의 펜토미노가 한 조각씩, 언제나 남은 방법이 가장 적은 자리부터 놓인다. 아무것으로도 덮을 수 없는 칸이 드러나면 마지막 조각을 집어 들고 다음 것을 대 본다. 가득 찬 판은 지나가는 빛 아래 잠시 쉬었다가, 다음 채우는 법을 찾아 다시 열린다. 들어 올린 것은 바닥의 녹색 나사천에 남는다. 놓였던 조각마다 둘레를 그은 칼자국으로, 덮지 못한 칸마다 송곳 자국으로."},"collection":"003","variations":[{"en":"Trial and Error","ko":"시행착오"},{"en":"One Walnut","ko":"호두나무 한 그루"},{"en":"Reading Order","ko":"읽는 차례"},{"en":"Two Ways Only","ko":"두 가지뿐"},{"en":"Ebony and Holly","ko":"흑단과 호랑가시"},{"en":"Orchard","ko":"과수원"},{"en":"The Floor","ko":"바닥"}],"file":"GALLERY-035-Trial-and-Error.scr","size":161280,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-035-Trial-and-Error.scr"},{"id":"036","slug":"hailstones","title":{"en":"Hailstones","ko":"우박수"},"tagline":{"en":"Halve it, or triple it and add one. Nobody knows why every road ends at one.","ko":"반으로 나누거나, 세 배에 하나를 더한다. 모든 길이 왜 일에서 끝나는지는 아무도 모른다."},"description":{"en":"Take four thousand neighbouring numbers near a million. Halve each if it is even, triple it and add one if it is odd, and again, until it reaches one. Numbers that arrive at the same number travel together from there on, so the four thousand roads are one tree, and the tree is drawn the way it is built: a turn one way for every halving, the other way for every tripling. The window slides along the number line; a new number grows its frond from wherever it joins the rest, an old one withers from the tip, and a point of light falls down each road once. Nothing here chooses anything.","ko":"백만 언저리의 이웃한 수 사천 개를 고른다. 짝수면 반으로 나누고 홀수면 세 배에 하나를 더하기를 1이 될 때까지 되풀이한다. 같은 수에 닿은 수들은 거기서부터 함께 가므로 사천 개의 길은 하나의 나무이고, 나무는 지어진 그대로 그린다. 반으로 나눌 때마다 한쪽으로, 세 배 할 때마다 다른 쪽으로 꺾는다. 창은 수직선을 따라 미끄러진다. 새 수는 나머지와 만나는 곳에서부터 제 가닥을 길러 내고, 묵은 수는 끝에서부터 시들며, 길마다 빛 한 점이 한 번 떨어져 내린다. 여기서는 아무것도 고르지 않는다."},"collection":"003","variations":[{"en":"Hailstones","ko":"우박수"},{"en":"Small Numbers","ko":"작은 수들"},{"en":"Pressed","ko":"눌러 말린 것"},{"en":"Leaning","ko":"기운 것"},{"en":"Quill","ko":"깃"},{"en":"A Hundred Million","ko":"일억"}],"file":"GALLERY-036-Hailstones.scr","size":136704,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-036-Hailstones.scr"},{"id":"037","slug":"accretion","title":{"en":"Accretion","ko":"붙어 자라는 것"},"tagline":{"en":"A wandering grain stops where it first touches, and the touching makes a tree.","ko":"떠돌던 알갱이는 처음 닿은 자리에서 멈추고, 그 닿음들이 나무가 된다."},"description":{"en":"A grain is let go far away and wanders with no aim at all. Where it first touches what is already there, it stays, and the next grain is let go. Nothing else is asked. But a wanderer meets the tips of a thing long before it finds its way into the hollows between them, so the tips are fed and the hollows starve, and what grows is a tree that leaves most of the ground bare. Here it is the dark mineral that seeps out of a crack in a slab of pale limestone: manganese oxide, laid down grain by grain, looking so much like a fern that such stones were long sold as fossils. Each dendrite grows, stands a while, and goes back into the stone the way it came.","ko":"알갱이 하나를 먼 곳에서 놓아 준다. 알갱이는 아무 목적 없이 떠돌다가, 이미 있는 것에 처음 닿은 자리에서 멈춘다. 그러면 다음 알갱이를 놓아 준다. 시키는 것은 그뿐이다. 그런데 떠도는 것은 사물의 골짜기 안으로 들어가기 훨씬 전에 그 끝을 먼저 만난다. 그래서 끝은 먹고 골짜기는 굶으며, 자라는 것은 땅의 대부분을 비워 두는 나무가 된다. 여기서 그 나무는 밝은 석회암 판의 틈에서 번져 나온 검은 광물이다. 알갱이 하나씩 쌓인 망간 산화물로, 고사리와 너무 닮아서 이런 돌은 오랫동안 화석으로 팔렸다. 수지상 하나가 자라고, 한동안 머물고, 온 길을 되짚어 돌 속으로 돌아간다."},"collection":"004","variations":[{"en":"Accretion","ko":"붙어 자라는 것"},{"en":"The First Fringe","ko":"첫 솜털"},{"en":"Witten and Sander, 1981","ko":"위튼과 샌더, 1981"},{"en":"Fractures","ko":"여러 틈"},{"en":"Nuclei","ko":"여러 점"},{"en":"Moss","ko":"이끼"}],"file":"GALLERY-037-Accretion.scr","size":140800,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-037-Accretion.scr"},{"id":"038","slug":"six-fold","title":{"en":"Six-Fold","ko":"여섯 갈래"},"tagline":{"en":"Vapour settles on ice six ways at once, and no two histories are alike.","ko":"수증기는 얼음 위에 여섯 방향으로 한꺼번에 내려앉고, 같은 내력은 둘이 없다."},"description":{"en":"One snow crystal on black velvet. Around a single frozen cell on a hexagonal lattice, vapour diffuses, wets the edge of the ice and freezes to it: the lattice model of Gravner and Griffeath (2008), computed as published. Seven numbers standing for temperature and humidity decide between plate, star and fern, and when the air changes while the crystal grows, the change stays inside it as a band. When it has grown it rests, falls away, and another begins under other conditions.","ko":"검은 벨벳 위의 눈 결정 한 송이. 육각 격자 위의 얼어붙은 칸 하나를 둘러싸고 수증기가 퍼지고, 얼음 가장자리를 적시고, 거기에 얼어붙는다. 그라브너와 그리피스의 격자 모델(2008)을 발표된 그대로 계산한다. 온도와 습도를 대신하는 일곱 개의 수가 판과 별과 양치를 가르고, 결정이 자라는 동안 공기가 바뀌면 그 변화는 결정 안에 띠로 남는다. 다 자란 결정은 머물렀다가 떨어져 나가고, 다른 조건에서 다음 결정이 시작된다."},"collection":"004","variations":[{"en":"A Change of Air","ko":"공기가 바뀐 자리"},{"en":"Ribs","ko":"늑골"},{"en":"Out of the Cloud","ko":"구름을 벗어나며"},{"en":"The Hollow","ko":"빈자리"},{"en":"Sectors","ko":"부채꼴"},{"en":"Plate","ko":"판"}],"file":"GALLERY-038-Six-Fold.scr","size":133632,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-038-Six-Fold.scr"},{"id":"039","slug":"the-grammar-of-plants","title":{"en":"The Grammar of Plants","ko":"풀의 문법"},"tagline":{"en":"A plant is a sentence that keeps rewriting itself.","ko":"풀은 저 자신을 거듭 고쳐 쓰는 문장이다."},"description":{"en":"A herbarium sheet on which the specimens are still growing. Each plant is a word: a row of letters that stand for an internode, a turn, a leaf, a bud. At every step all the letters are rewritten at once by a few rules, a bud becoming an internode, a leaf and a bud again, and the word is read off as a drawing. One sheet holds several plants written by the same grammar; where a rule leaves a choice to chance they differ, as individuals of one species do. When the last of them is full grown it is strapped down, the sheet rests, and the sheet is turned to another grammar: a grass, a fern, a twig, an umbel, a raceme, a cyme.","ko":"표본이 아직 자라고 있는 식물 표본 대지. 풀 한 포기는 낱말 하나다. 마디 사이, 꺾임, 잎, 눈을 뜻하는 글자들이 한 줄로 늘어서 있다. 걸음마다 모든 글자가 몇 개의 규칙에 따라 한꺼번에 고쳐 쓰인다. 눈 하나가 마디와 잎과 다시 눈이 되고, 그 낱말을 그림으로 읽어 낸다. 한 장에는 같은 문법이 쓴 풀이 여러 포기 놓인다. 규칙이 우연에 맡긴 자리에서 포기들은 서로 달라진다. 한 종의 개체들이 그렇듯이. 마지막 포기가 다 자라면 띠로 고정되고, 대지는 잠시 머물다 다음 문법으로 넘어간다. 볏과 풀, 고사리, 나뭇가지, 산형꽃차례, 총상꽃차례, 취산꽃차례."},"collection":"004","variations":[{"en":"The Grammar of Plants","ko":"풀의 문법"},{"en":"Photogram","ko":"포토그램"},{"en":"A Gathering","ko":"모아 붙임"},{"en":"Axillary Buds","ko":"겨드랑눈"},{"en":"Nodding","ko":"숙인 이삭"},{"en":"Without Variation","ko":"변이 없이"}],"file":"GALLERY-039-The-Grammar-of-Plants.scr","size":172032,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-039-The-Grammar-of-Plants.scr"},{"id":"040","slug":"veins","title":{"en":"Veins","ko":"잎맥"},"tagline":{"en":"The veins go wherever the leaf is still thirsty.","ko":"잎맥은 잎이 아직 목마른 곳으로 간다."},"description":{"en":"A leaf held up against the light. Its blade grows, and wherever the blade has room, a point appears that asks for water. The veins know nothing of the leaf; each grows one short step towards the points nearest to it, and a point that a vein has reached goes out. That is the whole rule, and from it come a midrib, side veins that part where the blade widens, and, when a point is allowed to call veins from every side, the closed mesh of a net-veined leaf. Where no vein has come yet the blade is dim and blue; where it is supplied it is green. A vein is as thick as the number of ends it feeds requires. When nothing is left asking, the leaf is finished: it turns, from the margin inwards, and is let go, and another kind of leaf begins.","ko":"빛에 비춰 든 잎 한 장. 잎몸이 자라고, 잎몸에 자리가 나는 곳마다 물을 청하는 점이 하나씩 생긴다. 잎맥은 잎에 대해 아무것도 모른다. 저마다 제게 가장 가까운 점들 쪽으로 짧은 한 마디를 뻗을 뿐이고, 맥이 닿은 점은 꺼진다. 규칙은 그것이 전부인데, 거기서 주맥이 나오고, 잎몸이 넓어지는 곳에서 갈라지는 곁맥이 나오고, 점 하나가 사방의 맥을 부를 수 있게 하면 그물맥 잎의 닫힌 그물이 나온다. 맥이 아직 오지 않은 잎몸은 어둡고 푸르며, 맥이 닿은 곳은 녹색이다. 맥의 굵기는 그 맥이 먹이는 끝의 수가 요구하는 만큼이다. 청하는 점이 하나도 남지 않으면 잎은 다 자란 것이다. 잎은 가장자리에서부터 물들고, 놓이고, 다른 종류의 잎이 시작된다."},"collection":"004","variations":[{"en":"Veins","ko":"잎맥"},{"en":"Shield","ko":"방패"},{"en":"Turning","ko":"물드는 중"},{"en":"The Blade Runs Ahead","ko":"앞서 가는 잎몸"},{"en":"Lace","ko":"레이스"},{"en":"Let Go","ko":"놓인 잎"}],"file":"GALLERY-040-Veins.scr","size":153600,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-040-Veins.scr"},{"id":"041","slug":"folding","title":{"en":"Folding","ko":"주름"},"tagline":{"en":"A line that grows faster than its room has nowhere to go but into folds.","ko":"제 자리보다 빨리 자라는 선은 주름이 되는 수밖에 없다."},"description":{"en":"One closed line. Every stretch of it lengthens as long as it is not squeezed, and no part of it may touch another. Out in the open it can only swell; pressed against itself it buckles, and the buckles lengthen and buckle again. The middle, hemmed in first, stops; the rim goes on until it meets the wall of the room. What is left is a single unbroken meander like the cut face of a brain coral, darker where it stopped early and pale where it was still growing at the end. It rests, sinks, and a small loop begins again.","ko":"닫힌 선 하나. 선의 어느 토막이든 눌리지 않는 동안 길어지고, 선의 어느 부분도 다른 부분에 닿을 수 없다. 트인 곳에서는 부풀 뿐이지만 저 자신에게 눌리면 휘어 접히고, 접힌 굽이는 길어져 다시 접힌다. 먼저 에워싸인 가운데가 멈추고, 가장자리는 자리의 벽에 닿을 때까지 나아간다. 남는 것은 뇌산호의 단면 같은, 끊긴 데 없는 한 줄의 굽이다. 일찍 멈춘 곳은 짙고 끝까지 자라던 곳은 옅다. 선은 머물다 가라앉고, 작은 고리 하나가 다시 시작한다."},"collection":"004","variations":[{"en":"Folding","ko":"주름"},{"en":"At Rest","ko":"머무름"},{"en":"Flare","ko":"불길"},{"en":"Slack","ko":"느슨함"},{"en":"Section","ko":"단면"},{"en":"Few Folds","ko":"몇 굽이"}],"file":"GALLERY-041-Folding.scr","size":139264,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-041-Folding.scr"},{"id":"042","slug":"the-shell","title":{"en":"The Shell","ko":"조개"},"tagline":{"en":"A shell is the diary of its own edge.","ko":"조개껍데기는 제 가장자리가 쓴 일기다."},"description":{"en":"One shell on a dark ground, turning slowly, growing at its lip. Its form is Raup’s: a curve carried round an axis, larger by the same factor every turn. Its markings are Meinhardt’s: a single line of cells along the lip, in which a substance that makes more of itself is held in check by another. Each moment of that line is laid down as one row of shell and never changed again. When the shell is grown it rests, and then another species begins.","ko":"어두운 바탕 위에 조개 한 점이 천천히 돌며 입술에서 자란다. 형태는 라우프의 것이다. 축 둘레를 도는 곡선 하나가 한 바퀴마다 같은 배율로 커진다. 무늬는 마인하르트의 것이다. 입술을 따라 놓인 세포 한 줄에서, 저 자신을 더 만드는 물질을 다른 물질이 붙든다. 그 한 줄의 매 순간이 껍데기 한 줄로 놓이고 다시는 바뀌지 않는다. 다 자란 조개는 머물고, 이어서 다른 종이 자라기 시작한다."},"collection":"004","variations":[{"en":"Olive","ko":"대추고둥"},{"en":"Volute","ko":"볼류트"},{"en":"Flames","ko":"불꽃무늬"},{"en":"Bands","ko":"띠"},{"en":"Blue and White","ko":"청화백자"},{"en":"Unoccupied","ko":"빈자리"}],"file":"GALLERY-042-The-Shell.scr","size":169472,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-042-The-Shell.scr"},{"id":"043","slug":"colony","title":{"en":"Colony","ko":"군체"},"tagline":{"en":"Each cell only eats and divides; the branching is what hunger looks like.","ko":"세포는 먹고 나뉠 뿐이다. 가지는 굶주림의 생김새다."},"description":{"en":"A drop of bacteria on a plate of agar, photographed from above against the dark. The cells eat what is under them, divide, and push outward only as far as there is food to move on. On soft, rich agar the colony is a plain disc. On hard agar it breaks into branches that fan out and leave the spent agar between them empty. When the plate is used up the colony stops, and another plate is set down.","ko":"한천 배지에 떨어뜨린 세균 한 방울을 어둠을 배경으로 위에서 찍었다. 세포는 발밑의 것을 먹고, 나뉘고, 움직일 먹이가 있는 데까지만 바깥으로 밀려 나간다. 무르고 기름진 한천에서 군체는 밋밋한 원반이다. 굳은 한천에서는 가지로 갈라져 부채처럼 퍼지고, 가지 사이의 다 먹은 한천은 빈 채로 남는다. 배지를 다 쓰면 군체는 멈추고, 다음 배지가 놓인다."},"collection":"004","variations":[{"en":"Plate","ko":"배지"},{"en":"Hard Agar","ko":"굳은 한천"},{"en":"Halfway","ko":"도중"},{"en":"Soft Agar","ko":"무른 한천"},{"en":"Plenty","ko":"넉넉함"},{"en":"Negative","ko":"음화"}],"file":"GALLERY-043-Colony.scr","size":129536,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-043-Colony.scr"},{"id":"044","slug":"without-a-mind","title":{"en":"Without a Mind","ko":"마음 없이"},"tagline":{"en":"A mould with no nerves lays out a network an engineer would sign.","ko":"신경 하나 없는 곰팡이가 기술자가 서명할 만한 그물을 놓는다."},"description":{"en":"Fifteen thousand points on a dark plate each do three things: smell the ground at three places ahead, turn towards the strongest, and leave a little of the same smell where they step. Within seconds they have drawn themselves into a fine mesh. Then the mesh thins. Loops close, strands that lead nowhere are pulled in, and what is left is held taut between the places where food lies. Where a strand has been, a film stays on the plate for a while. When the food is moved the whole body lets go, drifts as dust, and weaves again.","ko":"어두운 배지 위의 점 만오천 개가 저마다 세 가지 일을 한다. 앞쪽 세 곳에서 바닥의 냄새를 맡고, 가장 진한 쪽으로 돌고, 디딘 자리에 같은 냄새를 조금 남긴다. 몇 초 만에 점들은 스스로를 촘촘한 그물로 엮는다. 그 뒤로 그물은 성겨진다. 고리가 닫히고, 아무 데도 닿지 않는 가닥이 거두어지고, 남은 것은 먹이가 놓인 자리들 사이에 팽팽히 걸린다. 가닥이 지나간 자리에는 한동안 엷은 막이 남는다. 먹이가 옮겨지면 몸 전체가 풀려 먼지처럼 떠돌다가 다시 짜인다."},"collection":"004","variations":[{"en":"Without a Mind","ko":"마음 없이"},{"en":"A Few Strands","ko":"몇 가닥"},{"en":"Letting Go","ko":"놓아 버림"},{"en":"Lace","ko":"레이스"},{"en":"Leading","ko":"납선"},{"en":"What They Sense","ko":"그들이 맡는 것"}],"file":"GALLERY-044-Without-a-Mind.scr","size":132096,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-044-Without-a-Mind.scr"},{"id":"045","slug":"three-rivals","title":{"en":"Three Rivals","ko":"세 맞수"},"tagline":{"en":"Each of three beats one and loses to the other, so none of them can win.","ko":"셋은 저마다 하나를 이기고 하나에게 지므로, 누구도 이길 수 없다."},"description":{"en":"Three pigments on a sheet of 57,600 sites. The first displaces the second, the second the third, the third the first. While they move slowly they chase one another in tangled spirals and all three last. As they are let loose the spirals widen until they no longer fit the sheet; then one pigment is lost, the one it kept in check floods everything, the sheet rests in a single colour, and drops fall to mix it again.","ko":"57,600칸의 종이 위에 안료 셋이 있다. 첫째는 둘째를, 둘째는 셋째를, 셋째는 첫째를 밀어낸다. 천천히 움직이는 동안 셋은 얽힌 나선을 이루며 서로를 쫓고, 셋 다 남는다. 풀어 줄수록 나선은 넓어져 끝내 종이에 들어가지 않게 된다. 그때 하나가 사라지고, 그것이 누르던 안료가 전부를 덮고, 종이는 한 색으로 쉬었다가, 방울이 떨어져 다시 섞인다."},"collection":"004","variations":[{"en":"Three Rivals","ko":"세 맞수"},{"en":"Agate","ko":"마노"},{"en":"Bare Paper","ko":"드러난 종이"},{"en":"The Last Front","ko":"마지막 물결"},{"en":"Mixed Again","ko":"다시 섞다"},{"en":"Suminagashi","ko":"먹물 흘리기"}],"file":"GALLERY-045-Three-Rivals.scr","size":131072,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-045-Three-Rivals.scr"},{"id":"046","slug":"drift","title":{"en":"Drift","ko":"부동"},"tagline":{"en":"With no one choosing, one lineage still ends up with everything.","ko":"아무도 고르지 않아도, 끝내 한 계통이 전부를 갖는다."},"description":{"en":"A population of ninety-six thousand is replaced, generation after generation, by offspring that each pick a parent at random: the Wright–Fisher model, sampled exactly. Each generation is laid down as one thin layer, and each lineage’s share of the population is the width of its band in that layer. Nothing favours any of them. The bands still swell, thin and pinch out, new ones open inside old ones, and the section that passes slowly by is a cut through banded stone.","ko":"구만 육천의 집단이 세대마다, 저마다 어버이를 무작위로 고른 자손들로 바뀐다. 라이트–피셔 모델을 정확히 표집한 것이다. 세대 하나가 가는 켜 하나로 쌓이고, 계통이 집단에서 차지하는 몫이 그 켜 안에서 띠의 너비가 된다. 어느 계통도 유리하지 않다. 그런데도 띠는 굵어지고 가늘어지다 끊기고, 오래된 띠 안에서 새 띠가 열리며, 천천히 지나가는 단면은 줄무늬 돌을 자른 면이 된다."},"collection":"004","variations":[{"en":"Drift","ko":"부동"},{"en":"Malachite","ko":"공작석"},{"en":"A Small Population","ko":"작은 집단"},{"en":"Sweep","ko":"쓸고 지나감"},{"en":"Deep Time","ko":"깊은 시간"},{"en":"One Lineage","ko":"한 계통"}],"file":"GALLERY-046-Drift.scr","size":130048,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-046-Drift.scr"},{"id":"047","slug":"common-descent","title":{"en":"Common Descent","ko":"공통 조상"},"tagline":{"en":"Lineages split and lineages end; what is alive is the part of the tree that has not stopped.","ko":"계통은 갈라지고 계통은 끝난다. 살아 있는 것은 나무에서 아직 멈추지 않은 부분이다."},"description":{"en":"A colony of white branches on a blue sheet, growing outward at its rim. Every branch is a lineage. At any moment it may split in two, and at any moment it may end; nothing decides which except two constant rates. A trait drifts along each lineage and places it on the circle, so that relatives stand side by side and the colony falls into clades. A lineage that ends is not erased. It stays where it stopped, pale, and is carried inward with everything else as the living tips grow on, until the middle of the sheet is nothing but the faint remains of what once lived. Now and then a large part of the rim ends in the same instant, and the survivors grow into the room that is left.","ko":"푸른 종이 위의 흰 가지 군체가 가장자리에서 바깥으로 자란다. 가지 하나하나가 계통이다. 계통은 어느 순간에나 둘로 갈라질 수 있고 어느 순간에나 끝날 수 있으며, 어느 쪽이 될지를 정하는 것은 일정한 두 율뿐이다. 형질이 계통을 따라 떠돌며 원 위에서 그 계통의 자리를 정하므로, 친척은 나란히 서고 군체는 분기군으로 나뉜다. 끝난 계통은 지워지지 않는다. 멈춘 자리에 엷게 남아, 살아 있는 끝이 계속 자라는 동안 다른 모든 것과 함께 안쪽으로 밀려 간다. 그래서 종이 한가운데에는 한때 살았던 것의 희미한 자취만 남는다. 이따금 가장자리의 큰 부분이 한순간에 끝나고, 살아남은 것들이 비어 버린 자리로 자라 들어간다."},"collection":"004","variations":[{"en":"Common Descent","ko":"공통 조상"},{"en":"Ten Seconds After","ko":"십 초 뒤"},{"en":"Yule’s Tree","ko":"율의 나무"},{"en":"One Niche","ko":"하나의 자리"},{"en":"Notebook B","ko":"공책 B"},{"en":"Field of Bullets","ko":"총알의 들판"}],"file":"GALLERY-047-Common-Descent.scr","size":133120,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-047-Common-Descent.scr"},{"id":"048","slug":"canopy","title":{"en":"Canopy","ko":"숲지붕"},"tagline":{"en":"Nobody designs a tree. The shade does.","ko":"나무를 설계하는 이는 없다. 그늘이 한다."},"description":{"en":"A forest in section, cut in wood and printed at dusk. Every plant grows by five numbers it had from its parent: how much of its growth goes to height, how deep and how tapered its crown is, how long it waits before seeding, how heavy its seeds are. Light comes down from above and is dimmed by every leaf it passes; a plant lives on what its leaves catch, pays for every leaf, branch and stem, and dies when it cannot. Its seeds carry its numbers, slightly changed. Nobody scores the plants. The ones in black have begun to seed, the grey ones are still growing, and the ones in vermilion have just died and are coming down. Under the ground line lie the fallen of the last twelve centuries, the newest on top.","ko":"숲의 단면을 나무에 새겨 해 질 녘에 찍었다. 식물마다 어미에게서 받은 다섯 개의 수대로 자란다. 자람의 얼마를 키에 쓰는지, 수관이 얼마나 깊고 어느 쪽으로 좁아지는지, 씨를 맺기까지 얼마나 기다리는지, 씨앗이 얼마나 무거운지. 빛은 위에서 내려오며 잎을 하나 지날 때마다 흐려진다. 식물은 제 잎이 받은 빛으로 살고, 잎과 가지와 줄기의 값을 치르며, 치르지 못하면 죽는다. 씨앗은 그 수들을 조금 달라진 채로 가져간다. 누구도 식물에 점수를 매기지 않는다. 검은 것은 씨를 맺기 시작한 식물, 잿빛은 아직 자라는 식물, 주홍은 방금 죽어 쓰러지는 식물이다. 땅금 아래에는 지난 천이백 년 동안 쓰러진 것들이, 새것이 위에 오도록 누워 있다."},"collection":"004","variations":[{"en":"Canopy","ko":"숲지붕"},{"en":"The Years of Storms","ko":"폭풍의 해들"},{"en":"Without Shade","ko":"그늘 없이"},{"en":"One Layer","ko":"한 켜"},{"en":"Dear Height","ko":"비싼 키"},{"en":"Old Growth","ko":"오래된 숲"}],"file":"GALLERY-048-Canopy.scr","size":139264,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-048-Canopy.scr"},{"id":"049","slug":"nets-of-light","title":{"en":"Nets of Light","ko":"빛의 그물"},"tagline":{"en":"Light bends at the water’s face, and the bed keeps the account.","ko":"빛은 물낯에서 꺾이고, 바닥이 그 셈을 받아 적는다."},"description":{"en":"Sunlight enters shallow water through a surface that is never flat. Every ripple is a weak lens: its crests gather the light and its troughs spread it, and on the pale stones a hand’s length below a bright net forms, drifts and tears. The surface here is a sum of sixty-four waves that obey the dispersion relation of water; each ray of the sun is bent by Snell’s law, and the brightness of the bed is the measured crowding of the rays that reach it.","ko":"햇빛은 한 번도 평평한 적 없는 물낯을 지나 얕은 물로 들어온다. 물결 하나하나가 약한 렌즈다. 마루는 빛을 모으고 골은 흩으며, 한 뼘 아래의 옅은 돌 위에 밝은 그물이 생기고 떠가고 찢긴다. 여기서 물낯은 물의 분산 관계를 따르는 파동 예순넷의 합이고, 햇빛의 광선은 하나하나 스넬의 법칙으로 꺾이며, 바닥의 밝기는 거기 닿은 광선이 얼마나 몰렸는지를 잰 값이다."},"collection":"005","variations":[{"en":"Nets of Light","ko":"빛의 그물"},{"en":"Riffle","ko":"여울"},{"en":"Low Sun","ko":"낮은 해"},{"en":"Sand","ko":"모래"},{"en":"Lull","ko":"잔 바람"},{"en":"Pool","ko":"소"}],"file":"GALLERY-049-Nets-of-Light.scr","size":140288,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-049-Nets-of-Light.scr"},{"id":"050","slug":"the-bow","title":{"en":"The Bow","ko":"무지개"},"tagline":{"en":"A rainbow is not in the raindrops. It is an angle.","ko":"무지개는 물방울에 있지 않다. 무지개는 각도다."},"description":{"en":"After the rain, one bow stands in front of a dark cloud. Each drop sends back light that has turned once inside it, and that light cannot leave beyond a certain angle; it piles up there. Curtains of rain pass, parts of the bow deepen and thin, pale extra bows come and go inside it as the drops change size, and it climbs as the sun goes down.","ko":"비가 지나간 뒤 어두운 구름 앞에 활 한 줄이 선다. 물방울은 제 안에서 한 번 되비친 빛을 돌려보내는데, 그 빛은 어떤 각을 넘어서는 나오지 못하고 그 끝에 몰린다. 빗줄기의 장막이 지나가며 활의 일부가 짙어지고 옅어진다. 물방울의 크기가 바뀌면 활 안쪽에 엷은 덧무지개가 나타났다 사라지고, 해가 낮아지면 활이 높아진다."},"collection":"005","variations":[{"en":"The Bow","ko":"무지개"},{"en":"Supernumeraries","ko":"덧무지개"},{"en":"Fogbow","ko":"안개 무지개"},{"en":"Last Light","ko":"해 질 녘"},{"en":"Noon Shower","ko":"한낮의 소나기"},{"en":"Clearing","ko":"걷히는 비"}],"file":"GALLERY-050-The-Bow.scr","size":135680,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-050-The-Bow.scr"},{"id":"051","slug":"through-stone","title":{"en":"Through Stone","ko":"돌 속의 빛"},"tagline":{"en":"Light loses its way inside the stone, and what is not swallowed comes out somewhere else.","ko":"빛은 돌 속에서 길을 잃고, 삼켜지지 않은 것만 다른 자리로 나온다."},"description":{"en":"A thin beam of light enters the back of a slab of alabaster. Inside, each photon is turned aside again and again until it has forgotten where it came from; some are absorbed, the rest leave through one face or the other, far from where they went in. The piece follows these walks one photon at a time, by Monte Carlo, and shows only where the light came out of the front: a glow that is white where the walks were short, amber and then red where they were long, and crossed by the shadows of the veins it passed.","ko":"가는 빛줄기가 설화석고 판의 뒷면으로 들어간다. 속에서 빛알은 거듭 꺾여 어디서 왔는지를 잊는다. 일부는 삼켜지고, 나머지는 들어간 자리에서 멀리 떨어진 곳에서 앞면이나 뒷면으로 나온다. 이 작품은 그 헤맴을 몬테카를로로 빛알 하나씩 따라가고, 앞면으로 나온 빛이 어디로 나왔는지만 보여 준다. 걸음이 짧았던 곳은 희고, 길었던 곳은 호박빛에서 붉은빛으로 물들며, 지나온 맥의 그림자가 그 위를 가로지른다."},"collection":"005","variations":[{"en":"Alabaster","ko":"설화석고"},{"en":"Jade","ko":"옥"},{"en":"Honey Onyx","ko":"꿀빛 오닉스"},{"en":"Marble, Thin","ko":"얇은 대리석"},{"en":"Rose Quartz","ko":"장미 석영"},{"en":"Matched","ko":"경계 없는 돌"}],"file":"GALLERY-051-Through-Stone.scr","size":139264,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-051-Through-Stone.scr"},{"id":"052","slug":"the-edge-of-shadow","title":{"en":"The Edge of Shadow","ko":"그림자의 가장자리"},"tagline":{"en":"A shadow has no edge. Where the edge should be, there are lines.","ko":"그림자에는 끝이 없다. 끝이 있어야 할 자리에 줄이 선다."},"description":{"en":"A small object stands in a beam of one colour, and a photographic plate behind it slowly draws away. Close by, the shadow is the object, outlined in fine fringes. Farther off the fringes widen, cross the shadow, and fill it in: a bright point appears at the centre of a disc’s shadow, and an opening ends as rings or a rosette that no longer look like the opening at all. Every plate is computed by Fresnel propagation of the scalar wave, and then the object is exchanged for another.","ko":"한 가지 빛깔의 빛줄기 안에 작은 물체가 서 있고, 그 뒤의 사진 건판이 천천히 물러난다. 가까이에서는 그림자가 곧 물체이고 그 윤곽을 가는 줄무늬가 두른다. 멀어질수록 줄은 넓어지고 그림자 안으로 넘어 들어가 그림자를 메운다. 원판의 그림자 한가운데에는 밝은 점이 생기고, 구멍은 더는 구멍을 닮지 않은 고리나 꽃 모양이 되어 끝난다. 건판 한 장 한 장은 스칼라 파동의 프레넬 전파로 계산하고, 그런 뒤 물체를 다른 것으로 바꾼다."},"collection":"005","variations":[{"en":"The Edge of Shadow","ko":"그림자의 가장자리"},{"en":"Poisson’s Objection","ko":"푸아송의 반론"},{"en":"Key","ko":"열쇠"},{"en":"Feather","ko":"깃털"},{"en":"Six Sides, Far Away","ko":"여섯 변, 먼 곳"},{"en":"Two Slits","ko":"두 틈"}],"file":"GALLERY-052-The-Edge-of-Shadow.scr","size":141312,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-052-The-Edge-of-Shadow.scr"},{"id":"053","slug":"one-at-a-time","title":{"en":"One at a Time","ko":"한 번에 하나"},"tagline":{"en":"No photon carries the pattern. All of them together do.","ko":"어느 빛알에도 무늬는 없다. 무늬는 모두에게 있다."},"description":{"en":"A plate that counts photons stands in the dark behind two slits, and the light is turned down until only one photon is ever on its way. Each arrives as a single point, and nobody can say where the next will land. For a while the points mean nothing. Then, without any one of them having done anything different, they are standing in bands. When the plate is full it rests, fades, and a new one begins behind a different set of slits. Now and then somebody has watched which slit each photon took, and on that plate there are no bands at all.","ko":"빛알을 세는 건판이 두 틈 뒤 어둠 속에 서 있고, 빛은 한 번에 한 알만 지나가도록 줄여 놓았다. 빛알은 저마다 점 하나로 도착하고, 다음 점이 어디에 찍힐지는 아무도 말할 수 없다. 한동안 점들은 아무 뜻도 없다. 그러다 어느 한 알이 달리 한 일도 없이 점들이 띠를 이루어 서 있다. 건판이 다 차면 머물렀다가 사위고, 다른 틈 뒤에서 새 건판이 시작된다. 이따금 누군가 빛알이 어느 틈을 지났는지 지켜보았고, 그 건판에는 띠가 없다."},"collection":"005","variations":[{"en":"One at a Time","ko":"한 번에 하나"},{"en":"Too Early to Tell","ko":"아직은 알 수 없다"},{"en":"Watched","ko":"지켜본 틈"},{"en":"Five Slits","ko":"다섯 틈"},{"en":"Lattice","ko":"격자"},{"en":"Close to the Slits","ko":"틈 가까이"}],"file":"GALLERY-053-One-at-a-Time.scr","size":132608,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-053-One-at-a-Time.scr"},{"id":"054","slug":"under-strain","title":{"en":"Under Strain","ko":"눌린 유리"},"tagline":{"en":"Pressed glass splits light in two, and the stress nobody could see comes out as bands of colour.","ko":"눌린 유리는 빛을 둘로 가르고, 보이지 않던 응력이 빛깔의 띠로 나타난다."},"description":{"en":"A piece of glass sits between two crossed polarizers, where nothing should get through. Jaws close on it. Colour is born at the points of contact and pushes inwards, band behind band, in the order of the Michel-Lévy chart; a black cross sweeps over it as the polarizers turn. The load eases, the piece goes dark, and another takes its place.","ko":"서로 엇갈린 두 편광판 사이, 아무 빛도 지나지 못할 자리에 유리 조각 하나가 놓여 있다. 턱이 조각을 누른다. 빛깔은 닿은 점에서 태어나 띠가 띠를 밀며 안으로 들어오고, 그 차례는 미셸–레비 표의 차례다. 편광판이 돌면 검은 십자가 그 위를 쓸고 지나간다. 하중이 풀리면 조각은 어두워지고, 다른 조각이 그 자리에 놓인다."},"collection":"005","variations":[{"en":"Under Strain","ko":"눌린 유리"},{"en":"Three Points","ko":"세 점"},{"en":"Sodium Lamp","ko":"나트륨등"},{"en":"Half Disc","ko":"반원판"},{"en":"A Hole in the Sheet","ko":"판에 뚫린 구멍"},{"en":"First Order","ko":"1차"}],"file":"GALLERY-054-Under-Strain.scr","size":135168,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-054-Under-Strain.scr"},{"id":"055","slug":"incandescence","title":{"en":"Incandescence","ko":"백열"},"tagline":{"en":"What is hot enough glows, and only its temperature chooses the colour.","ko":"뜨거운 것은 빛난다. 빛깔은 온도만이 정한다."},"description":{"en":"A piece of steel a few millimetres thick lies in the dark, and a flame that is never shown passes slowly over it. No light falls on the metal from anywhere. What is seen is the light the steel gives off itself, and that depends on one thing only, how hot each place is: nothing below about 800 kelvin, then a dull red, orange, yellow, and near the flame almost white. Where the flame has been, the metal cools, and the colours come back down in the opposite order.","ko":"두께 몇 밀리미터의 쇠 한 점이 어둠 속에 놓여 있고, 화면에 그려지지 않는 불꽃이 그 위를 느리게 지나간다. 어디에서도 쇠에 빛이 비치지 않는다. 보이는 것은 쇠가 스스로 내는 빛이고, 그 빛은 자리마다 얼마나 뜨거운가 하나에만 달려 있다. 800켈빈쯤 아래에서는 아무것도 없다가 검붉은 빛, 주황, 노랑이 되고, 불꽃 가까이에서는 거의 희다. 불꽃이 지나간 자리는 식고, 빛깔은 거꾸로 차례를 밟아 내려온다."},"collection":"005","variations":[{"en":"Incandescence","ko":"백열"},{"en":"Ring","ko":"고리"},{"en":"Bar","ko":"띠"},{"en":"Sheet","ko":"얇은 판"},{"en":"Three Fires","ko":"세 불"},{"en":"While the Flame Is Away","ko":"불을 뗀 동안"}],"file":"GALLERY-055-Incandescence.scr","size":138752,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-055-Incandescence.scr"},{"id":"056","slug":"the-colour-of-air","title":{"en":"The Colour of Air","ko":"공기의 빛깔"},"tagline":{"en":"The colour of the sky is not the colour of air. It is the length of the road the light has travelled.","ko":"하늘의 빛깔은 공기의 빛깔이 아니다. 빛이 지나온 길의 길이다."},"description":{"en":"A piece of sky with nothing in it: no sun, no cloud, no land. Air scatters blue light far more than red, so the sky away from the sun is blue and sunlight that has come a long way is red. As the sun sinks below the edge of the frame the field passes, too slowly to be seen moving, from blue through orange, rose and violet into the deep blue that ozone leaves, with the shadow of the Earth rising opposite.","ko":"아무것도 없는 하늘 한 조각이다. 해도 구름도 땅도 없다. 공기는 푸른빛을 붉은빛보다 훨씬 많이 흩으므로, 해에서 비켜난 하늘은 푸르고 먼 길을 온 햇빛은 붉다. 해가 화면 가장자리 아래로 가라앉는 동안 색면은 움직임이 보이지 않을 만큼 천천히 푸른빛에서 주황, 분홍, 보라를 지나 오존이 남기는 깊은 푸른빛으로 넘어가고, 맞은편에서는 지구의 그림자가 떠오른다."},"collection":"005","variations":[{"en":"The Colour of Air","ko":"공기의 빛깔"},{"en":"Belt of Venus","ko":"비너스의 띠"},{"en":"Blue Hour","ko":"푸른 시간"},{"en":"Without Ozone","ko":"오존이 없다면"},{"en":"Thick Air","ko":"짙은 공기"},{"en":"Twelve Kilometres Up","ko":"십이 킬로미터 위에서"}],"file":"GALLERY-056-The-Colour-of-Air.scr","size":139264,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-056-The-Colour-of-Air.scr"},{"id":"057","slug":"where-the-electron-is","title":{"en":"Where the Electron Is","ko":"전자가 있는 곳"},"tagline":{"en":"It does not circle. It is a cloud of places, and light is what leaves when the cloud changes shape.","ko":"돌지 않는다. 있을 수 있는 자리의 구름으로 있고, 구름의 꼴이 바뀔 때 빛이 나온다."},"description":{"en":"Ninety thousand ink dots on a sheet of paper, each one a single measurement of where the electron of a hydrogen atom was found, drawn exactly from |ψ|² of an exact eigenstate. Together they stipple the cloud; where the wave function is zero the paper stays bare. From time to time the atom drops to a lower state by an allowed transition, the cloud sways between its two shapes, and one photon leaves. If it is one of the four Balmer lines its colour lands on the sheet as a thin wash and bleaches away. It is the only colour there is.","ko":"종이 위의 먹점 구만 개. 점 하나하나는 수소 원자의 전자가 어디서 발견되었는가를 한 번 잰 것이고, 정확한 고유 상태의 |ψ|² 에서 정확히 뽑았다. 점들이 모여 구름을 찍어 내고, 파동 함수가 0인 곳은 빈 종이로 남는다. 이따금 원자는 허용된 전이로 낮은 상태로 내려가고, 구름은 두 꼴 사이에서 흔들리며, 빛 한 알이 나온다. 그것이 발머 계열의 네 선 가운데 하나라면 그 빛깔이 엷은 물감 자국으로 종이에 내려앉았다가 바랜다. 색은 그것뿐이다."},"collection":"005","variations":[{"en":"Where the Electron Is","ko":"전자가 있는 곳"},{"en":"H-alpha","ko":"H-알파"},{"en":"Six Petals","ko":"여섯 잎"},{"en":"H-beta, and a Shell Inside","ko":"H-베타, 그리고 안쪽의 껍질"},{"en":"H-gamma","ko":"H-감마"},{"en":"Ten Lobes in Ink","ko":"먹으로 찍은 열 잎"}],"file":"GALLERY-057-Where-the-Electron-Is.scr","size":140288,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-057-Where-the-Electron-Is.scr"},{"id":"058","slug":"cut-stone","title":{"en":"Cut Stone","ko":"깎은 돌"},"tagline":{"en":"To cut a stone is to set its angles so that the light that enters cannot get out below.","ko":"돌을 깎는 일은, 든 빛이 밑으로 새지 못하도록 각을 맞추는 일이다."},"description":{"en":"The section of a cut stone lies on black velvet while a lamp passes slowly overhead. Fifteen hundred threads of light, each of one wavelength, are followed through it: bent on entering by Snell’s law, each colour by its own index, divided at every face by the Fresnel equations, and turned back whole wherever they meet a face too obliquely to leave. Where the threads still lie together the light is white. Where the glass has pulled them apart they come out as colour and spread over the cloth. After a while the stone gives way to another cut, or the same cut in another material, and the same lamp finds a different way through.","ko":"깎은 돌의 단면이 검은 벨벳 위에 놓여 있고, 등불이 그 위를 천천히 지나간다. 저마다 한 파장인 빛의 실 천오백 가닥을 돌 속으로 따라간다. 들어갈 때 스넬의 법칙대로 꺾이되 빛깔마다 제 굴절률로 꺾이고, 면을 만날 때마다 프레넬 식대로 나뉘며, 나가기에 너무 비스듬한 면에서는 통째로 되돌아온다. 실들이 아직 함께 누운 곳은 희다. 유리가 실들을 갈라 놓은 곳에서는 빛깔이 되어 나와 천 위로 번진다. 얼마 뒤 돌은 다른 컷으로, 또는 같은 컷의 다른 재료로 바뀌고, 같은 등불이 다른 길을 찾는다."},"collection":"005","variations":[{"en":"Cut Stone","ko":"깎은 돌"},{"en":"Prism","ko":"프리즘"},{"en":"Too Shallow","ko":"너무 얕게"},{"en":"Before Cutting","ko":"깎기 전"},{"en":"Sapphire by Lamplight","ko":"등잔불 아래의 사파이어"},{"en":"One Pencil","ko":"빛줄기 하나"}],"file":"GALLERY-058-Cut-Stone.scr","size":140800,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-058-Cut-Stone.scr"},{"id":"059","slug":"the-wave-enters-glass","title":{"en":"The Wave Enters Glass","ko":"유리에 든 파동"},"tagline":{"en":"Light is slower in glass. Everything else follows.","ko":"유리 속에서 빛은 느리다. 나머지는 거기서 나온다."},"description":{"en":"A sheet of blueprint paper on which a wave prints itself. The wave comes in from one side and meets glass: a lens, a prism, a plate, a thread of glass that bends, a field of rods with one row missing, a ring beside a thread, a bead, two blocks with a gap between them. No ray is drawn and no law of refraction is put in. The paper pales where the light has stayed, and the crests of the moment lie over it as fine lines. Then the light is let go, the paper turns blue again, and another piece of glass is laid down.","ko":"파동이 스스로를 찍는 청사진 종이 한 장. 파동은 한쪽에서 들어와 유리를 만난다. 렌즈, 프리즘, 평판, 휘어지는 유리 실, 한 줄이 빠진 막대의 밭, 실 곁의 고리, 구슬, 틈을 사이에 둔 두 덩이. 광선은 그리지 않았고 굴절의 법칙도 넣지 않았다. 빛이 머문 자리의 종이는 희게 바래고, 그 위에 순간의 마루가 가는 결로 얹힌다. 그러고 나면 빛을 놓아주고, 종이는 다시 푸르러지고, 다른 유리가 놓인다."},"collection":"005","variations":[{"en":"Lens","ko":"렌즈"},{"en":"Missing Row","ko":"빠진 줄"},{"en":"Bead","ko":"구슬"},{"en":"Thread","ko":"실"},{"en":"Gap","ko":"틈"},{"en":"Ring","ko":"고리"}],"file":"GALLERY-059-The-Wave-Enters-Glass.scr","size":140288,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-059-The-Wave-Enters-Glass.scr"},{"id":"060","slug":"every-path","title":{"en":"Every Path","ko":"모든 길"},"tagline":{"en":"What reaches the eye is the sum of every way the light could have come.","ko":"눈에 닿는 빛은 올 수 있었던 모든 길의 합이다."},"description":{"en":"A few bottles and bowls on a table against a chalk wall, lit through one window. Nothing in the picture is painted: every pixel is an average over paths that light could have taken from the lamp to the eye, off the wall once, through the glass, round the corner many times. When the lamp moves the sum begins again in coarse grain and settles, and the room is there once it has.","ko":"분필빛 벽 앞 탁자에 병과 그릇 몇 점이 놓여 있고, 창 하나로 빛이 든다. 그림에 칠한 것은 없다. 픽셀마다 빛이 등에서 눈까지 갈 수 있었던 길들의 평균이다. 벽에 한 번 닿은 길, 유리를 지나 꺾인 길, 구석에서 여러 번 되튄 길. 등이 옮겨지면 합은 성긴 낟알에서 다시 시작해 가라앉고, 다 가라앉았을 때 방이 거기 있다."},"collection":"005","variations":[{"en":"Every Path","ko":"모든 길"},{"en":"Once Only","ko":"한 번만"},{"en":"Without Aim","ko":"겨누지 않고"},{"en":"Late","ko":"늦은 빛"},{"en":"Seven on Slate","ko":"석판 위의 일곱"},{"en":"The Lamp Has Moved","ko":"등이 옮겨졌다"}],"file":"GALLERY-060-Every-Path.scr","size":147456,"url":"https://github.com/geniuskey/screensavers/releases/download/v1.0.0/GALLERY-060-Every-Path.scr"}]}</script>
+      <!-- data:end -->
+  <script src="assets/hero.js" defer></script>
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

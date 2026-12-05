@@ -2,6 +2,8 @@
 
 [GALLERY](https://gallery.euiyun.com)의 작품을 Windows 화면 보호기로 옮긴 것이다. 작품 하나가 `.scr` 파일 하나다. 60점 전부.
 
+**받기: [pages.euiyun.com/screensavers](https://pages.euiyun.com/screensavers/)**
+
 - **로컬 전용**: 웹뷰도, 네트워크도, 런타임 설치도 없다. C + Win32 + OpenGL 3.3, 정적 링크된 실행 파일 하나 (작품당 120–180 KB).
 - **원본과 같은 그림**: 갤러리 엔진의 시드 RNG(sfc32), 팔레트(OKLab 램프), 고정 스텝 러너, 품질 예산을 그대로 옮겼다. GLSL은 원본을 그대로 쓴다.
 - **큐레이션된 변주**: 각 작품의 references(시드 + 파라미터)를 차례로 보여 주고, 설정한 간격마다 검은색을 거쳐 다음 변주로 넘어간다.
@@ -86,6 +88,12 @@ make ART=005-interference     # 하나만
 make snap ART=005-interference && ./build/mac/005-interference out 960 540 0 10   # 검증용 스냅샷 (macOS)
 ```
 
+새 릴리스나 갤러리 변경을 다운로드 페이지에 반영하려면 (macOS, `../gallery` 체크아웃과 `gh` 로그인 필요):
+
+```sh
+make snap && node tools/site.mjs    # build/site/에 데이터·렌더, site/에 이미지와 카탈로그
+```
+
 ## 구조
 
 | 경로 | 내용 |
@@ -98,6 +106,8 @@ make snap ART=005-interference && ./build/mac/005-interference out 960 540 0 10 
 | `src/host/win32.c` | 화면 보호기 프로토콜 `/s` `/p` `/c`, 모니터별 창, 설정 대화상자 |
 | `src/host/snap_mac.c` | macOS 오프스크린 렌더러 — 이식 검증용, 배포 안 함 |
 | `src/art/<id>-<slug>.c` | 작품 하나 |
+| `site/` | 다운로드 페이지 (GitHub Pages, `.github/workflows/pages.yml`이 `main` 푸시마다 배포) |
+| `tools/site.mjs` | 페이지의 작품 데이터·이미지 생성: 갤러리 메타데이터와 최신 릴리스를 읽고, 화면 보호기로 직접 렌더링한다 |
 
 이식 규칙은 [docs/PORTING.md](docs/PORTING.md).
 
