@@ -92,6 +92,13 @@ make ART=005-interference     # 하나만
 make snap ART=005-interference && ./build/mac/005-interference out 960 540 0 10   # 검증용 스냅샷 (macOS)
 ```
 
+갤러리에서 작품이 바뀌었다면 먼저 생성 헤더를 갱신하고 어긋난 포트를 확인한다 (`../gallery` 필요):
+
+```sh
+node tools/gallery-sync.mjs --check   # 무엇이 어긋났는지
+node tools/gallery-sync.mjs           # src/art/gen/*.h 갱신
+```
+
 새 릴리스나 갤러리 변경을 다운로드 페이지에 반영하려면 (macOS, `../gallery` 체크아웃과 `gh` 로그인 필요):
 
 ```sh
@@ -110,6 +117,7 @@ make snap && node tools/site.mjs    # build/site/에 데이터·렌더, site/에
 | `src/host/win32.c` | 화면 보호기 프로토콜 `/s` `/p` `/c`, 모니터별 창, 설정 대화상자 |
 | `src/host/snap_mac.c` | macOS 오프스크린 렌더러 — 이식 검증용, 배포 안 함 |
 | `src/art/<id>-<slug>.c` | 작품 하나 |
+| `src/art/gen/<id>-<slug>.h` | 갤러리에서 생성한 셰이더·PARAMS·REFS (`tools/gallery-sync.mjs`, 직접 고치지 않는다) |
 | `site/` | 다운로드 페이지 (GitHub Pages, `.github/workflows/pages.yml`이 `main` 푸시마다 배포) |
 | `tools/site.mjs` | 페이지의 작품 데이터·이미지 생성: 갤러리 메타데이터와 최신 릴리스를 읽고, 화면 보호기로 직접 렌더링한다 |
 

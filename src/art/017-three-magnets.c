@@ -6,6 +6,9 @@
  * double precision (magnets.ts).
  */
 #include "../core/ss.h"
+#include "gen/017-three-magnets.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "2.0.0" /* the gallery version this port follows */
 
 #include <string.h>
 
@@ -28,148 +31,7 @@ static const double MAP_PIXELS[3] = {420000, 1000000, 2100000}; /* low, medium, 
 
 /* ─────────────────────────────── shaders ─────────────────────────────── */
 
-#define PHYSICS \
-    "uniform int uCount;\n" \
-    "uniform vec3 uMagnet[6];   // x, y, strength\n" \
-    "uniform float uSpring;\n" \
-    "uniform float uFriction;\n" \
-    "uniform float uH2;\n" \
-    "uniform int uWells;\n" \
-    "uniform vec4 uWell[8];       // x, y, floor, rim\n" \
-    "uniform vec2 uOrigin;                   // plane position of the map's corner (jitter included)\n" \
-    "uniform float uUnit;                    // plane units per texel\n" \
-    "\n" \
-    "// Force without friction, potential energy, and the local stiffness.\n" \
-    "void probe(vec2 p, out vec2 f, out float u, out float stiff) {\n" \
-    "  f = -uSpring * p;\n" \
-    "  u = 0.5 * uSpring * dot(p, p);\n" \
-    "  stiff = uSpring;\n" \
-    "  for (int i = 0; i < 6; i++) {\n" \
-    "    if (i >= uCount) break;\n" \
-    "    vec2 d = uMagnet[i].xy - p;\n" \
-    "    float inv = inversesqrt(dot(d, d) + uH2);\n" \
-    "    float inv3 = uMagnet[i].z * inv * inv * inv;\n" \
-    "    u -= uMagnet[i].z * inv;\n" \
-    "    f += d * inv3;\n" \
-    "    stiff += inv3;\n" \
-    "  }\n" \
-    "}\n" \
-    "\n" \
-    "int nearestWell(vec2 p) {\n" \
-    "  int best = 0;\n" \
-    "  float bestD = 1e30;\n" \
-    "  for (int i = 0; i < 8; i++) {\n" \
-    "    if (i >= uWells) break;\n" \
-    "    vec2 d = uWell[i].xy - p;\n" \
-    "    float dd = dot(d, d);\n" \
-    "    if (dd < bestD) { bestD = dd; best = i; }\n" \
-    "  }\n" \
-    "  return best;\n" \
-    "}\n" \
-    "\n" \
-    "// Fraction of a step at which the energy passed through 'level': the cubic\n" \
-    "// through both ends with the known slopes dE/dt = -c v^2, by bisection.\n" \
-    "float crossing(float e0, float e1, float d0, float d1, float level) {\n" \
-    "  float lo = 0.0;\n" \
-    "  float hi = 1.0;\n" \
-    "  for (int i = 0; i < 16; i++) {\n" \
-    "    float s = 0.5 * (lo + hi);\n" \
-    "    float s2 = s * s;\n" \
-    "    float s3 = s2 * s;\n" \
-    "    float value = (2.0 * s3 - 3.0 * s2 + 1.0) * e0 + (s3 - 2.0 * s2 + s) * d0\n" \
-    "                + (3.0 * s2 - 2.0 * s3) * e1 + (s3 - s2) * d1;\n" \
-    "    if (value > level) lo = s; else hi = s;\n" \
-    "  }\n" \
-    "  return 0.5 * (lo + hi);\n" \
-    "}\n" \
-    "\n" \
-    "// Advance one bob by at most 'steps' steps. 'meta' is (clock, -, well or -1, age).\n" \
-    "void advance(inout vec4 s, inout vec4 meta, int steps) {\n" \
-    "  vec2 p = s.xy;\n" \
-    "  vec2 v = s.zw;\n" \
-    "  float t = meta.x;\n" \
-    "  vec2 f; float u; float stiff;\n" \
-    "  probe(p, f, u, stiff);\n" \
-    "  float e = 0.5 * dot(v, v) + u;\n" \
-    "  if (t == 0.0) {\n" \
-    "    // Let go inside a well already: record how deep.\n" \
-    "    int w = nearestWell(p);\n" \
-    "    float rim = uWell[w].w;\n" \
-    "    if (e < rim) {\n" \
-    "      meta = vec4(0.0, 0.0, float(w), -min(1.0, (rim - e) / max(1e-6, rim - uWell[w].z)));\n" \
-    "      return;\n" \
-    "    }\n" \
-    "  }\n" \
-    "  for (int n = 0; n < steps; n++) {\n" \
-    "    float speed0 = dot(v, v);\n" \
-    "    float dt = min(0.2500, 0.1400 * inversesqrt(stiff));\n" \
-    "    float h = 0.5 * dt;\n" \
-    "    vec2 a1 = f - uFriction * v;\n" \
-    "    vec2 v2 = v + h * a1;\n" \
-    "    probe(p + h * v, f, u, stiff);\n" \
-    "    vec2 a2 = f - uFriction * v2;\n" \
-    "    vec2 v3 = v + h * a2;\n" \
-    "    probe(p + h * v2, f, u, stiff);\n" \
-    "    vec2 a3 = f - uFriction * v3;\n" \
-    "    vec2 v4 = v + dt * a3;\n" \
-    "    probe(p + dt * v3, f, u, stiff);\n" \
-    "    vec2 a4 = f - uFriction * v4;\n" \
-    "    p += (dt / 6.0) * (v + 2.0 * v2 + 2.0 * v3 + v4);\n" \
-    "    v += (dt / 6.0) * (a1 + 2.0 * a2 + 2.0 * a3 + a4);\n" \
-    "\n" \
-    "    probe(p, f, u, stiff);\n" \
-    "    float speed1 = dot(v, v);\n" \
-    "    float e1 = 0.5 * speed1 + u;\n" \
-    "    int w = nearestWell(p);\n" \
-    "    float rim = uWell[w].w;\n" \
-    "    if (e1 < rim) {\n" \
-    "      float part = crossing(e, e1, -uFriction * speed0 * dt, -uFriction * speed1 * dt, rim);\n" \
-    "      meta = vec4(t + dt, 0.0, float(w), t + dt * part);\n" \
-    "      s = vec4(p, v);\n" \
-    "      return;\n" \
-    "    }\n" \
-    "    t += dt;\n" \
-    "    e = e1;\n" \
-    "  }\n" \
-    "  s = vec4(p, v);\n" \
-    "  meta = vec4(t, 0.0, -1.0, 0.0);\n" \
-    "}\n" \
-    "\n" \
-    "vec2 release() {\n" \
-    "  return uOrigin + gl_FragCoord.xy * uUnit;\n" \
-    "}\n"
-
 /* One chunk of every bob's motion (float targets). */
-static const char *STEP_FRAGMENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "precision highp int;\n"
-    PHYSICS
-    "uniform sampler2D uState;\n"
-    "uniform sampler2D uMeta;\n"
-    "uniform int uInit;\n"
-    "layout(location = 0) out vec4 oState;\n"
-    "layout(location = 1) out vec4 oMeta;\n"
-    "void main() {\n"
-    "  vec4 s;\n"
-    "  vec4 meta;\n"
-    "  if (uInit == 1) {\n"
-    "    s = vec4(release(), 0.0, 0.0);\n"
-    "    meta = vec4(0.0, 0.0, -1.0, 0.0);\n"
-    "  } else {\n"
-    "    ivec2 q = ivec2(gl_FragCoord.xy);\n"
-    "    meta = texelFetch(uMeta, q, 0);\n"
-    "    s = texelFetch(uState, q, 0);\n"
-    "    if (meta.z >= 0.0) {\n"
-    "      oState = s;\n"
-    "      oMeta = meta;\n"
-    "      return;\n"
-    "    }\n"
-    "  }\n"
-    "  advance(s, meta, 24);\n"
-    "  oState = s;\n"
-    "  oMeta = meta;\n"
-    "}";
 
 /* Colour a finished map and fold it into the history (float-target variant). */
 static const char *SHADE_FRAGMENT =
@@ -274,50 +136,7 @@ static const char *SHADE_FRAGMENT =
     "  o = vec4(mix(history, c, uBlend), 1.0);\n"
     "}";
 
-static const char *PRESENT_FRAGMENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "uniform sampler2D uPrevious;\n"
-    "uniform sampler2D uCurrent;\n"
-    "uniform float uPhase;\n"
-    "uniform float uDark;\n"
-    "uniform float uFrame;\n"
-    "uniform vec2 uResolution;\n"
-    "in vec2 vUv;\n"
-    "out vec4 o;\n"
-    "\n"
-    "float hash(vec2 p) {\n"
-    "  vec3 q = fract(vec3(p.xyx) * 0.1031);\n"
-    "  q += dot(q, q.yzx + 33.33);\n"
-    "  return fract((q.x + q.y) * q.z);\n"
-    "}\n"
-    "\n"
-    "void main() {\n"
-    "  vec3 c = mix(texture(uPrevious, vUv).rgb, texture(uCurrent, vUv).rgb, uPhase);\n"
-    "  vec2 d = gl_FragCoord.xy / uResolution - 0.5;\n"
-    "  c *= 1.0 - mix(0.07, 0.26, uDark) * smoothstep(0.18, 0.95, dot(d, d) * 2.0);\n"
-    "  c += (hash(gl_FragCoord.xy + mod(uFrame, 61.0) * 17.0) - 0.5) / 255.0;\n"
-    "  o = vec4(c, 1.0);\n"
-    "}";
-
 /* ────────────────────────────── parameters ───────────────────────────── */
-
-static const ParamDef PARAMS[] = {
-    {"magnets", P_NUM, 3},       {"friction", P_NUM, 0.15},  {"height", P_NUM, 0.25},
-    {"spring", P_NUM, 0.5},      {"wander", P_NUM, 0.65},    {"imbalance", P_NUM, 0.3},
-    {"turn", P_NUM, 2},          {"tempo", P_NUM, 2},        {"extent", P_NUM, 2.4},
-    {"bands", P_NUM, 4},         {"contrast", P_NUM, 0.35},  {"shade", P_NUM, 0.8},
-    {"core", P_NUM, 0.5},        {"vein", P_NUM, 0.5},       {"palette", P_STR, 0, "prism"},
-};
-
-static const RefDef REFS[] = {
-    {173205, ""},
-    {271828, "palette=rose friction=0.18"},
-    {314159, "palette=vermilion extent=3.4 friction=0.13"},
-    {141421, "palette=gilt magnets=4 friction=0.19"},
-    {161803, "palette=ink magnets=2 friction=0.2 extent=2.8 bands=7"},
-    {299792, "palette=glacier height=0.55 friction=0.2"},
-};
 
 /* ───────────────────────── magnets.ts (CPU, double) ──────────────────── */
 

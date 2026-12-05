@@ -1,197 +1,17 @@
 /*
- * 033 A Way Through — port of gallery/src/artworks/033-a-way-through (v1.0.0).
+ * 033 A Way Through — port of gallery/src/artworks/033-a-way-through.
  * Renderer: WebGL2, one presentation shader. Invasion percolation, the
  * backbone (biconnected components) and the per-site fields (percolation.ts)
  * are computed on the CPU with the same integer hashes and uploaded as
  * mipmapped textures.
  */
 #include "../core/ss.h"
+#include "gen/033-a-way-through.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
-
-static const char *PRESENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "precision highp int;\n"
-    "precision highp sampler2D;\n"
-    "uniform sampler2D uField;\n"
-    "uniform sampler2D uTone;\n"
-    "uniform sampler2D uLut;\n"
-    "uniform vec2 uGrid;\n"
-    "uniform vec3 uBackground;\n"
-    "uniform float uDark;\n"
-    "uniform float uCell;\n"
-    "uniform float uUnit;\n"
-    "uniform float uWay;\n"
-    "uniform float uTide;\n"
-    "uniform float uBloom;\n"
-    "uniform float uFrame;\n"
-    "uniform int uFine;\n"
-    "in vec2 vUv;\n"
-    "out vec4 o;\n"
-    "\n"
-    "// The field through a cubic B-spline at a mip level: sixteen exact reads.\n"
-    "// Also returns the gradient of A (the stain as it is seen), per site.\n"
-    "vec4 cubic(sampler2D field, vec2 p, int lod, out vec2 slope) {\n"
-    "  ivec2 size = textureSize(field, lod);\n"
-    "  vec2 scale = vec2(size) / uGrid;\n"
-    "  vec2 q = p * scale - 0.5;\n"
-    "  vec2 i = floor(q);\n"
-    "  vec2 f = q - i;\n"
-    "  vec2 f2 = f * f;\n"
-    "  vec2 f3 = f2 * f;\n"
-    "  vec2 w[4];\n"
-    "  vec2 d[4];\n"
-    "  w[0] = (1.0 - 3.0 * f + 3.0 * f2 - f3) / 6.0;\n"
-    "  w[1] = (4.0 - 6.0 * f2 + 3.0 * f3) / 6.0;\n"
-    "  w[2] = (1.0 + 3.0 * f + 3.0 * f2 - 3.0 * f3) / 6.0;\n"
-    "  w[3] = f3 / 6.0;\n"
-    "  d[0] = -0.5 * (1.0 - f) * (1.0 - f);\n"
-    "  d[1] = 1.5 * f2 - 2.0 * f;\n"
-    "  d[2] = 0.5 + f - 1.5 * f2;\n"
-    "  d[3] = 0.5 * f2;\n"
-    "  vec4 sum = vec4(0.0);\n"
-    "  slope = vec2(0.0);\n"
-    "  ivec2 base = ivec2(i) - 1;\n"
-    "  ivec2 last = size - 1;\n"
-    "  for (int b = 0; b < 4; b++) {\n"
-    "    for (int a = 0; a < 4; a++) {\n"
-    "      vec4 c = texelFetch(field, clamp(base + ivec2(a, b), ivec2(0), last), lod);\n"
-    "      sum += w[a].x * w[b].y * c;\n"
-    "      slope += vec2(d[a].x * w[b].y, w[a].x * d[b].y) * c.r;\n"
-    "    }\n"
-    "  }\n"
-    "  slope *= scale;\n"
-    "  return sum;\n"
-    "}\n"
-    "\n"
-    "uint pcg(uint v) {\n"
-    "  uint s = v * 747796405u + 2891336453u;\n"
-    "  uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;\n"
-    "  return (w >> 22u) ^ w;\n"
-    "}\n"
-    "float hash(ivec2 p) {\n"
-    "  return float(pcg(uint(p.x) + pcg(uint(p.y)))) * (1.0 / 4294967295.0);\n"
-    "}\n"
-    "float noise(vec2 p) {\n"
-    "  ivec2 i = ivec2(floor(p));\n"
-    "  vec2 f = fract(p);\n"
-    "  f = f * f * (3.0 - 2.0 * f);\n"
-    "  return mix(mix(hash(i), hash(i + ivec2(1, 0)), f.x),\n"
-    "             mix(hash(i + ivec2(0, 1)), hash(i + ivec2(1, 1)), f.x), f.y);\n"
-    "}\n"
-    "\n"
-    "vec3 ramp(float t) {\n"
-    "  return texture(uLut, vec2(mix(0.02, 0.98, clamp(t, 0.0, 1.0)), 0.5)).rgb;\n"
-    "}\n"
-    "\n"
-    "void main() {\n"
-    "  // Every pore is drawn a little out of place, so that the paper shows no grid.\n"
-    "  vec2 g = vUv * uGrid;\n"
-    "  vec2 p = g + 0.9 * (vec2(noise(g * 0.43 + 19.0), noise(g * 0.43 + 71.0)) - 0.5)\n"
-    "             + 2.4 * (vec2(noise(g * 0.09 + 43.0), noise(g * 0.09 + 97.0)) - 0.5);\n"
-    "  vec2 uv = p / uGrid;\n"
-    "  vec2 unused;\n"
-    "  vec2 lean;\n"
-    "  vec4 near;\n"
-    "  vec4 mid;\n"
-    "  vec4 damp;\n"
-    "  vec4 far;\n"
-    "  float when;\n"
-    "  if (uFine > 0) {\n"
-    "    near = cubic(uField, p, 0, unused);\n"
-    "    mid = cubic(uField, p, 1, unused);\n"
-    "    damp = cubic(uField, p, 2, lean);\n"
-    "    far = textureLod(uField, uv, 4.0);\n"
-    "    when = mix(cubic(uTone, p, 0, unused).r / max(near.r, 0.004), textureLod(uTone, uv, 1.0).r / max(mid.r, 0.004), 0.35);\n"
-    "  } else {\n"
-    "    when = texture(uTone, uv).r / max(texture(uField, uv).r, 0.004);\n"
-    "    near = texture(uField, uv);\n"
-    "    mid = textureLod(uField, uv, 1.0);\n"
-    "    damp = textureLod(uField, uv, 2.0);\n"
-    "    vec2 e = 3.0 / uGrid;\n"
-    "    lean = vec2(\n"
-    "      textureLod(uField, uv + vec2(e.x, 0.0), 2.0).r - textureLod(uField, uv - vec2(e.x, 0.0), 2.0).r,\n"
-    "      textureLod(uField, uv + vec2(0.0, e.y), 2.0).r - textureLod(uField, uv - vec2(0.0, e.y), 2.0).r) / 6.0;\n"
-    "    far = textureLod(uField, uv, 4.0);\n"
-    "  }\n"
-    "\n"
-    "  // The paper: slow clouds, a few long fibres, and tooth.\n"
-    "  vec2 d = gl_FragCoord.xy / uUnit;\n"
-    "  vec2 r = vec2(0.86 * d.x - 0.5 * d.y, 0.5 * d.x + 0.86 * d.y);\n"
-    "  float fibre = 0.5 * noise(r * vec2(0.4, 0.035)) + 0.5 * noise(vec2(0.94 * d.y + 0.34 * d.x, 0.94 * d.x - 0.34 * d.y) * vec2(0.3, 0.03) + 31.0);\n"
-    "  float cloud = 0.6 * noise(d * 0.011 + 5.0) + 0.4 * noise(d * 0.037 + 11.0);\n"
-    "  float grain = 0.6 * noise(d * 0.45 + 3.0) + 0.4 * noise(d * 0.19 + 17.0);\n"
-    "  float tooth = hash(ivec2(gl_FragCoord.xy));\n"
-    "  float paper = 0.3 * fibre + 0.4 * cloud + 0.3 * grain;\n"
-    "\n"
-    "  // The stain: its shape is where the pores are wet; its strength is how\n"
-    "  // much of their tone they keep (dead ends lose it as they dry).\n"
-    "  when = clamp(when, 0.0, 1.0);\n"
-    "  float here = near.r;\n"
-    "  float about = mid.r;\n"
-    "  float around = damp.r;\n"
-    "  float strength = clamp((near.a + mid.a) / max(here + about, 0.004), 0.0, 1.0);\n"
-    "  float weight = smoothstep(0.08, 0.7, far.a);\n"
-    "  float soft = max(0.6 / uCell, 0.04);\n"
-    "  float edge = 0.3 + 0.1 * (grain - 0.5);\n"
-    "  // Water stands in the pores and the paper between them takes it up unevenly:\n"
-    "  // lace stays thin, and where the pores are close the wash is full.\n"
-    "  float body = smoothstep(edge - 0.14 - soft, edge + 0.14 + soft, 0.6 * here + 0.4 * about);\n"
-    "  float wash = body * (0.3 + 0.7 * smoothstep(0.1, 0.8, 0.5 * about + 0.5 * around)) * strength;\n"
-    "  wash *= 0.84 + 0.32 * (grain - 0.5) + 0.2 * (fibre - 0.5);\n"
-    "  // Tide line: along the smoothed shore, where a wash leaves most of what it carried.\n"
-    "  float steep = length(lean);\n"
-    "  float shore = (around - 0.36) / max(steep, 0.02);\n"
-    "  float tide = exp(-shore * shore / 1.6) * smoothstep(0.015, 0.06, steep) * smoothstep(0.02, 0.2, here + about)\n"
-    "    * clamp(damp.a / max(around, 0.004), 0.0, 1.0);\n"
-    "  // What was wetted first has been washed longest.\n"
-    "  float washed = 1.0 - when;\n"
-    "\n"
-    "  float way = smoothstep(0.2, 0.62, near.b);\n"
-    "  float lace = smoothstep(0.06, 0.4, near.b);\n"
-    "  // Where every pore is on the way there is no line to draw: the paper is simply washed.\n"
-    "  float crowd = 1.0 - 0.6 * smoothstep(0.22, 0.5, damp.b);\n"
-    "  way *= crowd;\n"
-    "  lace *= crowd;\n"
-    "  float glow = mid.b * 0.6 + damp.b * 0.4;\n"
-    "  float fresh = near.g;\n"
-    "  float freshAbout = damp.g;\n"
-    "\n"
-    "  vec3 c;\n"
-    "  if (uDark > 0.5) {\n"
-    "    c = uBackground * (0.86 + 0.3 * paper) + ramp(0.0) * 0.03 * (tooth - 0.5);\n"
-    "    // Damp spreads a little beyond the wetted pores.\n"
-    "    c = mix(c, ramp(0.0), smoothstep(0.0, 0.5, damp.a) * 0.45 * uBloom);\n"
-    "    float tone = 0.03 + 0.34 * washed + 0.2 * washed * washed + 0.08 * weight;\n"
-    "    c = mix(c, ramp(tone), wash * 0.86);\n"
-    "    c = mix(c, ramp(tone + 0.3), tide * 0.4 * uTide);\n"
-    "    // The way through: washed to the white of the paper.\n"
-    "    c = mix(c, ramp(0.8), min(0.6, glow * 0.5 * uWay));\n"
-    "    c = mix(c, ramp(0.86), min(1.0, lace * 0.55 * uWay));\n"
-    "    c = mix(c, ramp(1.0), min(1.0, way * (0.92 + 0.08 * tooth) * uWay));\n"
-    "    // Water that has only just arrived still shines.\n"
-    "    c += ramp(0.85) * (0.3 * fresh + 0.16 * freshAbout);\n"
-    "    c = c / (1.0 + 0.08 * max(max(c.r, c.g), c.b));\n"
-    "    c *= 1.08;\n"
-    "  } else {\n"
-    "    c = uBackground * (0.94 + 0.1 * paper) - 0.02 * (tooth - 0.5);\n"
-    "    c = mix(c, ramp(0.0), smoothstep(0.0, 0.5, damp.a) * 0.3 * uBloom);\n"
-    "    float tone = 0.03 + 0.3 * washed + 0.15 * washed * washed + 0.08 * weight;\n"
-    "    c = mix(c, ramp(tone), wash * 0.78);\n"
-    "    c = mix(c, ramp(tone + 0.35), tide * 0.45 * uTide);\n"
-    "    c = mix(c, ramp(0.7), min(0.5, glow * 0.5 * uWay));\n"
-    "    c = mix(c, ramp(1.0), min(1.0, way * (0.92 + 0.08 * tooth) * uWay));\n"
-    "    c = mix(c, ramp(0.8), min(0.8, 0.35 * fresh + 0.2 * freshAbout));\n"
-    "  }\n"
-    "\n"
-    "  vec2 v = vUv - 0.5;\n"
-    "  float vignette = smoothstep(0.25, 1.0, dot(v, v) * 2.0);\n"
-    "  c *= 1.0 - mix(0.07, 0.34, uDark) * vignette;\n"
-    "  c += (hash(ivec2(gl_FragCoord.xy) + ivec2(int(uFrame) * 17, 0)) - 0.5) / 255.0;\n"
-    "  o = vec4(c, 1.0);\n"
-    "}\n";
 
 #define STATEMENT \
     "Nothing here decides where to go. Each passage in the paper resists a little more or a " \
@@ -755,23 +575,6 @@ static void compose(uint8_t *field, uint8_t *tone, int size, const Sheet *now, c
 }
 
 /* ───────────────────────────── artwork.ts ──────────────────────────── */
-
-static const ParamDef PARAMS[] = {
-    {"medium", P_STR, 0, "bonds"}, {"source", P_STR, 0, "edge"}, {"gravity", P_NUM, 0},
-    {"pores", P_NUM, 300},        {"renewal", P_NUM, 0.2},      {"seep", P_NUM, 80},
-    {"rest", P_NUM, 30},          {"way", P_NUM, 1},            {"deadEnds", P_NUM, 0.5},
-    {"tide", P_NUM, 0.5},         {"bloom", P_NUM, 0.5},        {"ghost", P_NUM, 0.6},
-    {"palette", P_STR, 0, "cyanotype"},
-};
-
-static const RefDef REFS[] = {
-    {195703, ""},
-    {196807, "medium=sites palette=ink"},
-    {198211, "gravity=0.15 palette=glacier"},
-    {200001, "gravity=-0.2 palette=gilt"},
-    {195704, "source=pore gravity=-0.05 palette=aurora"},
-    {161803, "deadEnds=0 bloom=0 tide=0 palette=vermilion"},
-};
 
 #define CACHE 4
 

@@ -1,5 +1,5 @@
 /*
- * 051 Through Stone — port of gallery/src/artworks/051-through-stone (v1.0.0).
+ * 051 Through Stone — port of gallery/src/artworks/051-through-stone.
  * Monte Carlo photon transport in a scattering slab (MCML family, delta
  * tracking) on the CPU into a windowed integer plate; one shader presents it.
  */
@@ -7,111 +7,13 @@
 #pragma STDC FP_CONTRACT OFF /* keep the walks bit-exact with the JS doubles */
 #endif
 #include "../core/ss.h"
+#include "gen/051-through-stone.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-static const char *PRESENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "precision highp int;\n"
-    "precision highp sampler2D;\n"
-    "uniform sampler2D uFine;\n"
-    "uniform sampler2D uCoarse;\n"
-    "uniform sampler2D uGrain;\n"
-    "uniform vec2 uRes;\n"
-    "uniform vec2 uView;        // mm of slab across the canvas\n"
-    "uniform float uTile;       // mm\n"
-    "uniform vec2 uCells;       // cells of the fine and the coarse plate\n"
-    "uniform float uGrainCells;\n"
-    "uniform float uPhotons;    // photons per cell that the plate calls 1\n"
-    "uniform vec3 uLamp;\n"
-    "uniform float uExposure;\n"
-    "uniform vec3 uVein;        // how a vein at the surface tints what passes it\n"
-    "uniform vec3 uBody;        // colour of the unlit stone\n"
-    "uniform float uPresence;\n"
-    "uniform float uTexture;\n"
-    "uniform vec2 uOffset;\n"
-    "uniform vec2 uAcross;\n"
-    "uniform float uFrame;\n"
-    "in vec2 vUv;\n"
-    "out vec4 o;\n"
-    "\n"
-    "uint pcg(uint v) {\n"
-    "  uint s = v * 747796405u + 2891336453u;\n"
-    "  uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;\n"
-    "  return (w >> 22u) ^ w;\n"
-    "}\n"
-    "float hash(ivec2 p) {\n"
-    "  return float(pcg(uint(p.x) + pcg(uint(p.y)))) * (1.0 / 4294967295.0);\n"
-    "}\n"
-    "float noise(vec2 p) {\n"
-    "  vec2 i = floor(p);\n"
-    "  vec2 f = p - i;\n"
-    "  f = f * f * (3.0 - 2.0 * f);\n"
-    "  ivec2 c = ivec2(i);\n"
-    "  return mix(mix(hash(c), hash(c + ivec2(1, 0)), f.x),\n"
-    "             mix(hash(c + ivec2(0, 1)), hash(c + ivec2(1, 1)), f.x), f.y);\n"
-    "}\n"
-    "\n"
-    "// Cubic B-spline from four bilinear reads: smooth, and never below zero.\n"
-    "vec4 cubic(sampler2D tex, vec2 uv, float size) {\n"
-    "  vec2 p = uv * size - 0.5;\n"
-    "  vec2 i = floor(p);\n"
-    "  vec2 f = p - i;\n"
-    "  vec2 f2 = f * f;\n"
-    "  vec2 f3 = f2 * f;\n"
-    "  vec2 w0 = (1.0 - 3.0 * f + 3.0 * f2 - f3) / 6.0;\n"
-    "  vec2 w1 = (4.0 - 6.0 * f2 + 3.0 * f3) / 6.0;\n"
-    "  vec2 w2 = (1.0 + 3.0 * f + 3.0 * f2 - 3.0 * f3) / 6.0;\n"
-    "  vec2 w3 = f3 / 6.0;\n"
-    "  vec2 g0 = w0 + w1;\n"
-    "  vec2 g1 = w2 + w3;\n"
-    "  vec2 c0 = (i - 0.5 + w1 / g0) / size;\n"
-    "  vec2 c1 = (i + 1.5 + w3 / g1) / size;\n"
-    "  return g0.y * (g0.x * texture(tex, vec2(c0.x, c0.y)) + g1.x * texture(tex, vec2(c1.x, c0.y)))\n"
-    "       + g1.y * (g0.x * texture(tex, vec2(c0.x, c1.y)) + g1.x * texture(tex, vec2(c1.x, c1.y)));\n"
-    "}\n"
-    "\n"
-    "void main() {\n"
-    "  vec2 mm = (vUv - 0.5) * uView;\n"
-    "  vec2 at = mm / uTile + 0.5;\n"
-    "\n"
-    "  // Light that left the front face here. Where few photons arrived, read the coarser count.\n"
-    "  vec4 fine = cubic(uFine, at, uCells.x);\n"
-    "  vec4 coarse = cubic(uCoarse, at, uCells.y);\n"
-    "  float arrived = coarse.a * uPhotons;\n"
-    "  vec3 light = max(mix(coarse.rgb, fine.rgb, smoothstep(1.0, 10.0, arrived)), 0.0);\n"
-    "\n"
-    "  // The face of the slab: its veins where they reach the surface, its clouds, its crystals.\n"
-    "  vec2 g = cubic(uGrain, at, uGrainCells).rg;\n"
-    "  float px = uView.y / uRes.y;                       // mm per pixel\n"
-    "  vec2 q = mm + uOffset;\n"
-    "  float crystal = noise(q / max(0.55, 1.6 * px)) - 0.5;\n"
-    "  float sugar = noise(q / max(1.9, 3.0 * px) + 31.0) - 0.5;\n"
-    "  float haze = 0.6 * noise(q / 17.0 + 11.0) + 0.4 * noise(q / 6.5 + 57.0) - 0.5;\n"
-    "  // Hairline veins: they run the way the slab's own veins run, bent by the haze.\n"
-    "  float turb = 0.6 * noise(q / 41.0 + 5.0) + 0.3 * noise(q / 15.0 + 9.0) + 0.1 * noise(q / 5.0 + 3.0) - 0.5;\n"
-    "  float run = dot(q, uAcross);\n"
-    "  float h1 = 1.0 - abs(sin(3.14159265 * (run / 23.0 + 1.5 * turb)));\n"
-    "  float h2 = 1.0 - abs(sin(3.14159265 * (dot(q, vec2(uAcross.y, uAcross.x)) / 37.0 + 1.2 * turb + 0.3)));\n"
-    "  float f1 = smoothstep(0.4, 0.6, noise(q / 29.0 + 13.0));\n"
-    "  float f2 = smoothstep(0.45, 0.65, noise(q / 33.0 + 91.0));\n"
-    "  float hair = 0.3 * f1 * smoothstep(0.94, 0.995, h1) + 0.22 * f2 * smoothstep(0.95, 0.995, h2);\n"
-    "  float vein = clamp(g.r * (1.0 + uTexture * 0.8 * (sugar + haze)) + uTexture * hair, 0.0, 1.0);\n"
-    "  vec3 skin = exp(-uVein * vein);\n"
-    "  float body = 1.0 + uTexture * (0.14 * crystal + 0.14 * sugar + 0.5 * haze + 0.5 * (g.g - 0.5));\n"
-    "\n"
-    "  vec3 lit = uLamp * light * uExposure * skin * body;\n"
-    "  vec3 col = 1.0 - exp(-lit);\n"
-    "  // A slab in a dark room is not quite black.\n"
-    "  col += uPresence * uBody * skin * body * (0.75 + 0.5 * (g.g - 0.5));\n"
-    "\n"
-    "  col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));\n"
-    "  col += (hash(ivec2(gl_FragCoord.xy) + ivec2(int(uFrame) * 17, 0)) - 0.5) / 255.0;\n"
-    "  o = vec4(col, 1.0);\n"
-    "}\n";
 
 #define STATEMENT \
     "Hold a lamp behind a slab of alabaster and the stone seems to light up from inside. " \
@@ -866,23 +768,6 @@ static void studio_sync(Studio *s, long frame, int one) {
 }
 
 /* ──────────────────────────────── artwork ───────────────────────────────── */
-
-static const ParamDef PARAMS[] = {
-    {"stone", P_STR, 0, "procession"}, {"thickness", P_NUM, 20}, {"scatter", P_NUM, 1},
-    {"absorb", P_NUM, 1},              {"anisotropy", P_NUM, 0.5}, {"index", P_NUM, 1.5},
-    {"veins", P_NUM, 1},               {"clouds", P_NUM, 0.5},   {"beam", P_NUM, 2},
-    {"exposure", P_NUM, 0},            {"grain", P_NUM, 0.6},    {"pace", P_NUM, 1},
-    {"dwell", P_NUM, 150},
-};
-
-static const RefDef REFS[] = {
-    {195109, ""},
-    {180411, "stone=jade veins=1.5"},
-    {195512, "stone=onyx thickness=28"},
-    {199509, "stone=marble thickness=12 beam=6 veins=1.6"},
-    {187103, "stone=rose thickness=24 clouds=0.9"},
-    {195109, "stone=alabaster index=1 exposure=0.6"},
-};
 
 typedef struct {
   const ArtCtx *ctx;

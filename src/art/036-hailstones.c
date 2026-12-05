@@ -1,5 +1,5 @@
 /*
- * 036 Hailstones — port of gallery/src/artworks/036-hailstones (v1.0.0).
+ * 036 Hailstones — port of gallery/src/artworks/036-hailstones.
  *
  * collatz.ts (exact Collatz map, the grove of trajectories, the moving window)
  * is ported to C with uint64 values and an open-addressing hash map in place
@@ -8,6 +8,9 @@
  * one compose pass.
  */
 #include "../core/ss.h"
+#include "gen/036-hailstones.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
@@ -427,181 +430,6 @@ static void drift_step(Drift *d, double per_frame, double stone_speed) {
 #define STONE_SPEED 0.5
 #define FLOATS 7
 #define TIP 12
-
-static const char *STRAND_VERTEX =
-    "#version 300 es\n"
-    "layout(location = 0) in vec4 aEnds;      // a.xy, b.xy in pixels from the centre\n"
-    "layout(location = 1) in vec3 aLook;      // radius (px), intensity, tone\n"
-    "uniform vec2 uHalf;                       // half the drawing buffer, pixels\n"
-    "out vec2 vP;\n"
-    "out vec4 vEnds;\n"
-    "out vec3 vLook;\n"
-    "void main() {\n"
-    "  vec2 corner = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)) * 2.0 - 1.0;\n"
-    "  vec2 a = aEnds.xy, b = aEnds.zw;\n"
-    "  vec2 d = b - a;\n"
-    "  float len = length(d);\n"
-    "  vec2 t = len > 1e-6 ? d / len : vec2(1.0, 0.0);\n"
-    "  vec2 n = vec2(-t.y, t.x);\n"
-    "  float pad = aLook.x + 1.5;\n"
-    "  vec2 p = mix(a, b, corner.x * 0.5 + 0.5) + t * corner.x * pad + n * corner.y * pad;\n"
-    "  vP = p;\n"
-    "  vEnds = aEnds;\n"
-    "  vLook = aLook;\n"
-    "  gl_Position = vec4(p / uHalf, 0.0, 1.0);\n"
-    "}";
-
-static const char *STRAND_FRAGMENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "in vec2 vP;\n"
-    "in vec4 vEnds;\n"
-    "in vec3 vLook;\n"
-    "uniform float uRidge;\n"
-    "out vec4 o;\n"
-    "void main() {\n"
-    "  vec2 a = vEnds.xy, b = vEnds.zw;\n"
-    "  vec2 ab = b - a;\n"
-    "  float h = clamp(dot(vP - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);\n"
-    "  float d = length(vP - a - ab * h);\n"
-    "  float r = vLook.x;\n"
-    "  float cov = clamp(r + 0.5 - d, 0.0, 1.0);\n"
-    "  // A strand is lit along its middle: thick ones read as round, thin ones are unaffected.\n"
-    "  float q = d / max(r, 0.75);\n"
-    "  float body = mix(1.0, 1.0 - 0.72 * q * q, uRidge * smoothstep(0.8, 2.6, r));\n"
-    "  float v = cov * vLook.y * max(body, 0.0);\n"
-    "  o = vec4(v, v * vLook.z, 0.0, 0.0);\n"
-    "}";
-
-static const char *STONE_VERTEX =
-    "#version 300 es\n"
-    "layout(location = 0) in vec3 aStone;     // x, y (pixels from the centre), brightness\n"
-    "uniform vec2 uHalf;\n"
-    "uniform float uSize;\n"
-    "out float vB;\n"
-    "void main() {\n"
-    "  vB = aStone.z;\n"
-    "  gl_Position = vec4(aStone.xy / uHalf, 0.0, 1.0);\n"
-    "  gl_PointSize = uSize;\n"
-    "}";
-
-static const char *STONE_FRAGMENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "in float vB;\n"
-    "out vec4 o;\n"
-    "void main() {\n"
-    "  vec2 c = gl_PointCoord * 2.0 - 1.0;\n"
-    "  float d2 = dot(c, c);\n"
-    "  float v = vB * exp(-d2 * 4.5) * step(d2, 1.0);\n"
-    "  o = vec4(0.0, 0.0, v, 0.0);\n"
-    "}";
-
-static const char *REDUCE =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "in vec2 vUv;\n"
-    "uniform sampler2D uSrc;\n"
-    "uniform vec2 uTexel;                      // one source texel, in uv\n"
-    "out vec4 o;\n"
-    "void main() {\n"
-    "  o = 0.25 * (texture(uSrc, vUv + uTexel * vec2(-1.0, -1.0)) + texture(uSrc, vUv + uTexel * vec2(1.0, -1.0))\n"
-    "            + texture(uSrc, vUv + uTexel * vec2(-1.0, 1.0)) + texture(uSrc, vUv + uTexel * vec2(1.0, 1.0)));\n"
-    "}";
-
-static const char *BLUR =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "in vec2 vUv;\n"
-    "uniform sampler2D uSrc;\n"
-    "uniform vec2 uStep;                       // 1.5 texels along the blur direction, in uv\n"
-    "out vec4 o;\n"
-    "void main() {\n"
-    "  vec4 sum = texture(uSrc, vUv) * 0.2270;\n"
-    "  sum += (texture(uSrc, vUv + uStep) + texture(uSrc, vUv - uStep)) * 0.1945;\n"
-    "  sum += (texture(uSrc, vUv + 2.0 * uStep) + texture(uSrc, vUv - 2.0 * uStep)) * 0.1216;\n"
-    "  sum += (texture(uSrc, vUv + 3.0 * uStep) + texture(uSrc, vUv - 3.0 * uStep)) * 0.0540;\n"
-    "  sum += (texture(uSrc, vUv + 4.0 * uStep) + texture(uSrc, vUv - 4.0 * uStep)) * 0.0162;\n"
-    "  o = sum;\n"
-    "}";
-
-static const char *COMPOSE =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "in vec2 vUv;\n"
-    "uniform sampler2D uInk;\n"
-    "uniform sampler2D uNear;\n"
-    "uniform sampler2D uMid;\n"
-    "uniform sampler2D uFar;\n"
-    "uniform sampler2D uLut;\n"
-    "uniform vec2 uResolution;\n"
-    "uniform vec3 uBackground;\n"
-    "uniform float uDark;\n"
-    "uniform float uGlow;\n"
-    "uniform float uStones;\n"
-    "uniform float uFrame;\n"
-    "uniform float uReach;\n"
-    "out vec4 o;\n"
-    "\n"
-    "uint pcg(uint v) {\n"
-    "  uint s = v * 747796405u + 2891336453u;\n"
-    "  uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;\n"
-    "  return (w >> 22u) ^ w;\n"
-    "}\n"
-    "vec3 ramp(float t) { return texture(uLut, vec2(clamp(t, 0.0, 1.0) * (255.0 / 256.0) + 0.5 / 256.0, 0.5)).rgb; }\n"
-    "\n"
-    "void main() {\n"
-    "  vec3 ink = texture(uInk, vUv).rgb;\n"
-    "  float cov = ink.r;\n"
-    "  float tone = ink.g / max(ink.r, 1e-3);\n"
-    "  vec3 near = texture(uNear, vUv).rgb;\n"
-    "  vec3 mid = texture(uMid, vUv).rgb;\n"
-    "  vec3 far = texture(uFar, vUv).rgb;\n"
-    "  float halo = uGlow * (0.6 * near.g + 0.65 * uReach * mid.g + 0.5 * uReach * uReach * far.g);\n"
-    "  float mist = uGlow * uReach * (0.3 * mid.r + 0.9 * uReach * far.r);\n"
-    "  float stone = uStones * ink.b;\n"
-    "  float stoneHalo = uStones * (5.0 * near.b + 9.0 * mid.b);\n"
-    "\n"
-    "  vec2 p = (gl_FragCoord.xy - 0.5 * uResolution) / max(uResolution.x, uResolution.y);\n"
-    "  float vignette = 1.0 - 0.55 * smoothstep(0.18, 0.78, length(p));\n"
-    "  vec3 col;\n"
-    "  if (uDark > 0.5) {\n"
-    "    col = uBackground * (0.75 + 0.5 * vignette);\n"
-    "    col += ramp(0.18) * mist * 0.5 * vignette;\n"
-    "    col += ramp(0.5) * halo * 0.9;\n"
-    "    vec3 strand = ramp(0.16 + 0.84 * tone) * (0.55 + 0.45 * tone);\n"
-    "    col = mix(col, strand + col * 0.35, cov);\n"
-    "    col += ramp(1.0) * stone * 1.15 + ramp(0.72) * stoneHalo;\n"
-    "    // Compress by the brightest channel so that the hue survives.\n"
-    "    float m = max(col.r, max(col.g, col.b));\n"
-    "    col *= (1.0 - exp(-1.35 * m)) / max(m, 1e-4) * 1.18;\n"
-    "  } else {\n"
-    "    col = uBackground * (0.94 + 0.06 * vignette);\n"
-    "    col = mix(col, ramp(0.3), clamp(mist * 0.22 + halo * 0.2, 0.0, 0.5));\n"
-    "    col = mix(col, ramp(0.2 + 0.8 * tone), cov * (0.55 + 0.45 * tone));\n"
-    "    col = mix(col, ramp(1.0), clamp(stone * 1.1 + stoneHalo * 0.06, 0.0, 0.92));\n"
-    "  }\n"
-    "  uvec2 q = uvec2(gl_FragCoord.xy);\n"
-    "  float n = float(pcg(q.x + pcg(q.y + pcg(uint(uFrame))))) / 4294967295.0;\n"
-    "  o = vec4(col + (n - 0.5) / 255.0, 1.0);\n"
-    "}";
-
-static const ParamDef PARAMS[] = {
-    {"magnitude", P_NUM, 1000000}, {"roam", P_NUM, 2},       {"window", P_NUM, 4000},
-    {"stride", P_STR, 0, "1"},     {"rate", P_NUM, 60},      {"even", P_NUM, 8.65},
-    {"ratio", P_NUM, 1.85},        {"drift", P_NUM, 0.5},    {"sway", P_NUM, 1},
-    {"gather", P_NUM, 0.4},        {"thickness", P_NUM, 1},  {"stones", P_NUM, 0.8},
-    {"glow", P_NUM, 1},            {"palette", P_STR, 0, "glacier"},
-};
-
-static const RefDef REFS[] = {
-    {271828, ""},
-    {7, "magnitude=2000 roam=0 window=1500 even=7 glow=0.6 palette=silver"},
-    {11, "stride=2 even=7 ratio=1.9 stones=0 glow=0.4 palette=ink"},
-    {271828, "even=9 ratio=1.6 palette=rose"},
-    {271828, "even=5 ratio=1.8 palette=gilt"},
-    {271828, "magnitude=100000000 roam=0 window=8000 gather=0.35 palette=cyanotype"},
-};
 
 typedef struct {
   int w, h;

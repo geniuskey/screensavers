@@ -7,6 +7,9 @@
  */
 #include "../core/ss.h"
 #include "../core/c2d.h"
+#include "gen/031-in-order.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
@@ -575,23 +578,6 @@ static int algorithm_for(uint32_t seed, int index, int choice) {
 #define GRAIN_SIZE 128
 #define CACHE 16
 #define MAX_THREADS 512
-
-static const ParamDef PARAMS[] = {
-    {"algorithm", P_STR, 0, "all"},  {"disorder", P_STR, 0, "shuffle"}, {"undoing", P_STR, 0, "unwoven"},
-    {"threads", P_NUM, 160},         {"slope", P_NUM, 1.2},             {"rest", P_NUM, 24},
-    {"pace", P_NUM, 8},              {"reed", P_NUM, 0.74},             {"scale", P_NUM, 0.78},
-    {"weight", P_NUM, 0.72},         {"relief", P_NUM, 0.6},            {"knots", P_NUM, 0.8},
-    {"dye", P_STR, 0, "gradient"},   {"palette", P_STR, 0, "vermilion"},
-};
-
-static const RefDef REFS[] = {
-    {196800, ""},
-    {195900, "algorithm=insertion disorder=reverse undoing=thrown threads=120"},
-    {195400, "algorithm=brick palette=gilt"},
-    {196801, "algorithm=bitonic dye=halves palette=ink"},
-    {196107, "algorithm=quick palette=cyanotype"},
-    {196802, "algorithm=bitonic disorder=reverse palette=rose"},
-};
 
 typedef struct {
   const Cloth *cloth;

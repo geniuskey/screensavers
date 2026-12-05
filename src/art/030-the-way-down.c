@@ -1,202 +1,16 @@
 /*
- * 030 The Way Down — port of gallery/src/artworks/030-the-way-down (v1.0.0).
+ * 030 The Way Down — port of gallery/src/artworks/030-the-way-down.
  * Renderer: WebGL2. The swarm (descent.ts) runs on the CPU with the same
  * integer hashes; threads are instanced quads read from a ring buffer, then
  * blurred at two scales and developed onto the ground.
  */
 #include "../core/ss.h"
+#include "gen/030-the-way-down.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
-
-static const char *THREAD_VERTEX =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "precision highp int;\n"
-    "layout(location = 0) in vec4 aFrom;\n"
-    "layout(location = 1) in vec4 aTo;\n"
-    "uniform int uWalkers;\n"
-    "uniform int uKeep;\n"
-    "uniform int uRowBase;\n"
-    "uniform int uHead;\n"
-    "uniform int uRing;\n"
-    "uniform float uGrow;\n"
-    "uniform vec2 uScale;\n"
-    "uniform vec2 uPixels;\n"
-    "uniform float uWidth;\n"
-    "uniform vec2 uRelief;\n"
-    "uniform int uTint;\n"
-    "out float vTone;\n"
-    "out float vFade;\n"
-    "out float vAcross;\n"
-    "void main() {\n"
-    "  int row = uRowBase + gl_InstanceID / uWalkers;\n"
-    "  int walker = gl_InstanceID - (gl_InstanceID / uWalkers) * uWalkers;\n"
-    "  int rowTo = row + 1;\n"
-    "  if (rowTo >= uRing) rowTo -= uRing;\n"
-    "  int k = uHead - rowTo;\n"
-    "  if (k < 0) k += uRing;\n"
-    "  // A step joins two positions only if the second is the first one's successor in the same life.\n"
-    "  bool joined = aFrom.w >= 0.0 && abs(aTo.w - aFrom.w - 1.0) < 0.5 && k < uRing - 1 && walker < uKeep;\n"
-    "  vec2 a = aFrom.xy;\n"
-    "  vec2 b = aTo.xy;\n"
-    "  float fa = aFrom.z;\n"
-    "  float fb = aTo.z;\n"
-    "  if (k == 0) {\n"
-    "    // The newest step is still being taken.\n"
-    "    b = mix(a, b, uGrow);\n"
-    "    fb = mix(fa, fb, uGrow);\n"
-    "  }\n"
-    "  vec2 pa = a * uScale * uPixels;\n"
-    "  vec2 pb = b * uScale * uPixels;\n"
-    "  vec2 d = pb - pa;\n"
-    "  float len = length(d);\n"
-    "  if (!joined || len < 1e-4) {\n"
-    "    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\n"
-    "    vTone = 0.0; vFade = 0.0; vAcross = 0.0;\n"
-    "    return;\n"
-    "  }\n"
-    "  vec2 t = d / len;\n"
-    "  vec2 n = vec2(-t.y, t.x);\n"
-    "  float along = float(gl_VertexID >> 1);\n"
-    "  float side = float(gl_VertexID & 1) * 2.0 - 1.0;\n"
-    "  float reach = uWidth + 1.0;\n"
-    "  vec2 p = mix(pa, pb, along) + n * side * reach + t * (along * 2.0 - 1.0) * 0.35;\n"
-    "  gl_Position = vec4(p / uPixels, 0.0, 1.0);\n"
-    "  vAcross = side * reach;\n"
-    "  float old = (float(k) + uGrow) / float(uRing - 1);\n"
-    "  float life = mix(aFrom.w, aTo.w, along);\n"
-    "  // Brightest where the walker is, fading along the ring; the first steps of a life come in softly.\n"
-    "  vFade = pow(1.0 - old, 1.6) * (0.35 + 0.65 * smoothstep(0.0, 10.0, life));\n"
-    "  float h = mix(fa, fb, along);\n"
-    "  vTone = uTint == 0 ? clamp((h - uRelief.x) * uRelief.y, 0.0, 1.0) : 1.0 - old;\n"
-    "}\n";
-
-static const char *THREAD_FRAGMENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "uniform sampler2D uLut;\n"
-    "uniform float uWidth;\n"
-    "uniform float uAlpha;\n"
-    "uniform float uDark;\n"
-    "in float vTone;\n"
-    "in float vFade;\n"
-    "in float vAcross;\n"
-    "out vec4 o;\n"
-    "void main() {\n"
-    "  float cover = clamp(uWidth + 0.5 - abs(vAcross), 0.0, 1.0) * min(1.0, uWidth * 2.0);\n"
-    "  vec3 c = texture(uLut, vec2(mix(0.02, 0.98, vTone), 0.5)).rgb;\n"
-    "  c *= c; // roughly linear light\n"
-    "  float a = cover * vFade * uAlpha;\n"
-    "  // On a dark ground light is added. On paper what is added is absorbance.\n"
-    "  o = vec4((uDark > 0.5 ? c : 1.0 - c) * a, 1.0);\n"
-    "}\n";
-
-static const char *BEAD_VERTEX =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "layout(location = 0) in vec4 aFrom;\n"
-    "layout(location = 1) in vec4 aTo;\n"
-    "uniform float uGrow;\n"
-    "uniform vec2 uScale;\n"
-    "uniform float uPoint;\n"
-    "uniform vec2 uRelief;\n"
-    "out float vTone;\n"
-    "out float vOn;\n"
-    "void main() {\n"
-    "  bool joined = aFrom.w >= 0.0 && abs(aTo.w - aFrom.w - 1.0) < 0.5;\n"
-    "  vec2 p = mix(aFrom.xy, aTo.xy, uGrow);\n"
-    "  float moved = length((aTo.xy - aFrom.xy) * uScale);\n"
-    "  vOn = joined ? smoothstep(0.0002, 0.003, moved) : 0.0;\n"
-    "  gl_Position = joined ? vec4(p * uScale, 0.0, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);\n"
-    "  gl_PointSize = uPoint;\n"
-    "  vTone = clamp((mix(aFrom.z, aTo.z, uGrow) - uRelief.x) * uRelief.y, 0.0, 1.0);\n"
-    "}\n";
-
-static const char *BEAD_FRAGMENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "uniform sampler2D uLut;\n"
-    "uniform float uAlpha;\n"
-    "uniform float uDark;\n"
-    "in float vTone;\n"
-    "in float vOn;\n"
-    "out vec4 o;\n"
-    "void main() {\n"
-    "  vec2 q = gl_PointCoord - 0.5;\n"
-    "  float a = smoothstep(0.25, 0.0, dot(q, q)) * uAlpha * vOn;\n"
-    "  vec3 c = texture(uLut, vec2(mix(0.02, 0.98, vTone), 0.5)).rgb;\n"
-    "  c = mix(c * c, vec3(1.0), 0.2);\n"
-    "  o = vec4((uDark > 0.5 ? c : 1.0 - c * 0.2) * a, 1.0);\n"
-    "}\n";
-
-static const char *BLUR =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "uniform sampler2D uSource;\n"
-    "uniform vec2 uStep;\n"
-    "uniform float uLod;\n"
-    "in vec2 vUv;\n"
-    "out vec4 o;\n"
-    "void main() {\n"
-    "  vec3 c = textureLod(uSource, vUv, uLod).rgb * 0.2270270270;\n"
-    "  c += (textureLod(uSource, vUv + uStep * 1.3846153846, uLod).rgb + textureLod(uSource, vUv - uStep * 1.3846153846, uLod).rgb) * 0.3162162162;\n"
-    "  c += (textureLod(uSource, vUv + uStep * 3.2307692308, uLod).rgb + textureLod(uSource, vUv - uStep * 3.2307692308, uLod).rgb) * 0.0702702703;\n"
-    "  o = vec4(c, 1.0);\n"
-    "}\n";
-
-static const char *DEVELOP =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "uniform sampler2D uThreads;\n"
-    "uniform sampler2D uGlow;\n"
-    "uniform sampler2D uHaze;\n"
-    "uniform vec3 uBackground;\n"
-    "uniform float uDark;\n"
-    "uniform float uBloom;\n"
-    "uniform float uFrame;\n"
-    "in vec2 vUv;\n"
-    "out vec4 o;\n"
-    "\n"
-    "float hash(vec2 p) {\n"
-    "  vec3 q = fract(vec3(p.xyx) * 0.1031);\n"
-    "  q += dot(q, q.yzx + 33.33);\n"
-    "  return fract((q.x + q.y) * q.z);\n"
-    "}\n"
-    "\n"
-    "vec3 toSrgb(vec3 c) {\n"
-    "  return mix(c * 12.92, 1.055 * pow(max(c, 0.0), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));\n"
-    "}\n"
-    "\n"
-    "void main() {\n"
-    "  vec3 a = texture(uThreads, vUv).rgb;\n"
-    "  vec3 near = textureLod(uThreads, vUv, 1.5).rgb;\n"
-    "  vec3 mid = texture(uGlow, vUv).rgb;\n"
-    "  vec3 far = texture(uHaze, vUv).rgb;\n"
-    "  vec3 bg = uBackground * uBackground;\n"
-    "  vec3 c;\n"
-    "  if (uDark > 0.5) {\n"
-    "    vec3 light = a + uBloom * (0.3 * near + 0.4 * mid + 0.5 * far);\n"
-    "    // Compress the brightness and keep the hue; only where very many threads meet does it go to white.\n"
-    "    float peak = max(max(light.r, light.g), light.b);\n"
-    "    float mapped = 1.0 - exp(-pow(peak, 0.8));\n"
-    "    light *= mapped / max(peak, 1e-5);\n"
-    "    light = mix(light, vec3(1.0), 0.5 * smoothstep(4.0, 30.0, peak));\n"
-    "    c = bg + light * (1.0 - bg);\n"
-    "  } else {\n"
-    "    vec3 ink = 3.0 * a + uBloom * (0.5 * near + 0.5 * mid);\n"
-    "    // The same compression: a hundred threads laid over one another are dark, not a hole.\n"
-    "    float peak = max(max(ink.r, ink.g), ink.b);\n"
-    "    ink *= 2.6 * (1.0 - exp(-pow(peak, 0.7))) / max(peak, 1e-5);\n"
-    "    c = bg * exp(-ink);\n"
-    "  }\n"
-    "  vec2 v = vUv - 0.5;\n"
-    "  float vignette = smoothstep(0.2, 1.0, dot(v, v) * 2.0);\n"
-    "  c *= 1.0 - mix(0.1, 0.42, uDark) * vignette;\n"
-    "  c = toSrgb(c);\n"
-    "  c += (hash(gl_FragCoord.xy + mod(uFrame, 61.0) * 17.0) - 0.5) / 255.0;\n"
-    "  o = vec4(c, 1.0);\n"
-    "}\n";
 
 #define STATEMENT \
     "To go down a mountain in fog you do not need a map. You need to feel which way the ground " \
@@ -524,23 +338,6 @@ static void swarm_advance(Swarm *s) {
 #define VIEW_AREA (16.0 / 9.0)
 #define RELIEF 0.8
 #define BYTES (POINT * 4)
-
-static const ParamDef PARAMS[] = {
-    {"rule", P_STR, 0, "turn"}, {"eta", P_NUM, 0.004},     {"beta", P_NUM, 0.9},
-    {"sigma", P_NUM, 0},        {"walkers", P_NUM, 2800},  {"scale", P_NUM, 1},
-    {"detail", P_NUM, 1},       {"drift", P_NUM, 1},       {"tempo", P_NUM, 0.5},
-    {"palette", P_STR, 0, "prism"}, {"tint", P_STR, 0, "height"}, {"weight", P_NUM, 1},
-    {"beads", P_NUM, 0.5},      {"bloom", P_NUM, 0.5},
-};
-
-static const RefDef REFS[] = {
-    {271828, ""},
-    {1847, "rule=descent palette=ink bloom=0 beads=0 drift=0.5"},
-    {1964, "rule=momentum eta=0.0015 beta=0.95 detail=0 palette=rose bloom=0.25 beads=0"},
-    {271828, "rule=descent eta=0.028 palette=gilt tint=age"},
-    {2014, "rule=adam palette=glacier"},
-    {1951, "rule=descent sigma=0.8 palette=aurora"},
-};
 
 typedef struct { GLuint texture, fbo; int width, height; } Layer;
 

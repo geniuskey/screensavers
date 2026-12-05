@@ -1,5 +1,5 @@
 /*
- * 042 The Shell — port of gallery/src/artworks/042-the-shell (v1.0.0).
+ * 042 The Shell — port of gallery/src/artworks/042-the-shell.
  * Renderer: three.js in the gallery, rebuilt on ss3d.h.
  *
  * Simulation (shell.ts): Raup's coiling model for the form, the Meinhardt–
@@ -17,6 +17,9 @@
  */
 #include "../core/ss.h"
 #include "../core/ss3d.h"
+#include "gen/042-the-shell.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
@@ -982,32 +985,7 @@ static const char *INTEGRATION_FRAGMENT =
 
 /* ───────────────────────────── parameters ───────────────────────────── */
 
-static const ParamDef PARAMS[] = {
-    {"species", P_STR, 0, "series"},
-    {"noise", P_NUM, 2.5, NULL},
-    {"pace", P_NUM, 1, NULL},
-    {"cells", P_NUM, 1, NULL},
-    {"shape", P_STR, 0, "own"},
-    {"w", P_NUM, 2, NULL},
-    {"d", P_NUM, 0.05, NULL},
-    {"t", P_NUM, 2, NULL},
-    {"s", P_NUM, 1.5, NULL},
-    {"grow", P_NUM, 80, NULL},
-    {"rest", P_NUM, 24, NULL},
-    {"turn", P_NUM, 90, NULL},
-    {"glaze", P_STR, 0, "natural"},
-    {"gloss", P_NUM, 0.7, NULL},
-};
-
 /* The gallery's reference frames: a 1300, b 2300, c 2000, d 2500, e 1900, f 2400. */
-static const RefDef REFS[] = {
-    {196610, ""},
-    {180402, "species=volute"},
-    {175103, "species=nautilus"},
-    {162208, "species=banded"},
-    {171717, "species=waved glaze=cobalt"},
-    {150935, "shape=raup w=1.9 d=0.6 t=0 s=1 glaze=ink"},
-};
 
 /* ─────────────────────────────── state ──────────────────────────────── */
 

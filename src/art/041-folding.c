@@ -1,11 +1,14 @@
 /*
- * 041 Folding — port of gallery/src/artworks/041-folding (v1.0.0).
+ * 041 Folding — port of gallery/src/artworks/041-folding.
  * Model: closed chain under an overdamped gradient flow with growth and a
  * guaranteed non-crossing step cap (folding.ts), 64-bit on the CPU.
  * Drawing: Catmull–Rom pieces as instanced capsules blended with MAX into an
  * RGBA8 target, three reduce+blur glow levels, one compose pass.
  */
 #include "../core/ss.h"
+#include "gen/041-folding.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
@@ -43,161 +46,6 @@ static const double LOBE_WEIGHTS[4] = {0.4, 0.3, 0.2, 0.1};
 #define SMOOTH 3
 static const double AREA_BY_QUALITY[3] = {0.6, 0.8, 1.0};
 static const int SUBDIVISIONS[3] = {2, 3, 4};
-
-static const char *LINE_VERTEX =
-    "#version 300 es\n"
-    "layout(location = 0) in vec4 aEnds;      // a.xy, b.xy in room units\n"
-    "layout(location = 1) in vec2 aTone;      // tone at a, tone at b\n"
-    "uniform vec2 uHalf;                       // half the drawing buffer, pixels\n"
-    "uniform vec2 uCentre;                     // room point at the centre of the canvas\n"
-    "uniform float uScale;                     // pixels per room unit\n"
-    "uniform float uRadius;                    // pixels\n"
-    "out vec2 vP;\n"
-    "out vec4 vEnds;\n"
-    "out vec2 vTone;\n"
-    "void main() {\n"
-    "  vec2 corner = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)) * 2.0 - 1.0;\n"
-    "  vec2 a = (aEnds.xy - uCentre) * uScale, b = (aEnds.zw - uCentre) * uScale;\n"
-    "  vec2 d = b - a;\n"
-    "  float len = length(d);\n"
-    "  vec2 t = len > 1e-6 ? d / len : vec2(1.0, 0.0);\n"
-    "  vec2 n = vec2(-t.y, t.x);\n"
-    "  float pad = uRadius + 1.5;\n"
-    "  vec2 p = mix(a, b, corner.x * 0.5 + 0.5) + t * corner.x * pad + n * corner.y * pad;\n"
-    "  vP = p;\n"
-    "  vEnds = vec4(a, b);\n"
-    "  vTone = aTone;\n"
-    "  gl_Position = vec4(p / uHalf, 0.0, 1.0);\n"
-    "}\n";
-
-static const char *LINE_FRAGMENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "in vec2 vP;\n"
-    "in vec4 vEnds;\n"
-    "in vec2 vTone;\n"
-    "uniform float uRadius;\n"
-    "uniform float uGain;\n"
-    "out vec4 o;\n"
-    "void main() {\n"
-    "  vec2 a = vEnds.xy, b = vEnds.zw;\n"
-    "  vec2 ab = b - a;\n"
-    "  float h = clamp(dot(vP - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);\n"
-    "  float d = length(vP - a - ab * h);\n"
-    "  float tone = mix(vTone.x, vTone.y, h);\n"
-    "  // The line swells a little where it is young.\n"
-    "  float r = uRadius * (0.78 + 0.22 * tone);\n"
-    "  float cov = clamp(r + 0.5 - d, 0.0, 1.0) * uGain;\n"
-    "  // Lit along its middle once it is wide enough to have one.\n"
-    "  float q = d / max(r, 0.75);\n"
-    "  cov *= mix(1.0, 1.0 - 0.45 * q * q, smoothstep(1.2, 3.5, r));\n"
-    "  o = vec4(cov, cov * tone, cov, 0.0);\n"
-    "}\n";
-
-static const char *REDUCE =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "in vec2 vUv;\n"
-    "uniform sampler2D uSrc;\n"
-    "uniform vec2 uTexel;\n"
-    "out vec4 o;\n"
-    "void main() {\n"
-    "  o = 0.25 * (texture(uSrc, vUv + uTexel * vec2(-1.0, -1.0)) + texture(uSrc, vUv + uTexel * vec2(1.0, -1.0))\n"
-    "            + texture(uSrc, vUv + uTexel * vec2(-1.0, 1.0)) + texture(uSrc, vUv + uTexel * vec2(1.0, 1.0)));\n"
-    "}\n";
-
-static const char *BLUR =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "in vec2 vUv;\n"
-    "uniform sampler2D uSrc;\n"
-    "uniform vec2 uStep;\n"
-    "out vec4 o;\n"
-    "void main() {\n"
-    "  vec4 sum = texture(uSrc, vUv) * 0.2270;\n"
-    "  sum += (texture(uSrc, vUv + uStep) + texture(uSrc, vUv - uStep)) * 0.1945;\n"
-    "  sum += (texture(uSrc, vUv + 2.0 * uStep) + texture(uSrc, vUv - 2.0 * uStep)) * 0.1216;\n"
-    "  sum += (texture(uSrc, vUv + 3.0 * uStep) + texture(uSrc, vUv - 3.0 * uStep)) * 0.0540;\n"
-    "  sum += (texture(uSrc, vUv + 4.0 * uStep) + texture(uSrc, vUv - 4.0 * uStep)) * 0.0162;\n"
-    "  o = sum;\n"
-    "}\n";
-
-static const char *COMPOSE =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "in vec2 vUv;\n"
-    "uniform sampler2D uInk;\n"
-    "uniform sampler2D uNear;\n"
-    "uniform sampler2D uMid;\n"
-    "uniform sampler2D uFar;\n"
-    "uniform sampler2D uLut;\n"
-    "uniform vec2 uResolution;\n"
-    "uniform vec3 uBackground;\n"
-    "uniform float uDark;\n"
-    "uniform float uGlow;\n"
-    "uniform float uGhost;\n"
-    "uniform float uFrame;\n"
-    "uniform float uReach;\n"
-    "out vec4 o;\n"
-    "\n"
-    "uint pcg(uint v) {\n"
-    "  uint s = v * 747796405u + 2891336453u;\n"
-    "  uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;\n"
-    "  return (w >> 22u) ^ w;\n"
-    "}\n"
-    "vec3 ramp(float t) { return texture(uLut, vec2(clamp(t, 0.0, 1.0) * (255.0 / 256.0) + 0.5 / 256.0, 0.5)).rgb; }\n"
-    "\n"
-    "void main() {\n"
-    "  vec3 ink = texture(uInk, vUv).rgb;\n"
-    "  float cov = ink.r;\n"
-    "  float tone = ink.g / max(ink.r, 1e-3);\n"
-    "  vec3 near = texture(uNear, vUv).rgb;\n"
-    "  vec3 mid = texture(uMid, vUv).rgb;\n"
-    "  vec3 far = texture(uFar, vUv).rgb;\n"
-    "  // The young line glows; the whole body leaves a faint bloom on the ground.\n"
-    "  float halo = uGlow * (0.55 * near.g * near.g / max(near.r, 0.04) + 0.5 * uReach * mid.g * mid.g / max(mid.r, 0.04));\n"
-    "  float body = uGlow * uReach * (0.5 * mid.r + 0.8 * uReach * far.r);\n"
-    "  float ghost = uGhost * (ink.b + 0.5 * near.b);\n"
-    "\n"
-    "  vec2 p = (gl_FragCoord.xy - 0.5 * uResolution) / max(uResolution.x, uResolution.y);\n"
-    "  float vignette = 1.0 - 0.5 * smoothstep(0.2, 0.8, length(p));\n"
-    "  vec3 col;\n"
-    "  if (uDark > 0.5) {\n"
-    "    col = uBackground * (0.8 + 0.45 * vignette);\n"
-    "    col += ramp(0.1) * body * 0.55;\n"
-    "    col += ramp(0.22) * ghost * 0.5;\n"
-    "    col += ramp(0.62) * halo * 0.9;\n"
-    "    vec3 line = ramp(0.2 + 0.7 * tone) * (0.56 + 0.56 * tone);\n"
-    "    col = mix(col, line + col * 0.25, cov);\n"
-    "    float m = max(col.r, max(col.g, col.b));\n"
-    "    col *= (1.0 - exp(-1.5 * m)) / max(m, 1e-4) * 1.12;\n"
-    "  } else {\n"
-    "    col = uBackground * (0.95 + 0.05 * vignette);\n"
-    "    col = mix(col, ramp(0.2), clamp(body * 0.035 + halo * 0.03, 0.0, 0.2));\n"
-    "    col = mix(col, ramp(0.2), clamp(ghost * 0.45, 0.0, 0.6));\n"
-    "    col = mix(col, ramp(0.42 + 0.58 * tone), cov * (0.82 + 0.18 * tone));\n"
-    "  }\n"
-    "  uvec2 q = uvec2(gl_FragCoord.xy);\n"
-    "  float n = float(pcg(q.x + pcg(q.y + pcg(uint(uFrame))))) / 4294967295.0;\n"
-    "  o = vec4(col + (n - 0.5) / 255.0, 1.0);\n"
-    "}\n";
-
-static const ParamDef PARAMS[] = {
-    {"growth", P_NUM, 0.0025},   {"yield", P_NUM, 0.85},     {"variation", P_NUM, 0.5},
-    {"bending", P_NUM, 0.04},    {"repulsion", P_NUM, 0.02}, {"room", P_NUM, 3800},
-    {"square", P_NUM, 2.6},      {"lobes", P_NUM, 0.14},     {"rest", P_NUM, 20},
-    {"history", P_NUM, 0.9},     {"thickness", P_NUM, 1},    {"glow", P_NUM, 1},
-    {"palette", P_STR, 0, "rose"},
-};
-
-static const RefDef REFS[] = {
-    {410041, ""},
-    {7, ""},
-    {3, "growth=0.02 palette=ember"},
-    {11, "yield=0.95 growth=0.0015 room=1600 palette=silver"},
-    {21, "square=8 lobes=0 thickness=1.3 palette=ink"},
-    {5, "room=1000 thickness=1.5 palette=gilt"},
-};
 
 /* ─────────────────────────────── the model ─────────────────────────────── */
 

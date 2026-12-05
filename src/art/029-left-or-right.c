@@ -1,158 +1,15 @@
 /*
- * 029 Left or Right — port of gallery/src/artworks/029-left-or-right (v1.0.0).
+ * 029 Left or Right — port of gallery/src/artworks/029-left-or-right.
  * Renderer: WebGL2 points and instanced line quads; the Galton board
  * (galton.ts) runs on the CPU with the same integer hashes and fixed order.
  */
 #include "../core/ss.h"
+#include "gen/029-left-or-right.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
-
-static const char *BACKGROUND =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "uniform vec3 uBackground;\n"
-    "uniform vec3 uHaze;\n"
-    "uniform float uDark;\n"
-    "uniform float uFrame;\n"
-    "uniform vec2 uResolution;\n"
-    "in vec2 vUv;\n"
-    "out vec4 o;\n"
-    "float hash(vec2 p) {\n"
-    "  vec3 q = fract(vec3(p.xyx) * 0.1031);\n"
-    "  q += dot(q, q.yzx + 33.33);\n"
-    "  return fract((q.x + q.y) * q.z);\n"
-    "}\n"
-    "void main() {\n"
-    "  vec2 v = vUv - 0.5;\n"
-    "  vec3 c = uBackground;\n"
-    "  if (uDark > 0.5) {\n"
-    "    // The faintest lift where the rain is, and a darker rim.\n"
-    "    float lift = exp(-dot(v * vec2(1.0, 1.5), v * vec2(1.0, 1.5)) * 3.0);\n"
-    "    c += uHaze * 0.035 * lift;\n"
-    "    c *= 1.0 - 0.45 * smoothstep(0.2, 1.0, dot(v, v) * 2.0);\n"
-    "  } else {\n"
-    "    float tooth = hash(floor(gl_FragCoord.xy * 0.5)) - 0.5;\n"
-    "    c *= 1.0 + 0.018 * tooth;\n"
-    "    c *= 1.0 - 0.1 * smoothstep(0.25, 1.0, dot(v, v) * 2.0);\n"
-    "  }\n"
-    "  c += (hash(gl_FragCoord.xy + mod(uFrame, 61.0) * 17.0) - 0.5) / 255.0;\n"
-    "  o = vec4(c, 1.0);\n"
-    "}\n";
-
-static const char *POINT_VERTEX =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "layout(location = 0) in vec4 aPoint;   // x, y (columns), diameter (columns), tone\n"
-    "layout(location = 1) in float aAlpha;\n"
-    "uniform vec2 uK;        // columns -> clip\n"
-    "uniform vec2 uOrigin;   // x at the centre of the window, y at its bottom\n"
-    "uniform float uPixels;  // device pixels per column\n"
-    "uniform float uGrow;\n"
-    "uniform float uMinimum;\n"
-    "uniform float uCompensate;\n"
-    "out float vTone;\n"
-    "out float vAlpha;\n"
-    "out float vSize;\n"
-    "void main() {\n"
-    "  gl_Position = vec4((aPoint.x - uOrigin.x) * uK.x, (uOrigin.y - aPoint.y) * uK.y - 1.0, 0.0, 1.0);\n"
-    "  float d = aPoint.z * uPixels * uGrow;\n"
-    "  float size = max(d, uMinimum);\n"
-    "  gl_PointSize = size;\n"
-    "  vSize = size;\n"
-    "  vTone = aPoint.w;\n"
-    "  // A point clamped to the smallest size keeps its light, not its area.\n"
-    "  vAlpha = aAlpha * mix(1.0, min(1.0, (d * d) / (size * size) + 0.35), uCompensate);\n"
-    "}\n";
-
-static const char *POINT_FRAGMENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "uniform sampler2D uLut;\n"
-    "uniform float uDark;\n"
-    "uniform int uMode;      // 0 = light, 1 = bead, 2 = the body the beads lie in\n"
-    "uniform float uGain;\n"
-    "in float vTone;\n"
-    "in float vAlpha;\n"
-    "in float vSize;\n"
-    "out vec4 o;\n"
-    "vec3 ramp(float t) {\n"
-    "  return texture(uLut, vec2(mix(0.02, 0.98, clamp(t, 0.0, 1.0)), 0.5)).rgb;\n"
-    "}\n"
-    "void main() {\n"
-    "  vec2 q = gl_PointCoord * 2.0 - 1.0;\n"
-    "  float r2 = dot(q, q);\n"
-    "  if (uMode == 0) {\n"
-    "    float f = max(0.0, 1.0 - r2);\n"
-    "    float a = min(1.0, vAlpha * uGain) * f * f;\n"
-    "    vec3 c = ramp(vTone);\n"
-    "    o = uDark > 0.5 ? vec4(c * a, 1.0) : vec4(mix(vec3(1.0), c, a), 1.0);\n"
-    "  } else {\n"
-    "    // A bead at rest: a disc lit from the upper left.\n"
-    "    // Too small to be told apart, the beads run together into one body.\n"
-    "    float resolved = uMode == 2 ? 0.0 : clamp((vSize - 4.0) / 3.0, 0.0, 1.0);\n"
-    "    float blob = max(0.0, 1.0 - r2);\n"
-    "    float edge = mix(min(1.0, 1.6 * blob * blob), 1.0 - smoothstep(1.0 - 2.4 / vSize, 1.0, sqrt(r2)), resolved);\n"
-    "    float light = 0.5 * (-q.x - q.y) / 1.414;\n"
-    "    float lit = 1.0 + resolved * (uDark > 0.5 ? 0.3 * light + 0.35 * pow(max(0.0, 1.0 - length(q + vec2(0.34))), 3.0) : -0.25 * light);\n"
-    "    vec3 c = ramp(uDark > 0.5 ? vTone * lit : vTone / lit);\n"
-    "    if (uDark > 0.5) c *= 0.8 + 0.2 * lit;\n"
-    "    float a = edge * vAlpha * (uMode == 2 ? 0.7 : 1.0);\n"
-    "    o = vec4(c * a, a);\n"
-    "  }\n"
-    "}\n";
-
-static const char *LINE_VERTEX =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "layout(location = 0) in vec4 aSegment;  // ax, ay, bx, by (columns)\n"
-    "layout(location = 1) in vec2 aLook;     // tone, alpha\n"
-    "uniform vec2 uK;\n"
-    "uniform vec2 uOrigin;\n"
-    "uniform vec2 uResolution;\n"
-    "uniform float uWidth;   // device pixels\n"
-    "out float vAcross;\n"
-    "out float vTone;\n"
-    "out float vAlpha;\n"
-    "void main() {\n"
-    "  int id = gl_VertexID;\n"
-    "  float end = (id == 1 || id == 2 || id == 4) ? 1.0 : 0.0;\n"
-    "  float side = (id == 2 || id == 4 || id == 5) ? 1.0 : -1.0;\n"
-    "  vec2 a = vec2((aSegment.x - uOrigin.x) * uK.x, (uOrigin.y - aSegment.y) * uK.y - 1.0);\n"
-    "  vec2 b = vec2((aSegment.z - uOrigin.x) * uK.x, (uOrigin.y - aSegment.w) * uK.y - 1.0);\n"
-    "  vec2 pa = a * 0.5 * uResolution;\n"
-    "  vec2 pb = b * 0.5 * uResolution;\n"
-    "  vec2 d = pb - pa;\n"
-    "  float len = max(length(d), 1e-4);\n"
-    "  d /= len;\n"
-    "  vec2 n = vec2(-d.y, d.x);\n"
-    "  float half_ = 0.5 * uWidth + 1.0;\n"
-    "  vec2 p = mix(pa, pb, end) + n * side * half_ + d * (end * 2.0 - 1.0) * 0.2 * uWidth;\n"
-    "  gl_Position = vec4(p / (0.5 * uResolution), 0.0, 1.0);\n"
-    "  vAcross = side * half_ / (0.5 * uWidth);\n"
-    "  vTone = aLook.x;\n"
-    "  vAlpha = aLook.y;\n"
-    "}\n";
-
-static const char *LINE_FRAGMENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "uniform sampler2D uLut;\n"
-    "uniform float uDark;\n"
-    "uniform float uGain;\n"
-    "uniform float uSoft;\n"
-    "in float vAcross;\n"
-    "in float vTone;\n"
-    "in float vAlpha;\n"
-    "out vec4 o;\n"
-    "void main() {\n"
-    "  float x = abs(vAcross);\n"
-    "  // A hard thread, or (uSoft) its glow.\n"
-    "  float f = mix(1.0 - smoothstep(0.55, 1.25, x), max(0.0, 1.0 - x * x) * max(0.0, 1.0 - x * x), uSoft);\n"
-    "  float a = min(1.0, vAlpha * uGain) * f;\n"
-    "  vec3 c = texture(uLut, vec2(mix(0.02, 0.98, clamp(vTone, 0.0, 1.0)), 0.5)).rgb;\n"
-    "  o = uDark > 0.5 ? vec4(c * a, 1.0) : vec4(mix(vec3(1.0), c, a), 1.0);\n"
-    "}\n";
 
 #define STATEMENT \
     "Francis Galton built his board in the 1870s to show an audience something he found hard to " \
@@ -668,23 +525,6 @@ static void inst_reserve(Instances *in, int count) {
   in->cap = grown;
 }
 static int inst_count(const Instances *in) { return in->length / in->stride; }
-
-static const ParamDef PARAMS[] = {
-    {"rows", P_NUM, 40},      {"bias", P_NUM, 0.5},     {"sources", P_NUM, 13},
-    {"beads", P_NUM, 2500},   {"rain", P_NUM, 14},      {"tempo", P_NUM, 1},
-    {"scatter", P_NUM, 1},    {"memory", P_NUM, 30},    {"ghosts", P_NUM, 1},
-    {"pins", P_NUM, 1},       {"strata", P_NUM, 1},     {"palette", P_STR, 0, "glacier"},
-    {"glow", P_NUM, 1},
-};
-
-static const RefDef REFS[] = {
-    {290000, ""},
-    {290000, "sources=1 rows=64 beads=12000 rain=60 palette=silver"},
-    {290000, "bias=0.32 palette=rose"},
-    {290000, "rows=12 beads=500 rain=4 sources=7"},
-    {290000, "palette=ink"},
-    {290000, "rows=56 sources=5 beads=8000 rain=40 palette=aurora pins=0"},
-};
 
 typedef struct {
   const ArtCtx *ctx;

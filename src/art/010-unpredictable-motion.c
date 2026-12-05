@@ -6,6 +6,9 @@
  */
 #include "../core/ss.h"
 #include "../core/c2d.h"
+#include "gen/010-unpredictable-motion.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
@@ -41,23 +44,6 @@
 #define NHALO 3
 static const double HALO[NHALO] = {0.3, 0.26, 0.22};
 #define MIN_SPAN 0.3
-
-static const ParamDef PARAMS[] = {
-    {"angle", P_NUM, 120},   {"angle2", P_NUM, 120},  {"spread", P_NUM, 0.001},
-    {"count", P_NUM, 400},   {"ratio", P_NUM, 1},     {"mass", P_NUM, 1},
-    {"length", P_NUM, 5},    {"linger", P_NUM, 12},   {"cycle", P_NUM, 90},
-    {"exposure", P_NUM, 4},  {"color", P_STR, 0, "exposure"}, {"palette", P_STR, 0, "silver"},
-    {"gain", P_NUM, 1},      {"rods", P_NUM, 0},      {"scale", P_NUM, 0.92},
-};
-
-static const RefDef REFS[] = {
-    {271441, ""},
-    {271441, "ratio=2 mass=0.3 palette=aurora color=thread"},
-    {271441, "angle=35 angle2=-60 spread=1 exposure=30 cycle=120 gain=0.4 scale=1.3 palette=gilt"},
-    {271441, "spread=1 palette=rose color=thread"},
-    {602214, "palette=ink"},
-    {271441, "ratio=0.5 mass=3 palette=ember"},
-};
 
 /* ─────────────────────────────── pendulum.ts ──────────────────────────── */
 static const double TWO_OVER_PI = 0.6366197723675814;

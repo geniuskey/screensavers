@@ -1,5 +1,5 @@
 /*
- * 022 Restless Matter — port of gallery/src/artworks/022-restless (v1.0.0).
+ * 022 Restless Matter — port of gallery/src/artworks/022-restless.
  * Renderer: Canvas 2D (core/c2d). The mechanics (brownian.ts) are 64-bit and
  * use their own exp/ln/sin/cos, as in the original, so a seed gives the same
  * grains. The sheet is two float pigment layers painted on the CPU and put
@@ -7,6 +7,9 @@
  */
 #include "../core/ss.h"
 #include "../core/c2d.h"
+#include "gen/022-restless.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
@@ -57,23 +60,6 @@
 #define REFERENCE_UNIT 12.0
 #define WASH 1.25
 #define GRAIN_TILE 192
-
-static const ParamDef PARAMS[] = {
-    {"diffusion", P_NUM, 0.5},  {"tau", P_NUM, 0.06},     {"settle", P_NUM, 0},
-    {"speed", P_NUM, 1},        {"drops", P_NUM, 9},      {"grains", P_NUM, 48},
-    {"life", P_NUM, 90},        {"interval", P_NUM, 0},   {"memory", P_NUM, 20},
-    {"pigment", P_STR, 0, "gamboge"}, {"ink", P_NUM, 1},  {"wash", P_NUM, 0.8},
-    {"marks", P_NUM, 0.8},
-};
-
-static const RefDef REFS[] = {
-    {190508, ""},
-    {190508, "interval=1.5 grains=10 memory=45 pigment=sepia tau=0.02 marks=1"},
-    {602214, "tau=0.01 memory=30"},
-    {314159, "tau=2 pigment=soot grains=24 memory=40"},
-    {271828, "pigment=hooker"},
-    {161803, "settle=0.25 pigment=indigo memory=30"},
-};
 
 static double jround(double x) { return floor(x + 0.5); } /* Math.round */
 

@@ -1,5 +1,5 @@
 /*
- * 039 The Grammar of Plants — port of gallery/src/artworks/039-the-grammar-of-plants (v1.0.0).
+ * 039 The Grammar of Plants — port of gallery/src/artworks/039-the-grammar-of-plants.
  * Renderer: Canvas 2D (core/c2d). lsystem.ts (parametric stochastic 0L-systems
  * with exact parallel rewriting, the turtle, the six grammars and the
  * programme of a sheet) is ported line for line; its chance is a function of
@@ -10,6 +10,9 @@
  */
 #include "../core/ss.h"
 #include "../core/c2d.h"
+#include "gen/039-the-grammar-of-plants.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
@@ -22,22 +25,6 @@
 #define RAD (M_PI / 180)
 #define DOWN (-M_PI / 2)
 #define BIG_CLOCK 1e30 /* Infinity */
-
-static const ParamDef PARAMS[] = {
-    {"flora", P_STR, 0, "turn"}, {"age", P_NUM, 1},     {"variation", P_NUM, 0.6}, {"angle", P_NUM, 1},
-    {"tropism", P_NUM, 1},       {"roots", P_BOOL, 1},  {"speed", P_NUM, 0.6},     {"rest", P_NUM, 12},
-    {"press", P_NUM, 0.78},      {"weight", P_NUM, 1},  {"straps", P_BOOL, 1},     {"grain", P_NUM, 0.6},
-    {"sheet", P_STR, 0, "pressed"},
-};
-
-static const RefDef REFS[] = {
-    {196868, ""},
-    {196868, "flora=fern sheet=cyanotype"},
-    {196839, "flora=mixed"},
-    {196868, "flora=shrub sheet=autumn"},
-    {196868, "flora=grass sheet=ink tropism=1.5"},
-    {196868, "flora=umbel variation=0"},
-};
 
 static double jround(double x) { return floor(x + 0.5); } /* Math.round */
 

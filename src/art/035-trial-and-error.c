@@ -1,5 +1,5 @@
 /*
- * 035 Trial and Error — port of gallery/src/artworks/035-trial-and-error (v4.0.0).
+ * 035 Trial and Error — port of gallery/src/artworks/035-trial-and-error.
  * Renderer: Canvas 2D (core/c2d). The search (cover.ts: Algorithm X on dancing
  * links), its tempo (bench.ts), the floor plan (floor.ts) and the veneers
  * (woods.ts) are integer/IEEE-double code, ported line for line, so every
@@ -19,6 +19,9 @@
  */
 #include "../core/ss.h"
 #include "../core/c2d.h"
+#include "gen/035-trial-and-error.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "4.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
@@ -29,24 +32,6 @@
 #endif
 
 #define TAU_ 6.283185307179586
-
-static const ParamDef PARAMS[] = {
-    {"board", P_STR, 0, "mixed"},  {"rule", P_STR, 0, "fewest"}, {"order", P_STR, 0, "shuffled"},
-    {"tempo", P_NUM, 1},           {"haste", P_NUM, 4},          {"patience", P_NUM, 30},
-    {"rest", P_NUM, 120},          {"solutions", P_NUM, 3},      {"giveUp", P_NUM, 5},
-    {"wood", P_STR, 0, "twelve"},  {"memory", P_NUM, 0.7},       {"stain", P_NUM, 0.8},
-    {"relief", P_NUM, 0.6},        {"layout", P_STR, 0, "single"}, {"across", P_NUM, 22},
-};
-
-static const RefDef REFS[] = {
-    {196512, ""},
-    {195812, "layout=floor board=8x8 wood=walnut across=18"},
-    {196011, "layout=floor board=4x15 rule=cell wood=limed"},
-    {200011, "layout=floor board=3x20 wood=dyed across=16"},
-    {195405, "layout=floor board=5x12 wood=ebony across=28"},
-    {196009, "layout=floor board=6x10 wood=orchard across=40 tempo=12"},
-    {196512, "layout=floor"},
-};
 
 static uint32_t imul_(int32_t a, uint32_t b) { return (uint32_t)a * b; }
 static double jround(double x) { return floor(x + 0.5); } /* Math.round */

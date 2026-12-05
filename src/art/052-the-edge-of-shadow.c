@@ -1,138 +1,16 @@
 /*
- * 052 The Edge of Shadow — port of gallery/src/artworks/052-the-edge-of-shadow (v1.0.0).
+ * 052 The Edge of Shadow — port of gallery/src/artworks/052-the-edge-of-shadow.
  * Band-limited Fresnel propagation by radix-2 FFT on the CPU, one plate every
  * three frames; a single shader develops three plates into a print.
  */
 #include "../core/ss.h"
+#include "gen/052-the-edge-of-shadow.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-static const char *DEVELOP =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "precision highp int;\n"
-    "precision highp sampler2D;\n"
-    "uniform sampler2D uPlate0;\n"
-    "uniform sampler2D uPlate1;\n"
-    "uniform sampler2D uPlate2;\n"
-    "uniform vec3 uWeight;\n"
-    "uniform vec3 uRatio;      // scale each plate was computed at ÷ scale of the view\n"
-    "uniform vec2 uRes;\n"
-    "uniform vec2 uGrid;       // cells\n"
-    "uniform vec2 uHalf;       // half-extents of the plate in cells (long, short)\n"
-    "uniform float uPortrait;\n"
-    "uniform vec2 uTurn;       // cos, sin of the turn of the plate on the grid\n"
-    "uniform vec2 uOffset;     // cells\n"
-    "uniform float uGain;\n"
-    "uniform float uEnvelope;\n"
-    "uniform float uGamma;\n"
-    "uniform float uGrain;\n"
-    "uniform float uDpr;\n"
-    "uniform vec3 uBlack;\n"
-    "uniform vec3 uWhite;\n"
-    "uniform vec3 uTint;\n"
-    "uniform int uSeed;\n"
-    "uniform int uFrame;\n"
-    "out vec4 o;\n"
-    "\n"
-    "const float KAPPA = 1.63158;\n"
-    "const float MAX_ASPECT = 2.40;\n"
-    "\n"
-    "uint pcg(uint v) {\n"
-    "  uint s = v * 747796405u + 2891336453u;\n"
-    "  uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;\n"
-    "  return (w >> 22u) ^ w;\n"
-    "}\n"
-    "float hash(ivec2 p, int k) {\n"
-    "  return float(pcg(uint(p.x) + pcg(uint(p.y) + pcg(uint(k))))) * (1.0 / 4294967295.0);\n"
-    "}\n"
-    "float vnoise(vec2 p, int k) {\n"
-    "  vec2 i = floor(p);\n"
-    "  vec2 f = p - i;\n"
-    "  f = f * f * (3.0 - 2.0 * f);\n"
-    "  ivec2 c = ivec2(i);\n"
-    "  return mix(mix(hash(c, k), hash(c + ivec2(1, 0), k), f.x),\n"
-    "             mix(hash(c + ivec2(0, 1), k), hash(c + ivec2(1, 1), k), f.x), f.y);\n"
-    "}\n"
-    "\n"
-    "// Catmull–Rom through the cell centres, nine bilinear taps.\n"
-    "float cubic(sampler2D tex, vec2 cell) {\n"
-    "  vec2 sp = cell + 0.5;\n"
-    "  vec2 tc = floor(sp - 0.5) + 0.5;\n"
-    "  vec2 f = sp - tc;\n"
-    "  vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f));\n"
-    "  vec2 w1 = 1.0 + f * f * (-2.5 + 1.5 * f);\n"
-    "  vec2 w2 = f * (0.5 + f * (2.0 - 1.5 * f));\n"
-    "  vec2 w3 = f * f * (-0.5 + 0.5 * f);\n"
-    "  vec2 w12 = w1 + w2;\n"
-    "  vec2 t0 = (tc - 1.0) / uGrid;\n"
-    "  vec2 t3 = (tc + 2.0) / uGrid;\n"
-    "  vec2 t12 = (tc + w2 / w12) / uGrid;\n"
-    "  float r = 0.0;\n"
-    "  r += texture(tex, vec2(t0.x, t0.y)).r * w0.x * w0.y;\n"
-    "  r += texture(tex, vec2(t12.x, t0.y)).r * w12.x * w0.y;\n"
-    "  r += texture(tex, vec2(t3.x, t0.y)).r * w3.x * w0.y;\n"
-    "  r += texture(tex, vec2(t0.x, t12.y)).r * w0.x * w12.y;\n"
-    "  r += texture(tex, vec2(t12.x, t12.y)).r * w12.x * w12.y;\n"
-    "  r += texture(tex, vec2(t3.x, t12.y)).r * w3.x * w12.y;\n"
-    "  r += texture(tex, vec2(t0.x, t3.y)).r * w0.x * w3.y;\n"
-    "  r += texture(tex, vec2(t12.x, t3.y)).r * w12.x * w3.y;\n"
-    "  r += texture(tex, vec2(t3.x, t3.y)).r * w3.x * w3.y;\n"
-    "  return r;\n"
-    "}\n"
-    "\n"
-    "void main() {\n"
-    "  vec2 c = gl_FragCoord.xy - 0.5 * uRes;\n"
-    "  vec2 p = uPortrait > 0.5 ? vec2(c.y, -c.x) : c;       // (along the long side, along the short side)\n"
-    "  float shortSide = min(uRes.x, uRes.y);\n"
-    "  float longSide = min(max(uRes.x, uRes.y), shortSide * MAX_ASPECT);\n"
-    "  float perPixel = uHalf.y / (0.5 * shortSide);          // cells per canvas pixel\n"
-    "  vec2 q = p * perPixel;\n"
-    "  vec2 g = vec2(uTurn.x * q.x - uTurn.y * q.y, uTurn.y * q.x + uTurn.x * q.y) + uOffset;\n"
-    "\n"
-    "  float light = 0.0;\n"
-    "  if (uWeight.x > 0.0) light += uWeight.x * cubic(uPlate0, g * uRatio.x);\n"
-    "  if (uWeight.y > 0.0) light += uWeight.y * cubic(uPlate1, g * uRatio.y);\n"
-    "  if (uWeight.z > 0.0) light += uWeight.z * cubic(uPlate2, g * uRatio.z);\n"
-    "  light = max(light, 0.0);\n"
-    "\n"
-    "  // The beam is a little weaker towards the corners, and no plate is coated quite evenly.\n"
-    "  vec2 n = p / (0.5 * vec2(longSide, shortSide));\n"
-    "  float falloff = exp(-0.22 * dot(n, n));\n"
-    "  vec2 cellPx = gl_FragCoord.xy / uDpr;\n"
-    "  float mottle = 1.0 + 0.09 * (vnoise(cellPx / 190.0, uSeed) - 0.5) + 0.05 * (vnoise(cellPx / 47.0, uSeed + 7) - 0.5);\n"
-    "  float x = light * uGain * falloff * mottle;\n"
-    "\n"
-    "  // The characteristic curve: a toe, a straight part in log exposure, a shoulder.\n"
-    "  float xg = pow(x, uGamma);\n"
-    "  float b = xg / (xg + KAPPA);\n"
-    "  b *= uEnvelope;\n"
-    "\n"
-    "  // Silver grain belongs to the plate: it changes with the plate, not with the frame.\n"
-    "  ivec2 fine = ivec2(floor(cellPx / 1.15));\n"
-    "  ivec2 clump = ivec2(floor(cellPx / 2.9));\n"
-    "  float gr = hash(fine, uSeed) + hash(fine, uSeed + 3) - 1.0;\n"
-    "  float gc = hash(clump, uSeed + 11) + hash(clump, uSeed + 13) - 1.0;\n"
-    "  float body = 0.22 + 1.5 * sqrt(max(b * (1.0 - b), 0.0));\n"
-    "  b += uGrain * body * (0.085 * gr + 0.05 * gc);\n"
-    "  b = clamp(b, 0.0, 1.0);\n"
-    "\n"
-    "  vec3 col = mix(uBlack, uWhite, b) + uTint * 4.0 * b * (1.0 - b);\n"
-    "\n"
-    "  // Edge of the plate: only seen when the canvas is longer than a plate can be.\n"
-    "  if (longSide < max(uRes.x, uRes.y) - 0.5) {\n"
-    "    float inside = 0.5 * longSide - abs(p.x);\n"
-    "    float rough = 2.0 * uDpr * (vnoise(cellPx / 9.0, uSeed + 21) - 0.5);\n"
-    "    float edge = smoothstep(-1.0, 1.5 * uDpr, inside + rough);\n"
-    "    col *= 0.8 + 0.2 * smoothstep(0.0, 0.02 * shortSide, inside);\n"
-    "    col = mix(uBlack * 0.42, col, edge);\n"
-    "  }\n"
-    "\n"
-    "  col += (hash(ivec2(gl_FragCoord.xy), uFrame) - 0.5) / 255.0;\n"
-    "  o = vec4(col, 1.0);\n"
-    "}\n";
 
 #define STATEMENT \
     "In 1818 Poisson, to ridicule Fresnel’s wave theory, showed that it predicted a bright " \
@@ -863,22 +741,6 @@ static const float TONES[3][3][3] = {
     {{0.03f, 0.027f, 0.025f}, {0.925f, 0.92f, 0.9f}, {0.012f, 0.004f, -0.008f}},
     {{0.042f, 0.031f, 0.023f}, {0.95f, 0.905f, 0.83f}, {0.03f, 0.006f, -0.02f}},
     {{0.02f, 0.025f, 0.033f}, {0.87f, 0.915f, 0.95f}, {-0.012f, 0.0f, 0.016f}},
-};
-
-static const ParamDef PARAMS[] = {
-    {"subject", P_STR, 0, "all"}, {"blades", P_NUM, 6},     {"size", P_NUM, 0.6},
-    {"travel", P_STR, 0, "away"}, {"near", P_NUM, 120},     {"depth", P_NUM, 1},
-    {"duration", P_NUM, 80},      {"coherence", P_NUM, 12}, {"exposure", P_NUM, 0},
-    {"contrast", P_NUM, 2},       {"grain", P_NUM, 0.6},    {"tone", P_STR, 0, "silver"},
-};
-
-static const RefDef REFS[] = {
-    {181813, ""},
-    {181813, "subject=disc"},
-    {181806, "subject=key"},
-    {181822, "subject=feather tone=warm"},
-    {181813, "subject=iris"},
-    {181809, "subject=slits tone=cold travel=toward"},
 };
 
 typedef struct {

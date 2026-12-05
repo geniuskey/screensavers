@@ -1,9 +1,12 @@
 /*
- * 055 Incandescence — port of gallery/src/artworks/055-incandescence (v1.0.0).
+ * 055 Incandescence — port of gallery/src/artworks/055-incandescence.
  * Renderer: CPU heat equation in double precision (heat.ts), Planck/CIE table (planck.ts),
  * CPU glow gather + box blurs, one present fragment shader.
  */
 #include "../core/ss.h"
+#include "gen/055-incandescence.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
@@ -75,160 +78,6 @@ enum { SHAPE_PLATE = 0, SHAPE_RING = 1, SHAPE_BAR = 2 };
     "each place on it shows the colour that its temperature alone allows. The flame is not " \
     "drawn, because the flame is not the subject: the subject is what the metal does with the " \
     "heat after the flame has moved on."
-static const char *PRESENT_FRAGMENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "precision highp int;\n"
-    "precision highp sampler2D;\n"
-    "\n"
-    "uniform sampler2D uHeat;     // temperature, K, one texel per cell\n"
-    "uniform sampler2D uTable;    // colour at luminance 1, ln(L / L_ref)\n"
-    "uniform sampler2D uNear;     // glow, blurred a little\n"
-    "uniform sampler2D uFar;      // glow, blurred a lot\n"
-    "uniform vec2 uCentre;        // of the piece, pixels\n"
-    "uniform float uPerMm;        // pixels per millimetre\n"
-    "uniform float uTurned;       // 1 on an upright screen\n"
-    "uniform int uShape;          // 0 plate, 1 ring, 2 bar\n"
-    "uniform vec3 uPhases;\n"
-    "uniform uint uSalt;\n"
-    "uniform float uLnEmissivity;\n"
-    "uniform float uExposure;     // stops\n"
-    "uniform float uFloor;\n"
-    "uniform float uBloom;\n"
-    "uniform float uScale;\n"
-    "uniform float uGround;\n"
-    "uniform float uSmooth;       // 1: cubic spline, 0: bilinear\n"
-    "out vec4 o;\n"
-    "\n"
-    "const ivec2 GRID = ivec2(256, 160);\n"
-    "const float CELL = 0.9375;\n"
-    "\n"
-    "uint mixBits(uint x) {\n"
-    "  x = (x ^ (x >> 16)) * 0x85ebca6bu;\n"
-    "  x = (x ^ (x >> 13)) * 0xc2b2ae35u;\n"
-    "  return x ^ (x >> 16);\n"
-    "}\n"
-    "float lattice(ivec2 c, uint salt) {\n"
-    "  uint k = (uint(c.x) * 0x9e3779b1u) ^ (uint(c.y) * 0x85ebca77u) ^ salt;\n"
-    "  return float(mixBits(k) >> 8) / 16777216.0;\n"
-    "}\n"
-    "float noise(vec2 p, uint salt) {\n"
-    "  vec2 i = floor(p);\n"
-    "  vec2 f = p - i;\n"
-    "  f = f * f * (3.0 - 2.0 * f);\n"
-    "  ivec2 c = ivec2(i);\n"
-    "  return mix(\n"
-    "    mix(lattice(c, salt), lattice(c + ivec2(1, 0), salt), f.x),\n"
-    "    mix(lattice(c + ivec2(0, 1), salt), lattice(c + ivec2(1, 1), salt), f.x),\n"
-    "    f.y);\n"
-    "}\n"
-    "\n"
-    "float roundedBox(vec2 p, vec2 h, float r) {\n"
-    "  vec2 q = abs(p) - h + r;\n"
-    "  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;\n"
-    "}\n"
-    "\n"
-    "// The same outline as heat.ts, in millimetres, negative inside.\n"
-    "float outline(vec2 p) {\n"
-    "  float wobble = 1.1 * sin(0.083 * p.x + uPhases.x) * sin(0.071 * p.y + uPhases.y)\n"
-    "    + 0.6 * sin(0.21 * p.x + 0.17 * p.y + uPhases.z);\n"
-    "  if (uShape == 1) {\n"
-    "    float r = length(p);\n"
-    "    return max(r - 70.0, 38.0 - r) + 0.6 * wobble;\n"
-    "  }\n"
-    "  if (uShape == 2) return roundedBox(p, vec2(113.0, 15.0), 4.0) + 0.5 * wobble;\n"
-    "  return roundedBox(p, vec2(113.0, 68.0), 9.0) + wobble;\n"
-    "}\n"
-    "\n"
-    "float cell(ivec2 c) {\n"
-    "  return texelFetch(uHeat, clamp(c, ivec2(0), GRID - 1), 0).r;\n"
-    "}\n"
-    "\n"
-    "// Temperature at a point given in cells.\n"
-    "float temperature(vec2 g) {\n"
-    "  vec2 q = g - 0.5;\n"
-    "  vec2 i0 = floor(q);\n"
-    "  vec2 f = q - i0;\n"
-    "  ivec2 base = ivec2(i0);\n"
-    "  if (uSmooth < 0.5) {\n"
-    "    return mix(\n"
-    "      mix(cell(base), cell(base + ivec2(1, 0)), f.x),\n"
-    "      mix(cell(base + ivec2(0, 1)), cell(base + ivec2(1, 1)), f.x),\n"
-    "      f.y);\n"
-    "  }\n"
-    "  vec2 f2 = f * f;\n"
-    "  vec2 f3 = f2 * f;\n"
-    "  vec2 w[4];\n"
-    "  w[0] = (1.0 - 3.0 * f + 3.0 * f2 - f3) / 6.0;\n"
-    "  w[1] = (4.0 - 6.0 * f2 + 3.0 * f3) / 6.0;\n"
-    "  w[2] = (1.0 + 3.0 * f + 3.0 * f2 - 3.0 * f3) / 6.0;\n"
-    "  w[3] = f3 / 6.0;\n"
-    "  float value = 0.0;\n"
-    "  for (int b = 0; b < 4; b++) {\n"
-    "    for (int a = 0; a < 4; a++) {\n"
-    "      value += w[a].x * w[b].y * cell(base + ivec2(a - 1, b - 1));\n"
-    "    }\n"
-    "  }\n"
-    "  return value;\n"
-    "}\n"
-    "\n"
-    "vec3 srgb(vec3 c) {\n"
-    "  c = clamp(c, 0.0, 1.0);\n"
-    "  return mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));\n"
-    "}\n"
-    "\n"
-    "void main() {\n"
-    "  vec2 d = (gl_FragCoord.xy - uCentre) / uPerMm;\n"
-    "  vec2 p = uTurned > 0.5 ? vec2(d.y, -d.x) : d;\n"
-    "  float edge = outline(p);\n"
-    "  float aa = 0.75 / uPerMm;\n"
-    "  float metal = 1.0 - smoothstep(-aa, aa, edge);\n"
-    "\n"
-    "  vec2 glowUv = (p / (2.0 * CELL) + 0.5 * vec2(168.0, 120.0)) / vec2(168.0, 120.0);\n"
-    "  vec3 near = texture(uNear, glowUv).rgb;\n"
-    "  vec3 far = texture(uFar, glowUv).rgb;\n"
-    "\n"
-    "  vec3 emitted = vec3(0.0);\n"
-    "  float sheen = 0.0;\n"
-    "  if (metal > 0.0) {\n"
-    "    float T = temperature(p / CELL + 0.5 * vec2(GRID));\n"
-    "    // Mill scale: islands of oxide that sit a little proud of the metal and run cooler,\n"
-    "    // and the cracks between them where the metal under them shows.\n"
-    "    vec2 w = p + 3.2 * vec2(noise(p / 11.0, uSalt ^ 0x8u), noise(p / 11.0 + 31.7, uSalt ^ 0x9u));\n"
-    "    vec2 w2 = mat2(0.8, -0.6, 0.6, 0.8) * w;\n"
-    "    float n = 0.5 * noise(w / 5.6, uSalt) + 0.3 * noise(w2 / 2.1, uSalt ^ 0x1u) + 0.2 * noise(w / 0.75, uSalt ^ 0x2u);\n"
-    "    // Some of the piece has kept its scale and some has shed it.\n"
-    "    float kept = noise(p / 34.0 + 3.1, uSalt ^ 0x7u);\n"
-    "    float level = mix(0.44, 0.6, kept);\n"
-    "    float island = smoothstep(level, level + 0.035, n);\n"
-    "    float crack = 1.0 - smoothstep(0.0, 0.01, abs(n - level - 0.017));\n"
-    "    float grain = noise(p / 0.33, uSalt ^ 0x3u) - 0.5;\n"
-    "    float rolled = 0.6 * (noise(vec2(p.x / 43.0, p.y / 1.7), uSalt ^ 0x4u) - 0.5) + 0.4 * (noise(vec2(p.x / 16.0, p.y / 0.7), uSalt ^ 0xau) - 0.5);\n"
-    "    // Close to the edge the scale has been knocked off.\n"
-    "    float worn = smoothstep(-5.0, -0.5, edge);\n"
-    "    float cooler = uScale * (42.0 * island * (1.0 - 0.6 * worn) * (0.6 + 0.8 * noise(w / 3.3, uSalt ^ 0xbu)) - 16.0 * crack);\n"
-    "    float lnE = uLnEmissivity + uScale * (0.4 * grain + 0.45 * rolled);\n"
-    "\n"
-    "    float u = clamp((T - cooler - 400.0) / 1600.0, 0.0, 1.0);\n"
-    "    vec4 c = texture(uTable, vec2(mix(0.0009765625, 0.9990234375, u), 0.5));\n"
-    "    float drive = max(0.0, 1.5 * exp(0.4 * (c.a + lnE + uExposure * 0.6931472)) - uFloor);\n"
-    "    float white = drive * drive / (drive * drive + 6.0);\n"
-    "    emitted = metal * (1.0 - exp(-mix(c.rgb, vec3(1.0), white) * drive));\n"
-    "    sheen = metal * (0.1 + 0.16 * (rolled + 0.5) + 0.1 * (1.0 - island));\n"
-    "  }\n"
-    "\n"
-    "  // What the glow lends to its surroundings: a veil in the eye, a little light on the bench\n"
-    "  // the piece lies on, and less on the dark scale of the piece itself.\n"
-    "  float bench = 0.34 + 0.5 * noise(p / 3.7, uSalt ^ 0x5u) + 0.3 * noise(p / 0.9, uSalt ^ 0x6u);\n"
-    "  vec3 lent = uBloom * (0.26 * near + 0.5 * far) + uGround * far * mix(0.55 * bench, sheen, metal);\n"
-    "  // The bench is in the shadow of the piece right beside it.\n"
-    "  lent *= 1.0 - 0.35 * uGround * (1.0 - metal) * exp(-max(edge, 0.0) / 2.5);\n"
-    "  vec3 col = emitted + (1.0 - emitted) * lent;\n"
-    "\n"
-    "  col = srgb(col);\n"
-    "  col += (lattice(ivec2(gl_FragCoord.xy), 0x7f4a7c15u) - 0.5) / 255.0;\n"
-    "  o = vec4(col, 1.0);\n"
-    "}\n";
 
 /* ──────────────────────────────── hashing ───────────────────────────────── */
 
@@ -762,23 +611,6 @@ static void display_colour(const float *table, double temperature, double emissi
 }
 
 /* ──────────────────────────────── artwork ───────────────────────────────── */
-
-static const ParamDef PARAMS[] = {
-    {"shape", P_STR, 0, "plate"}, {"thickness", P_NUM, 3},  {"uneven", P_NUM, 0.2},
-    {"emissivity", P_NUM, 0.8},   {"flames", P_NUM, 1},     {"flameT", P_NUM, 1700},
-    {"spot", P_NUM, 14},          {"travel", P_NUM, 7},     {"rest", P_NUM, 0.25},
-    {"pace", P_NUM, 1},           {"exposure", P_NUM, 0},   {"bloom", P_NUM, 0.5},
-    {"scale", P_NUM, 0.6},        {"ground", P_NUM, 0.3},
-};
-
-static const RefDef REFS[] = {
-    {179800, ""},
-    {271828, "shape=ring"},
-    {314159, "shape=bar flameT=1750"},
-    {161803, "thickness=1 travel=10 spot=11 rest=0"},
-    {141421, "flames=3 thickness=5 exposure=-0.5"},
-    {173205, "scale=1 ground=0.6"},
-};
 
 /* Millimetres the frame leaves around each shape: width, height. */
 static const double FRAME[3][2] = {

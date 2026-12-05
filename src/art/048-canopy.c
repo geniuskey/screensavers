@@ -1,5 +1,5 @@
 /*
- * 048 Canopy — port of gallery/src/artworks/048-canopy (v2.0.0).
+ * 048 Canopy — port of gallery/src/artworks/048-canopy.
  * Renderer: Canvas 2D (core/c2d). forest.ts (the individual-based model of
  * plants competing for light) is ported operation for operation in 64-bit
  * arithmetic, so the same seed grows the same forest, plant for plant; every
@@ -10,29 +10,15 @@
  */
 #include "../core/ss.h"
 #include "../core/c2d.h"
+#include "gen/048-canopy.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "2.0.0" /* the gallery version this port follows */
 
 #include <string.h>
 
 #ifdef __clang__
 #pragma STDC FP_CONTRACT OFF
 #endif
-
-static const ParamDef PARAMS[] = {
-    {"overhead", P_BOOL, 1},  {"tau", P_NUM, 0.84},  {"stem", P_NUM, 0.003},
-    {"calm", P_NUM, 0.02},    {"storm", P_NUM, 0.07}, {"mutation", P_NUM, 0.1},
-    {"era", P_NUM, 2000},     {"speed", P_NUM, 6},    {"edition", P_STR, 0, "dusk"},
-    {"dusk", P_NUM, 1},       {"strata", P_NUM, 1},   {"scale", P_NUM, 1},
-    {"pan", P_NUM, 0.4},
-};
-
-static const RefDef REFS[] = {
-    {480611, ""},
-    {480611, ""},
-    {480611, "overhead=false speed=10 edition=moss"},
-    {480611, "tau=0.7 edition=aizuri"},
-    {480611, "stem=0.012 edition=night"},
-    {480611, "storm=0 stem=0.0015 speed=10"},
-};
 
 /* Math.round: the nearest integer, halves toward +∞. */
 static double jround(double x) {

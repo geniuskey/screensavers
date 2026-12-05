@@ -1,11 +1,14 @@
 /*
- * 006 Drawing with Frequencies — port of gallery/src/artworks/006-drawing-with-frequencies (v1.0.0).
+ * 006 Drawing with Frequencies — port of gallery/src/artworks/006-drawing-with-frequencies.
  * Renderer: Canvas 2D (core/c2d). The mathematics (fourier.ts) is 64-bit as in
  * the original; the image is a function of (seed, params, sheet, clock) and is
  * redrawn from nothing every frame.
  */
 #include "../core/ss.h"
 #include "../core/c2d.h"
+#include "gen/006-drawing-with-frequencies.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -37,23 +40,6 @@
 #define SEAL_ROUND 2
 #define GRAIN_SIZE 192
 #define LINE_CAP 1240 /* ceil(SAMPLES * (1 + GROW)) + 8 */
-
-static const ParamDef PARAMS[] = {
-    {"figure", P_STR, 0, "anthology"}, {"circles", P_NUM, 64},  {"order", P_STR, 0, "amplitude"},
-    {"passes", P_NUM, 6},              {"period", P_NUM, 12},   {"linger", P_NUM, 12},
-    {"mechanism", P_NUM, 0.7},         {"ghosts", P_NUM, 0.6},  {"sketch", P_NUM, 0.4},
-    {"seal", P_BOOL, 1},               {"weight", P_NUM, 1},    {"contrast", P_NUM, 0.7},
-    {"palette", P_STR, 0, "vermilion"}, {"scale", P_NUM, 0.84},
-};
-
-static const RefDef REFS[] = {
-    {314159, ""},
-    {11, "figure=hand palette=ink"},
-    {5, "figure=star order=frequency circles=30 palette=cyanotype"},
-    {111111, "figure=rosette palette=gilt"},
-    {7, "figure=knot circles=9 passes=9 ghosts=1 palette=silver"},
-    {7, "figure=hand circles=240 passes=9 palette=ember"},
-};
 
 /* ─────────────────────────────── fourier.ts ───────────────────────────── */
 typedef struct { double x[SAMPLES], y[SAMPLES]; } Curve;

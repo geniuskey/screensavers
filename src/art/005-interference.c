@@ -1,118 +1,15 @@
 /*
- * 005 Interference — port of gallery/src/artworks/005-interference (v2.0.0).
+ * 005 Interference — port of gallery/src/artworks/005-interference.
  * Renderer: single fragment shader; source positions computed on the CPU.
  */
 #include "../core/ss.h"
+#include "gen/005-interference.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "2.0.0" /* the gallery version this port follows */
 
 #include <string.h>
 
 #define MAX_SOURCES 12
-
-static const char *FRAGMENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "precision highp int;\n"
-    "uniform vec2 uResolution;\n"
-    "uniform int uCount;\n"
-    "uniform vec2 uPos[12];\n"
-    "uniform float uK[12];\n"
-    "uniform float uPhase[12];\n"
-    "uniform float uFalloff;\n"
-    "uniform float uGain;\n"
-    "uniform int uMode;\n"
-    "uniform float uBands;\n"
-    "uniform int uSamples;\n"
-    "uniform float uDark;\n"
-    "uniform float uFrame;\n"
-    "uniform vec3 uBackground;\n"
-    "uniform sampler2D uLut;\n"
-    "out vec4 o;\n"
-    "float hash(vec2 p) {\n"
-    "  vec3 q = fract(vec3(p.xyx) * 0.1031);\n"
-    "  q += dot(q, q.yzx + 33.33);\n"
-    "  return fract((q.x + q.y) * q.z);\n"
-    "}\n"
-    "float sampleField(vec2 p) {\n"
-    "  vec2 s = vec2(0.0);\n"
-    "  vec2 slope = vec2(0.0);\n"
-    "  float total = 0.0;\n"
-    "  float product = 1.0;\n"
-    "  for (int i = 0; i < 12; i++) {\n"
-    "    if (i >= uCount) break;\n"
-    "    vec2 d = p - uPos[i];\n"
-    "    float r = length(d);\n"
-    "    float amplitude = 1.0 + uFalloff * (inversesqrt(1.0 + 6.0 * r) - 1.0);\n"
-    "    float theta = uK[i] * r + uPhase[i];\n"
-    "    vec2 phasor = vec2(cos(theta), sin(theta));\n"
-    "    s += amplitude * phasor;\n"
-    "    slope -= amplitude * phasor.y * uK[i] * d / max(r, 1e-4);\n"
-    "    total += amplitude;\n"
-    "    float edge = 0.25 * uK[i] * (2.0 / uResolution.y) + 0.02;\n"
-    "    product *= smoothstep(-edge, edge, cos(theta));\n"
-    "  }\n"
-    "  float n = max(total, 1e-4);\n"
-    "  if (uMode == 0) {\n"
-    "    float u = clamp(1.6 * uGain * s.x / n, -1.0, 1.0);\n"
-    "    return smoothstep(0.0, 1.0, 0.5 + 0.5 * u);\n"
-    "  }\n"
-    "  if (uMode == 1) {\n"
-    "    float v = dot(s, s) / (n * n);\n"
-    "    return clamp(pow(v, 0.8) * uGain, 0.0, 1.0);\n"
-    "  }\n"
-    "  if (uMode == 2) {\n"
-    "    float h = uBands * s.x / n;\n"
-    "    float perPixel = uBands * length(slope) / n * (2.0 / uResolution.y);\n"
-    "    float distance = abs(fract(h + 0.5) - 0.5) / max(perPixel, 1e-5);\n"
-    "    float line = 1.0 - smoothstep(0.35, 1.35, distance);\n"
-    "    float glow = 0.3 + 0.7 * clamp(length(s) / n * 1.2, 0.0, 1.0);\n"
-    "    return clamp(line * glow * uGain, 0.0, 1.0);\n"
-    "  }\n"
-    "  return clamp(pow(product, 1.0 / float(max(1, uCount / 2))) * uGain, 0.0, 1.0);\n"
-    "}\n"
-    "void main() {\n"
-    "  float v = 0.0;\n"
-    "  int n = uSamples;\n"
-    "  float inv = 1.0 / float(n);\n"
-    "  for (int j = 0; j < 3; j++) {\n"
-    "    if (j >= n) break;\n"
-    "    for (int i = 0; i < 3; i++) {\n"
-    "      if (i >= n) break;\n"
-    "      vec2 offset = (vec2(float(i), float(j)) + 0.5) * inv - 0.5;\n"
-    "      offset = vec2(offset.x + 0.25 * offset.y, offset.y - 0.25 * offset.x);\n"
-    "      vec2 p = (gl_FragCoord.xy + offset - 0.5 * uResolution) * (2.0 / uResolution.y);\n"
-    "      v += sampleField(p);\n"
-    "    }\n"
-    "  }\n"
-    "  v *= inv * inv;\n"
-    "  vec3 ink = texture(uLut, vec2(mix(0.02, 0.98, v), 0.5)).rgb;\n"
-    "  vec3 c = mix(uBackground, ink, smoothstep(0.0, 0.22, v));\n"
-    "  vec2 d = gl_FragCoord.xy / uResolution - 0.5;\n"
-    "  c *= 1.0 - mix(0.08, 0.3, uDark) * smoothstep(0.2, 0.95, dot(d, d) * 2.0);\n"
-    "  c += (hash(gl_FragCoord.xy + mod(uFrame, 61.0) * 17.0) - 0.5) / 255.0;\n"
-    "  o = vec4(c, 1.0);\n"
-    "}\n";
-
-static const ParamDef PARAMS[] = {
-    {"sources", P_NUM, 5},        {"arrangement", P_STR, 0, "ring"},
-    {"spread", P_NUM, 3},         {"wavelength", P_NUM, 0.12},
-    {"detune", P_NUM, 0},         {"phase", P_NUM, 0},
-    {"falloff", P_NUM, 0.25},     {"render", P_STR, 0, "lines"},
-    {"bands", P_NUM, 4},          {"amplitude", P_NUM, 1},
-    {"palette", P_STR, 0, "silver"}, {"flow", P_NUM, 0.1},
-    {"drift", P_NUM, 0.5},
-};
-
-static const RefDef REFS[] = {
-    {427018, ""},
-    {180301, "sources=7 wavelength=0.1 render=intensity bands=3 palette=gilt flow=0.25"},
-    {180100, "sources=2 arrangement=line spread=0.22 wavelength=0.045 render=field palette=glacier "
-             "falloff=0.7 bands=3 flow=0.5 drift=0.15"},
-    {660912, "sources=2 arrangement=scatter spread=0.18 wavelength=0.022 render=moire palette=ink "
-             "bands=3 flow=0.15 drift=1"},
-    {314271, "sources=8 arrangement=line spread=0.3 wavelength=0.06 phase=70 render=intensity bands=3 "
-             "palette=ember falloff=0.5 flow=0.25 drift=0.6"},
-    {555555, "wavelength=0.085 render=intensity bands=3 flow=0.25"},
-};
 
 typedef struct { double a, b, c, d, tone; } SourceSeed;
 

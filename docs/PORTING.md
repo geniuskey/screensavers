@@ -1,14 +1,44 @@
 # 작품 이식 가이드
 
 원본: `~/git/geniuskey/gallery/src/artworks/<id>-<slug>/` (`artwork.ts`, `meta.ts`, 보조 `.ts`).
-결과: `src/art/<id>-<slug>.c` 하나. 기준 예시는 `src/art/005-interference.c`.
+결과: `src/art/<id>-<slug>.c` 하나와, 거기서 include하는 생성 헤더 `src/art/gen/<id>-<slug>.h`. 기준 예시는 `src/art/005-interference.c`.
+
+## 갤러리가 원본이다
+
+셰이더, 파라미터, references는 옮겨 적지 않고 `tools/gallery-sync.mjs`로 생성한다.
+
+```sh
+node tools/gallery-sync.mjs          # src/art/gen/*.h 생성 (../gallery 필요)
+node tools/gallery-sync.mjs --check  # 생성 헤더가 낡았거나 PORTED_FROM이 갤러리 버전과 다르면 exit 1
+```
+
+생성 헤더에 들어 있는 것:
+- 작품 모듈(`artwork.ts`와 보조 `.ts`)의 최상위 GLSL 문자열 전부. TS 이름 그대로이고 `${...}`는 풀린 상태다. 예: `FRAGMENT`, `PRESENT_FRAGMENT`
+- `PARAMS[]`(meta.params), `REFS[]`(meta.references, 원본 순서)
+- `GALLERY_VERSION`(meta.version)
+
+포트는 이렇게 시작한다.
+
+```c
+#include "../core/ss.h"
+#include "gen/005-interference.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "2.0.0" /* the gallery version this port follows */
+```
+
+`PORTED_FROM`은 C 코드(uniform 설정, 시뮬레이션, 패스 순서)가 따르는 갤러리 버전이다.
+갤러리에서 작품이 바뀌면 sync를 다시 돌린다. GLSL은 자동으로 따라오고, `--check`가 버전 차이를 알린다.
+C 쪽을 새 버전에 맞게 고친 뒤 `PORTED_FROM`을 올린다. 포트가 쓰는 셰이더 이름이 갤러리에서 사라지면 컴파일 에러가 난다.
+
+갤러리에 없는 셰이더만 포트에 직접 쓴다. three.js 내장 패스나 머티리얼(OutputPass 등가, MeshPhysicalMaterial 대체)이 그런 경우다.
 
 ## 대응 관계
 
 | 갤러리 (TS) | 여기 (C) |
 | --- | --- |
-| `meta.params` 기본값 | `static const ParamDef PARAMS[]` — 키 이름 그대로 |
-| `meta.references` | `static const RefDef REFS[]` — `{seed, "key=value key=value"}`, 원본 순서 그대로 |
+| `meta.params` 기본값 | `PARAMS[]` — 생성 헤더에 있다 |
+| `meta.references` | `REFS[]` — 생성 헤더에 있다 (`{seed, "key=value key=value"}`, 원본 순서) |
+| 최상위 GLSL 상수 (`const FRAGMENT = /* glsl */ \`...\``) | 같은 이름의 `static const char FRAGMENT[]` — 생성 헤더에 있다 |
 | `this.num('k')` / `str` / `bool` | `P_num(&ctx->params,"k")` / `P_str` / `P_bool` / `P_is` |
 | `createRng(seed)`, `.next/.range/.int/.gaussian/.fork` | `rng_init`, `rng_next/range/int/gaussian`, `rng_fork_str/num` — 비트 단위로 같다 |
 | `getPalette`, `hexToRgb`, `rampTexture`, `sampleRamp` | `ss_palette`, `ss_hex`, `ss_ramp_lut`/`ss_ramp_texture`, `ss_sample_ramp` |
@@ -24,7 +54,7 @@
 
 - 최종 그림은 framebuffer `ss_screen_fbo`에. 0에 그리지 않는다.
 - core profile이다: VAO 0으로 그리지 않는다. 속성 없는 전체 화면 삼각형은 `ss_fullscreen()` (`ss_empty_vao` 사용).
-- GLSL은 원본 그대로 붙인다. `#version 300 es`는 `ss_program()`이 `#version 330 core`로 바꾼다.
+- GLSL은 붙이지 않고 생성 헤더의 것을 쓴다. `#version 300 es`는 `ss_program()`이 `#version 330 core`로 바꾼다.
 - 무작위는 전부 `ctx->seed`에서. `rand()`/시간 금지.
 - `init`이 받은 `ctx` 포인터는 인스턴스가 살아 있는 동안 유효하고 resize 때 갱신된다.
 - `destroy`에서 만든 GL 객체를 모두 지운다 (변주 전환마다 init/destroy가 반복된다).

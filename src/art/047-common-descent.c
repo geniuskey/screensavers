@@ -1,10 +1,13 @@
 /*
- * 047 Common Descent — port of gallery/src/artworks/047-common-descent (v1.0.0).
+ * 047 Common Descent — port of gallery/src/artworks/047-common-descent.
  * Model: birth–death process with crowding on a circle of trait (phylogeny.ts), on the CPU in
  * doubles driven by mulberry32. Drawing: branches as instanced capsules blended by MAX into a
  * density target, then composed through a palette LUT with the paper treatment.
  */
 #include "../core/ss.h"
+#include "gen/047-common-descent.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
@@ -39,117 +42,7 @@
 
 enum { ALIVE = 0, SPLIT = 1, ENDED = 2, CULLED = 3 };
 
-static const char *CAPSULE_VERTEX =
-    "#version 300 es\n"
-    "layout(location = 0) in vec4 aEnds;      // a.xy, b.xy in pixels from the top left\n"
-    "layout(location = 1) in vec3 aLook;      // radius (px), density at a, density at b\n"
-    "uniform vec2 uSize;                       // drawing buffer, pixels\n"
-    "out vec2 vP;\n"
-    "out vec4 vEnds;\n"
-    "out vec3 vLook;\n"
-    "void main() {\n"
-    "  vec2 corner = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1)) * 2.0 - 1.0;\n"
-    "  vec2 a = aEnds.xy, b = aEnds.zw;\n"
-    "  vec2 d = b - a;\n"
-    "  float len = length(d);\n"
-    "  vec2 t = len > 1e-6 ? d / len : vec2(1.0, 0.0);\n"
-    "  vec2 n = vec2(-t.y, t.x);\n"
-    "  float pad = aLook.x + 1.5;\n"
-    "  vec2 p = mix(a, b, corner.x * 0.5 + 0.5) + t * corner.x * pad + n * corner.y * pad;\n"
-    "  vP = p;\n"
-    "  vEnds = aEnds;\n"
-    "  vLook = aLook;\n"
-    "  vec2 c = p / uSize * 2.0 - 1.0;\n"
-    "  gl_Position = vec4(c.x, -c.y, 0.0, 1.0);\n"
-    "}";
-
-static const char *CAPSULE_FRAGMENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "in vec2 vP;\n"
-    "in vec4 vEnds;\n"
-    "in vec3 vLook;\n"
-    "out vec4 o;\n"
-    "void main() {\n"
-    "  vec2 a = vEnds.xy, b = vEnds.zw;\n"
-    "  vec2 ab = b - a;\n"
-    "  float h = clamp(dot(vP - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);\n"
-    "  float d = length(vP - a - ab * h);\n"
-    "  float cov = clamp(vLook.x + 0.5 - d, 0.0, 1.0);\n"
-    "  o = vec4(cov * mix(vLook.y, vLook.z, h), 0.0, 0.0, 0.0);\n"
-    "}";
-
-static const char *COMPOSE =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "in vec2 vUv;\n"
-    "uniform sampler2D uInk;\n"
-    "uniform sampler2D uLut;\n"
-    "uniform vec2 uResolution;\n"
-    "uniform float uDark;\n"
-    "uniform float uScale;      // device pixels per CSS pixel\n"
-    "uniform float uSeed;\n"
-    "out vec4 o;\n"
-    "\n"
-    "uint pcg(uint v) {\n"
-    "  uint s = v * 747796405u + 2891336453u;\n"
-    "  uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;\n"
-    "  return (w >> 22u) ^ w;\n"
-    "}\n"
-    "float cell(ivec2 c) {\n"
-    "  return float(pcg(uint(c.x + 4096) + pcg(uint(c.y + 4096) + pcg(uint(uSeed))))) / 4294967295.0;\n"
-    "}\n"
-    "// Value noise on a coarse grid, smoothly joined.\n"
-    "float wash(vec2 p) {\n"
-    "  vec2 i = floor(p), f = fract(p);\n"
-    "  f = f * f * (3.0 - 2.0 * f);\n"
-    "  ivec2 c = ivec2(i);\n"
-    "  return mix(mix(cell(c), cell(c + ivec2(1, 0)), f.x), mix(cell(c + ivec2(0, 1)), cell(c + ivec2(1, 1)), f.x), f.y);\n"
-    "}\n"
-    "\n"
-    "void main() {\n"
-    "  float d = texture(uInk, vUv).r;\n"
-    "  vec3 col = texture(uLut, vec2(clamp(d, 0.0, 1.0) * (255.0 / 256.0) + 0.5 / 256.0, 0.5)).rgb;\n"
-    "\n"
-    "  vec2 p = (gl_FragCoord.xy - 0.5 * uResolution) / length(uResolution);   // 0 at the centre, 0.5 at a corner\n"
-    "  vec2 u = gl_FragCoord.xy / max(uResolution.x, uResolution.y);\n"
-    "  float w = wash(u * 9.0) * 0.65 + wash(u * 23.0 + 7.3) * 0.35;\n"
-    "  float r = length(p) * 2.0;\n"
-    "  // Tooth of the paper: one hash per CSS pixel, so that it does not vanish on dense screens.\n"
-    "  uvec2 q = uvec2(gl_FragCoord.xy / max(uScale, 1.0));\n"
-    "  float g = float(pcg(q.x + pcg(q.y + 77u))) / 4294967295.0 - 0.5;\n"
-    "  if (uDark > 0.5) {\n"
-    "    col += (w - 0.4) * 0.07;                                      // where the coating pooled\n"
-    "    col = mix(col, vec3(0.008, 0.03, 0.094), 0.42 * smoothstep(0.55, 1.0, r));\n"
-    "    col += 0.025 * (1.0 - smoothstep(0.0, 0.8, r));\n"
-    "    col += g * 0.03;\n"
-    "  } else {\n"
-    "    col *= 1.0 - (w - 0.4) * 0.07;\n"
-    "    col = mix(col, vec3(0.27, 0.2, 0.08), 0.16 * smoothstep(0.55, 1.0, r));\n"
-    "    col += g * 0.03;\n"
-    "  }\n"
-    "  uvec2 e = uvec2(gl_FragCoord.xy);\n"
-    "  float n = float(pcg(e.x + pcg(e.y + 1013u))) / 4294967295.0;\n"
-    "  o = vec4(col + (n - 0.5) / 255.0, 1.0);\n"
-    "}";
-
-static const ParamDef PARAMS[] = {
-    {"lambda", P_NUM, 1},       {"turnover", P_NUM, 0.6},   {"lineages", P_NUM, 170},
-    {"reach", P_NUM, 30},       {"sigma", P_NUM, 0.1},      {"interval", P_NUM, 40},
-    {"severity", P_NUM, 0.5},   {"selectivity", P_NUM, 0.7}, {"speed", P_NUM, 0.2},
-    {"depth", P_NUM, 14},       {"weight", P_NUM, 1},       {"dead", P_NUM, 0.7},
-    {"palette", P_STR, 0, "cyanotype"},
-};
-
 /* The gallery's references also carry a frame (1500, 3300, 3900, 1500, 1500, 3200). */
-static const RefDef REFS[] = {
-    {185918, ""},
-    {185918, ""},
-    {185918, "turnover=0 selectivity=1"},
-    {185918, "reach=180 sigma=0.14"},
-    {185918, "palette=ink lineages=120 severity=0 weight=1.3"},
-    {185918, "selectivity=0 severity=0.85 palette=rose"},
-};
 
 /* ─────────────────────────────── the model ─────────────────────────────── */
 

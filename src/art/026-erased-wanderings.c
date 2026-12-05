@@ -8,6 +8,9 @@
  */
 #include "../core/ss.h"
 #include "../core/c2d.h"
+#include "gen/026-erased-wanderings.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
@@ -67,23 +70,6 @@ enum { ST_WALK = 0, ST_REST };
 
 #define ROOT -1
 #define FREE -2
-
-static const ParamDef PARAMS[] = {
-    {"lattice", P_STR, 0, "triangular"}, {"ground", P_STR, 0, "sheet"}, {"cells", P_NUM, 12000},
-    {"order", P_STR, 0, "scattered"},    {"tempo", P_NUM, 1},           {"rest", P_NUM, 24},
-    {"paths", P_NUM, 3},                 {"afterglow", P_NUM, 8},       {"former", P_NUM, 0.6},
-    {"tint", P_STR, 0, "flow"},          {"swell", P_NUM, 0.7},         {"weight", P_NUM, 1},
-    {"hand", P_NUM, 0.14},               {"palette", P_STR, 0, "gilt"},
-};
-
-static const RefDef REFS[] = {
-    {196026, ""},
-    {141421, "order=inward"},
-    {161803, "lattice=honeycomb palette=silver paths=6 rest=120"},
-    {173205, "ground=medallion tint=depth palette=ember rest=120"},
-    {100003, "ground=ring order=outward tint=order palette=glacier"},
-    {123457, "lattice=square hand=0 palette=ink rest=120"},
-};
 
 static double jround(double x) { return floor(x + 0.5); } /* Math.round */
 static double clamp01(double v) { return v < 0 ? 0 : v > 1 ? 1 : v; }

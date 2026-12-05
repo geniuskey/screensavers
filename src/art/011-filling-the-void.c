@@ -6,6 +6,9 @@
  */
 #include "../core/ss.h"
 #include "../core/c2d.h"
+#include "gen/011-filling-the-void.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.1" /* the gallery version this port follows */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -34,23 +37,6 @@
 #define HOLD_BOTTOM 0.25
 #define MIN_LEVEL 4
 #define MAX_LEVELS 16
-
-static const ParamDef PARAMS[] = {
-    {"curve", P_STR, 0, "hilbert"}, {"orderMin", P_NUM, 2},  {"orderMax", P_NUM, 7},
-    {"stagger", P_NUM, 1.5},        {"pace", P_NUM, 10},     {"flow", P_NUM, 1},
-    {"pulses", P_NUM, 3},           {"weight", P_NUM, 0.8},  {"color", P_STR, 0, "length"},
-    {"dye", P_NUM, 2},              {"sheen", P_NUM, 0.4},   {"palette", P_STR, 0, "ember"},
-    {"scale", P_NUM, 0.9},
-};
-
-static const RefDef REFS[] = {
-    {189100, ""},
-    {186223, "palette=gilt weight=1 dye=3"},
-    {194302, "palette=cyanotype orderMax=5 dye=0.5 pulses=1"},
-    {190023, "curve=moore palette=rose orderMax=6 stagger=2"},
-    {110011, "palette=prism stagger=3 orderMin=1 dye=1"},
-    {123581, "palette=ink color=heading orderMax=6 weight=1 pulses=0"},
-};
 
 /* ──────────────────────────────── hilbert.ts ──────────────────────────── */
 static void d2xy(int order, uint32_t d, int *ox, int *oy) {

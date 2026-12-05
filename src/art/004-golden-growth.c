@@ -1,5 +1,5 @@
 /*
- * 004 Golden Growth — port of gallery/src/artworks/004-golden-growth (v1.0.0).
+ * 004 Golden Growth — port of gallery/src/artworks/004-golden-growth.
  * Renderer: Canvas 2D (core/c2d). Geometry from phyllotaxis.ts, closed form.
  *
  * The browser version keeps one sprite canvas per (mip, tone); here the
@@ -8,6 +8,9 @@
  */
 #include "../core/ss.h"
 #include "../core/c2d.h"
+#include "gen/004-golden-growth.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
@@ -28,23 +31,6 @@
 #define GLOW_SPRITE 64
 #define ATLAS_PAD 4
 static const int MIPS[NMIPS] = {160, 80, 40, 20};
-
-static const ParamDef PARAMS[] = {
-    {"angle", P_NUM, 137.508},    {"wander", P_NUM, 0.3},       {"count", P_NUM, 1200},
-    {"gradient", P_NUM, 4},       {"fill", P_NUM, 0.82},        {"rate", P_NUM, 5},
-    {"spin", P_NUM, 0.4},         {"shape", P_STR, 0, "pearl"}, {"color", P_STR, 0, "age"},
-    {"spirals", P_STR, 0, "21"},  {"variation", P_NUM, 0.5},    {"palette", P_STR, 0, "aurora"},
-    {"scale", P_NUM, 0.92},
-};
-
-static const RefDef REFS[] = {
-    {137508, ""},
-    {608112, "shape=petal palette=rose gradient=6 count=700"},
-    {137300, "angle=137.3 wander=0 palette=gilt"},
-    {340021, "color=spirals spirals=34 palette=glacier gradient=3 wander=0"},
-    {271828, "color=rings palette=ember scale=2"},
-    {135100, "angle=135.1 wander=0 gradient=2 shape=ring palette=vermilion"},
-};
 
 typedef struct {
   int chirality;

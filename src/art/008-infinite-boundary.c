@@ -1,9 +1,12 @@
 /*
- * 008 Infinite Boundary — port of gallery/src/artworks/008-infinite-boundary (v1.0.0).
+ * 008 Infinite Boundary — port of gallery/src/artworks/008-infinite-boundary.
  * Renderer: single fragment shader (perturbation against reference orbits in a
  * float texture). The journey (fractal.ts + journey.ts) runs on the CPU in doubles.
  */
 #include "../core/ss.h"
+#include "gen/008-infinite-boundary.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
@@ -618,154 +621,6 @@ static double dissolve(const Chapter *ch, double z) {
 }
 
 /* ─────────────────────────────── artwork.ts ─────────────────────────────── */
-
-static const char *FRAGMENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "precision highp int;\n"
-    "precision highp sampler2D;\n"
-    "\n"
-    "uniform vec2 uResolution;\n"
-    "uniform sampler2D uOrbit;   // reference orbits, one per row\n"
-    "uniform sampler2D uLut;     // ground → palette ramp\n"
-    "uniform vec2 uOffset[2];    // centre of the frame − reference point\n"
-    "uniform vec2 uAxis[2];      // half the short side of the frame, as a complex number (radius · e^{iφ})\n"
-    "uniform int uLength[2];     // period of the reference orbit\n"
-    "uniform int uCap[2];        // iteration limit\n"
-    "uniform float uMix;         // dissolve from layer 0 to layer 1\n"
-    "uniform int uJulia;\n"
-    "uniform int uSamples;\n"
-    "uniform int uStyle;\n"
-    "uniform float uBands;\n"
-    "uniform float uWeight;\n"
-    "uniform float uHalo;\n"
-    "uniform float uInterior;\n"
-    "uniform float uDark;\n"
-    "uniform float uFrame;\n"
-    "out vec4 o;\n"
-    "\n"
-    "const float BAILOUT2 = 65536.0;\n"
-    "const float LOG_BAILOUT2 = 11.09035489;\n"
-    "vec2 cmul(vec2 a, vec2 b) {\n"
-    "  return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x);\n"
-    "}\n"
-    "\n"
-    "vec2 orbit(int layer, vec2 p, float px) {\n"
-    "  vec2 axis = uAxis[layer];\n"
-    "  vec2 dc = uOffset[layer] + cmul(axis, p);\n"
-    "  float s = length(axis) * px;   // one pixel, in the units of the plane\n"
-    "  int len = uLength[layer];\n"
-    "  int cap = uCap[layer];\n"
-    "  vec2 d = vec2(0.0);   // difference from the reference orbit\n"
-    "  vec2 a = dc;          // what is added at every step\n"
-    "  vec2 z = vec2(0.0);   // the orbit itself\n"
-    "  vec2 w = vec2(0.0);   // its derivative, times the size of a pixel\n"
-    "  vec4 Z = vec4(0.0);   // reference: rounded value in xy, what the rounding lost in zw\n"
-    "  float grow = s;\n"
-    "  int m = 0;\n"
-    "  if (uJulia == 1) {\n"
-    "    d = dc;\n"
-    "    a = vec2(0.0);\n"
-    "    w = vec2(s, 0.0);\n"
-    "    grow = 0.0;\n"
-    "    m = 1;\n"
-    "    Z = texelFetch(uOrbit, ivec2(1, layer), 0);\n"
-    "    z = (Z.xy + d) + Z.zw;\n"
-    "    if (m == len || dot(z, z) < dot(d, d)) {\n"
-    "      d = z;\n"
-    "      m = 0;\n"
-    "      Z = vec4(0.0);\n"
-    "    }\n"
-    "  }\n"
-    "  for (int n = 1; n <= cap; n++) {\n"
-    "    w = clamp(2.0 * cmul(z, w) + vec2(grow, 0.0), -1e18, 1e18);\n"
-    "    d = cmul(2.0 * Z.xy + d, d) + a;\n"
-    "    m++;\n"
-    "    Z = texelFetch(uOrbit, ivec2(m, layer), 0);\n"
-    "    z = (Z.xy + d) + Z.zw;\n"
-    "    float r2 = dot(z, z);\n"
-    "    if (r2 > BAILOUT2) {\n"
-    "      float l = log(r2);\n"
-    "      return vec2(float(n) - log2(l / LOG_BAILOUT2), sqrt(r2) * 0.5 * l / max(length(w), 1e-30));\n"
-    "    }\n"
-    "    if (m == len || r2 < dot(d, d)) {\n"
-    "      d = z;\n"
-    "      m = 0;\n"
-    "      Z = vec4(0.0);\n"
-    "    }\n"
-    "  }\n"
-    "  return vec2(-1.0, 1.4 / max(length(w), 1e-30));\n"
-    "}\n"
-    "\n"
-    "vec3 shade(vec2 r, float px) {\n"
-    "  float de = r.y;\n"
-    "  float t = uInterior;\n"
-    "  if (r.x >= 0.0) {\n"
-    "    float halo = clamp(1.0 - log(max(de * px, 1e-12) / 0.0015) / log(uHalo / 0.0015), 0.0, 1.0);\n"
-    "    halo *= halo;\n"
-    "    if (uStyle == 0) {\n"
-    "      float spacing = 0.6931 * de / uBands;\n"
-    "      float level = abs(fract(r.x * uBands + 0.5) - 0.5) * spacing;\n"
-    "      float contour = (1.0 - smoothstep(0.4, 1.4, level)) * smoothstep(2.5, 8.0, spacing);\n"
-    "      t = 0.72 * halo + 0.14 * contour * (0.35 + 0.65 * halo);\n"
-    "    } else if (uStyle == 1) {\n"
-    "      float wave = 0.5 - 0.5 * cos(6.2831853 * r.x * uBands);\n"
-    "      wave = mix(0.5, wave, smoothstep(0.6, 2.4, 0.6931 * de / uBands));\n"
-    "      t = mix(0.08 + 0.5 * wave, 0.75, halo);\n"
-    "    } else {\n"
-    "      t = 0.0;\n"
-    "    }\n"
-    "  }\n"
-    "  t = mix(t, 1.0, 1.0 - smoothstep(uWeight - 0.6, uWeight + 0.6, de));\n"
-    "  return texture(uLut, vec2(mix(0.002, 0.998, clamp(t, 0.0, 1.0)), 0.5)).rgb;\n"
-    "}\n"
-    "\n"
-    "uint pcg(uint v) {\n"
-    "  uint s = v * 747796405u + 2891336453u;\n"
-    "  uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;\n"
-    "  return (w >> 22u) ^ w;\n"
-    "}\n"
-    "\n"
-    "const vec2 PAIR[2] = vec2[2](vec2(0.25, 0.25), vec2(-0.25, -0.25));\n"
-    "const vec2 ROOK[4] = vec2[4](vec2(0.125, 0.375), vec2(-0.375, 0.125), vec2(0.375, -0.125), vec2(-0.125, -0.375));\n"
-    "\n"
-    "void main() {\n"
-    "  float px = 2.0 / min(uResolution.x, uResolution.y);\n"
-    "  vec3 c = vec3(0.0);\n"
-    "  for (int i = 0; i < uSamples; i++) {\n"
-    "    vec2 jitter = uSamples == 1 ? vec2(0.0) : (uSamples == 2 ? PAIR[i] : ROOK[i]);\n"
-    "    vec2 p = (gl_FragCoord.xy + jitter - 0.5 * uResolution) * px;\n"
-    "    vec3 a = shade(orbit(0, p, px), px);\n"
-    "    if (uMix > 0.0) a = mix(a, shade(orbit(1, p, px), px), uMix);\n"
-    "    c += a;\n"
-    "  }\n"
-    "  c /= float(uSamples);\n"
-    "\n"
-    "  vec2 q = gl_FragCoord.xy / uResolution - 0.5;\n"
-    "  c *= 1.0 - mix(0.06, 0.32, uDark) * smoothstep(0.15, 1.0, dot(q, q) * 2.0);\n"
-    "  uvec2 g = uvec2(gl_FragCoord.xy);\n"
-    "  uint h = pcg(g.x + pcg(g.y + pcg(uint(uFrame))));\n"
-    "  c += (float(h) / 4294967295.0 - 0.5) / 255.0;\n"
-    "  o = vec4(c, 1.0);\n"
-    "}\n";
-
-static const ParamDef PARAMS[] = {
-    {"plane", P_STR, 0, "mandelbrot"}, {"depth", P_NUM, 10.5},
-    {"period", P_NUM, 60},             {"speed", P_NUM, 9},
-    {"turn", P_NUM, 4},                {"render", P_STR, 0, "chart"},
-    {"bands", P_NUM, 1},               {"lace", P_NUM, 1},
-    {"halo", P_NUM, 0.6},              {"interior", P_NUM, 0.2},
-    {"iterations", P_NUM, 1},          {"palette", P_STR, 0, "cyanotype"},
-};
-
-static const RefDef REFS[] = {
-    {198003, ""},
-    {17, ""},
-    {13, "render=lace palette=ink"},
-    {20, "render=bands bands=0.5"},
-    {18, "plane=julia palette=silver"},
-    {23, "palette=vermilion"},
-};
 
 typedef struct {
   const ArtCtx *ctx;

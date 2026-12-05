@@ -8,6 +8,9 @@
  */
 #include "../core/ss.h"
 #include "../core/ss3d.h"
+#include "gen/018-captive-light.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
@@ -51,199 +54,6 @@
 #define AURORA_EVERY 3
 static const double QUALITY_DRAWN[3] = {0.6, 1, 1};
 
-static const char *TRAIL_VERTEX =
-    "in vec2 corner;\n"
-    "in vec3 posA;\n"
-    "in vec2 auxA;\n"
-    "in vec3 posB;\n"
-    "in vec2 auxB;\n"
-    "\n"
-    "uniform int uN;\n"
-    "uniform int uM;\n"
-    "uniform int uHead;\n"
-    "uniform int uFilled;\n"
-    "uniform int uDrawN;\n"
-    "uniform int uColorMode;\n"
-    "uniform vec2 uHalfRes;\n"
-    "uniform float uWidth;\n"
-    "uniform float uRefDepth;\n"
-    "uniform float uIntensity;\n"
-    "uniform float uFieldLo;\n"
-    "uniform float uFieldSpan;\n"
-    "uniform sampler2D uLut;\n"
-    "\n"
-    "out vec3 vColor;\n"
-    "out vec2 vEdge;   // x: signed distance across (px), y: half width (px)\n"
-    "\n"
-    "void main() {\n"
-    "  int slot = gl_InstanceID / uN;\n"
-    "  int tracer = gl_InstanceID - slot * uN;\n"
-    "  int age = (uHead - slot - 1 + 2 * uM) % uM;\n"
-    "  vColor = vec3(0.0);\n"
-    "  vEdge = vec2(0.0, 1.0);\n"
-    "  gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\n"
-    "  // Discarded: the segment that would join the newest point to the oldest,\n"
-    "  // segments not written yet, and the jump from a particle's end to the\n"
-    "  // birth of the one that replaced it.\n"
-    "  if (slot == uHead || age >= uFilled - 1 || tracer >= uDrawN || auxB.x < 0.0) return;\n"
-    "\n"
-    "  vec4 a = projectionMatrix * modelViewMatrix * vec4(posA, 1.0);\n"
-    "  vec4 b = projectionMatrix * modelViewMatrix * vec4(posB, 1.0);\n"
-    "  if (a.w < 0.05 || b.w < 0.05) return;\n"
-    "\n"
-    "  float life = 1.0 - float(age) / float(uM - 1);\n"
-    "  float pitch = auxA.x < 0.0 ? -auxA.x - 1.0 : auxA.x;\n"
-    "  float charge = step(1.5, auxA.y);\n"
-    "  float shell = auxA.y - 2.0 * charge;\n"
-    "\n"
-    "  float t;\n"
-    "  if (uColorMode == 0) {\n"
-    "    float r2 = dot(posA, posA);\n"
-    "    float field = sqrt(1.0 + 3.0 * posA.z * posA.z / r2) / (r2 * sqrt(r2));\n"
-    "    t = clamp((log(field) - uFieldLo) / uFieldSpan, 0.0, 1.0);\n"
-    "  } else if (uColorMode == 1) {\n"
-    "    t = pitch;\n"
-    "  } else if (uColorMode == 2) {\n"
-    "    t = mix(0.2, 0.74, charge) + 0.2 * (pitch - 0.5);\n"
-    "  } else {\n"
-    "    t = shell;\n"
-    "  }\n"
-    "  vec3 tint = texture(uLut, vec2(mix(0.05, 0.97, t), 0.5)).rgb;\n"
-    "\n"
-    "  vec4 p = mix(a, b, corner.x);\n"
-    "  float depth = p.w / uRefDepth;\n"
-    "  float w = uWidth * clamp(1.0 / depth, 0.6, 2.2);\n"
-    "  float envelope = pow(life, 1.6) + 1.4 * smoothstep(0.97, 1.0, life);\n"
-    "  float haze = mix(1.35, 0.45, smoothstep(0.7, 1.3, depth));\n"
-    "  vColor = tint * (uIntensity * envelope * haze);\n"
-    "\n"
-    "  vec2 sa = a.xy / a.w * uHalfRes;\n"
-    "  vec2 sb = b.xy / b.w * uHalfRes;\n"
-    "  vec2 dir = sb - sa;\n"
-    "  float len = length(dir);\n"
-    "  dir = len > 1e-4 ? dir / len : vec2(1.0, 0.0);\n"
-    "  vec2 normal = vec2(-dir.y, dir.x);\n"
-    "  float halfW = 0.5 * w;\n"
-    "  float reach = halfW + 1.0;\n"
-    "  p.xy += normal * corner.y * reach / uHalfRes * p.w;\n"
-    "  vEdge = vec2(corner.y * reach, halfW);\n"
-    "  gl_Position = p;\n"
-    "}\n";
-
-static const char *TRAIL_FRAGMENT =
-    "precision highp float;\n"
-    "in vec3 vColor;\n"
-    "in vec2 vEdge;\n"
-    "out vec4 outColor;\n"
-    "\n"
-    "void main() {\n"
-    "  // Lines thinner than a pixel keep their energy instead of aliasing.\n"
-    "  float coverage = min(1.0, vEdge.y * 2.0);\n"
-    "  float e = max(vEdge.y, 0.5);\n"
-    "  float mask = coverage * (1.0 - smoothstep(e - 0.5, e + 0.5, abs(vEdge.x)));\n"
-    "  outColor = vec4(vColor * mask, 1.0);\n"
-    "}\n";
-
-static const char *HEAD_VERTEX =
-    "uniform float uSize;\n"
-    "uniform float uRefDepth;\n"
-    "uniform float uIntensity;\n"
-    "uniform vec3 uTint;\n"
-    "out vec3 vColor;\n"
-    "\n"
-    "void main() {\n"
-    "  vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n"
-    "  float depth = max(0.05, p.w / uRefDepth);\n"
-    "  vColor = uTint * uIntensity * mix(1.35, 0.45, smoothstep(0.7, 1.3, depth));\n"
-    "  gl_PointSize = uSize * clamp(1.0 / depth, 0.6, 2.2);\n"
-    "  gl_Position = p;\n"
-    "}\n";
-
-static const char *HEAD_FRAGMENT =
-    "precision highp float;\n"
-    "in vec3 vColor;\n"
-    "out vec4 outColor;\n"
-    "void main() {\n"
-    "  float r = length(gl_PointCoord * 2.0 - 1.0);\n"
-    "  float mask = smoothstep(1.0, 0.0, r);\n"
-    "  outColor = vec4(vColor * mask * mask, 1.0);\n"
-    "}\n";
-
-static const char *BODY_VERTEX =
-    "out vec3 vWorld;\n"
-    "void main() {\n"
-    "  vec4 world = modelMatrix * vec4(position, 1.0);\n"
-    "  vWorld = world.xyz;\n"
-    "  gl_Position = projectionMatrix * viewMatrix * world;\n"
-    "}\n";
-
-#define AURORA_GLSL                                                              \
-  "uniform sampler2D uMap;\n"                                                    \
-  "float aurora(vec3 d) {\n"                                                     \
-  "  float south = d.z < 0.0 ? 1.0 : 0.0;\n"                                     \
-  "  vec2 u = d.xy / (1.0 + abs(d.z));\n"                                        \
-  "  // Keep half a texel away from the seam between the two hemispheres.\n"     \
-  "  float m = 0.5 - 0.5 / 128.0;\n"                                             \
-  "  vec2 uv = vec2((clamp(u.x * 0.5, -m, m) + 0.5 + south) * 0.5, u.y * 0.5 + 0.5);\n" \
-  "  float e = texture(uMap, uv).r;\n"                                           \
-  "  return e * e;\n"                                                            \
-  "}\n"
-
-static const char *BODY_FRAGMENT =
-    "precision highp float;\n"
-    AURORA_GLSL
-    "uniform vec3 uBody;\n"
-    "uniform vec3 uRim;\n"
-    "uniform vec3 uGround;\n"
-    "uniform float uGain;\n"
-    "in vec3 vWorld;\n"
-    "out vec4 outColor;\n"
-    "void main() {\n"
-    "  vec3 n = normalize(vWorld);\n"
-    "  vec3 v = normalize(cameraPosition - vWorld);\n"
-    "  float mu = max(dot(n, v), 0.0);\n"
-    "  float rim = pow(1.0 - mu, 5.0);\n"
-    "  outColor = vec4(uBody + uRim * rim + uGround * (uGain * aurora(n)), 1.0);\n"
-    "}\n";
-
-static const char *SKY_FRAGMENT =
-    "precision highp float;\n"
-    AURORA_GLSL
-    "uniform vec3 uLow;\n"
-    "uniform vec3 uHigh;\n"
-    "uniform float uGain;\n"
-    "uniform float uTop;\n"
-    "in vec3 vWorld;\n"
-    "out vec4 outColor;\n"
-    "\n"
-    "float noise(vec2 p) {\n"
-    "  return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));\n"
-    "}\n"
-    "\n"
-    "void main() {\n"
-    "  // The layer is optically thin: what is seen is the light gathered along\n"
-    "  // the line of sight, from where it enters the layer to where it leaves\n"
-    "  // it or meets the ground.\n"
-    "  vec3 ro = vWorld;\n"
-    "  vec3 rd = normalize(vWorld - cameraPosition);\n"
-    "  float b = dot(ro, rd);\n"
-    "  float disc = b * b - (dot(ro, ro) - 1.0);\n"
-    "  float end = -2.0 * b;\n"
-    "  if (disc > 0.0) end = min(end, -b - sqrt(disc));\n"
-    "  const int STEPS = 14;\n"
-    "  float dt = max(end, 0.0) / float(STEPS);\n"
-    "  float jitter = noise(gl_FragCoord.xy);\n"
-    "  vec3 sum = vec3(0.0);\n"
-    "  for (int i = 0; i < STEPS; i++) {\n"
-    "    vec3 p = ro + rd * ((float(i) + jitter) * dt);\n"
-    "    float r = length(p);\n"
-    "    float h = clamp((r - 1.0) / (uTop - 1.0), 0.0, 1.0);\n"
-    "    float profile = smoothstep(0.0, 0.14, h) * (1.0 - h) * (1.0 - h);\n"
-    "    sum += mix(uLow, uHigh, smoothstep(0.1, 0.8, h)) * (profile * aurora(p / r));\n"
-    "  }\n"
-    "  outColor = vec4(sum * (dt * uGain), 1.0);\n"
-    "}\n";
-
 static const char *COMPRESS_FRAGMENT =
     "uniform sampler2D tDiffuse;\n"
     "uniform float uKnee;\n"
@@ -272,22 +82,6 @@ static const char *FINISH_FRAGMENT =
     "  gl_FragColor = vec4(c + n / 255.0, 1.0);\n"
     "}\n";
 
-static const ParamDef PARAMS[] = {
-    {"particles", P_NUM, 240}, {"epsilon", P_NUM, 0.025}, {"shell", P_NUM, 3.4},
-    {"spread", P_NUM, 0.6},    {"pitch", P_NUM, 28},      {"charge", P_NUM, 0.5},
-    {"life", P_NUM, 90},       {"scatter", P_NUM, 2},     {"speed", P_NUM, 1},
-    {"orbit", P_NUM, 1},       {"trail", P_NUM, 900},     {"color", P_STR, 0, "field"},
-    {"palette", P_STR, 0, "aurora"}, {"aurora", P_NUM, 1},
-};
-
-static const RefDef REFS[] = {
-    {195801, ""},
-    {271828, "pitch=86 epsilon=0.05 color=charge palette=prism particles=160"},
-    {314159, "pitch=15 epsilon=0.015 palette=glacier particles=320"},
-    {141421, "epsilon=0.14 shell=4.4 palette=ember color=pitch particles=160 trail=1200"},
-    {161803, "palette=rose shell=3"},
-    {299792, "palette=gilt epsilon=0.04 pitch=40"},
-};
 /* {az, el, dist, frame}: a reference with a curated view gets it at its frame
  * (the orbit is wound back to frame 0); the others start from the default. */
 static const double REF_VIEWS[][4] = {

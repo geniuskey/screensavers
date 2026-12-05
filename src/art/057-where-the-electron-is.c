@@ -1,10 +1,13 @@
 /*
- * 057 Where the Electron Is — port of gallery/src/artworks/057-where-the-electron-is (v1.0.0).
+ * 057 Where the Electron Is — port of gallery/src/artworks/057-where-the-electron-is.
  * Renderer: CPU sampling of |psi|^2 of exact hydrogen eigenstates and their superpositions
  * (hydrogen.ts) into a ring of position measurements; a paper fragment shader, then the
  * ring drawn as multiplied point sprites.
  */
 #include "../core/ss.h"
+#include "gen/057-where-the-electron-is.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
@@ -36,169 +39,6 @@
 #define TURN_PERIOD 110.0
 
 enum { PH_DWELL, PH_TRANSITION, PH_REBIRTH };
-
-static const char *PAPER =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "precision highp int;\n"
-    "uniform vec2 uRes;\n"
-    "uniform vec3 uPaper;\n"
-    "uniform float uFrame;\n"
-    "uniform vec4 uStain[4];   // centre (short side = 1, origin at the middle), radius, strength\n"
-    "uniform vec4 uTint[4];    // colour, seed\n"
-    "uniform float uWet[4];    // 1 just landed, 0 dry\n"
-    "in vec2 vUv;\n"
-    "out vec4 o;\n"
-    "\n"
-    "uint pcg(uint v) {\n"
-    "  uint s = v * 747796405u + 2891336453u;\n"
-    "  uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;\n"
-    "  return (w >> 22u) ^ w;\n"
-    "}\n"
-    "float hash(ivec2 p) {\n"
-    "  return float(pcg(uint(p.x + 32768) + pcg(uint(p.y + 32768)))) * (1.0 / 4294967295.0);\n"
-    "}\n"
-    "float vnoise(vec2 p) {\n"
-    "  ivec2 i = ivec2(floor(p));\n"
-    "  vec2 f = fract(p);\n"
-    "  f = f * f * (3.0 - 2.0 * f);\n"
-    "  float a = hash(i), b = hash(i + ivec2(1, 0)), c = hash(i + ivec2(0, 1)), d = hash(i + ivec2(1, 1));\n"
-    "  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);\n"
-    "}\n"
-    "float fbm(vec2 p) {\n"
-    "  float s = 0.0, a = 0.5;\n"
-    "  for (int k = 0; k < 4; k++) {\n"
-    "    s += a * vnoise(p);\n"
-    "    p = p * 2.03 + 17.3;\n"
-    "    a *= 0.5;\n"
-    "  }\n"
-    "  return s / 0.9375 - 0.5;\n"
-    "}\n"
-    "\n"
-    "void main() {\n"
-    "  float md = min(uRes.x, uRes.y);\n"
-    "  vec2 u = (gl_FragCoord.xy - 0.5 * uRes) / md;\n"
-    "\n"
-    "  float mottle = fbm(u * 2.6 + 40.0);\n"
-    "  float cloud = fbm(u * 9.0 + 90.0);\n"
-    "  float tooth = vnoise(u * 430.0 + 300.0) - 0.5;\n"
-    "  float fibre = vnoise(vec2(u.x * 60.0 + 3.0 * cloud, u.y * 700.0) + 500.0) - 0.5;\n"
-    "  float fine = hash(ivec2(gl_FragCoord.xy)) - 0.5;\n"
-    "  vec3 col = uPaper * (1.0 + 0.05 * mottle + 0.03 * cloud + 0.035 * tooth + 0.022 * fibre + 0.012 * fine);\n"
-    "\n"
-    "  for (int i = 0; i < 4; i++) {\n"
-    "    vec4 s = uStain[i];\n"
-    "    if (s.w < 0.002) continue;\n"
-    "    vec2 q = (u - s.xy) / s.z;\n"
-    "    float len = length(q);\n"
-    "    if (len > 1.9) continue;\n"
-    "    float seed = uTint[i].w;\n"
-    "    float lobes = fbm(q * 1.5 + seed);\n"
-    "    float frill = fbm(q * 5.5 + seed * 1.7 + 30.0);\n"
-    "    float d = len * (1.0 + 0.7 * lobes + 0.2 * frill);\n"
-    "    float kind = step(1.5, uWet[i]);          // 1: a photon the eye cannot see\n"
-    "    float wet = uWet[i] - 2.0 * kind;\n"
-    "    float edge = mix(0.05, 0.4, wet);\n"
-    "    float body = 1.0 - smoothstep(1.0 - edge, 1.0, d);\n"
-    "    // Pigment gathers at the rim as the wash dries, and settles into the tooth of the paper.\n"
-    "    float rim = smoothstep(0.35, 1.0 - 0.5 * edge, d) * (1.0 - 0.8 * wet);\n"
-    "    float pool = 0.42 + 0.7 * rim + 0.7 * frill + 0.5 * tooth - 0.25 * fibre;\n"
-    "    // Water without pigment leaves only its tide line.\n"
-    "    float line = smoothstep(0.72, 1.0 - 0.6 * edge, d) * (1.0 - 0.7 * wet);\n"
-    "    pool = mix(pool, 0.12 + 1.1 * line + 0.3 * tooth, kind);\n"
-    "    float a = clamp(s.w * body * pool, 0.0, 1.0);\n"
-    "    col *= mix(vec3(1.0), uTint[i].rgb, a);\n"
-    "  }\n"
-    "\n"
-    "  // The plate mark of an intaglio print: a faint tone inside, a bevel pressed into the sheet.\n"
-    "  vec2 b = abs(u) - (0.5 * uRes / md - 0.05);\n"
-    "  float box = length(max(b, 0.0)) + min(max(b.x, b.y), 0.0);\n"
-    "  vec2 normal = b.x > b.y ? vec2(sign(u.x), 0.0) : vec2(0.0, sign(u.y));\n"
-    "  col *= 1.0 - 0.022 * (1.0 - smoothstep(-0.0015, 0.0015, box));\n"
-    "  col *= 1.0 + 0.05 * dot(normal, vec2(-0.6, 0.8)) * exp(-(box * box) / (0.0022 * 0.0022));\n"
-    "\n"
-    "  vec2 v = vUv - 0.5;\n"
-    "  col *= 1.0 - 0.1 * smoothstep(0.12, 0.62, dot(v, v));\n"
-    "  col += (hash(ivec2(gl_FragCoord.xy) + ivec2(int(uFrame) * 17, 7)) - 0.5) / 255.0;\n"
-    "  o = vec4(col, 1.0);\n"
-    "}\n";
-
-static const char *DOT_VERTEX =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "precision highp int;\n"
-    "layout(location = 0) in vec3 aPos;\n"
-    "uniform mat3 uRot;\n"
-    "uniform vec2 uCentre;\n"
-    "uniform vec2 uScale;       // clip units per a0\n"
-    "uniform float uInvExtent;\n"
-    "uniform float uHead;\n"
-    "uniform float uCount;\n"
-    "uniform float uFadeIn;\n"
-    "uniform float uSize;\n"
-    "uniform float uDepth;\n"
-    "uniform float uSlab;       // 1/(2s^2) of the plane of focus, in extents\n"
-    "out float vAlpha;\n"
-    "out float vSize;\n"
-    "\n"
-    "uint pcg(uint v) {\n"
-    "  uint s = v * 747796405u + 2891336453u;\n"
-    "  uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;\n"
-    "  return (w >> 22u) ^ w;\n"
-    "}\n"
-    "\n"
-    "void main() {\n"
-    "  vec3 p = uRot * aPos;\n"
-    "  float id = float(gl_VertexID);\n"
-    "  float age = mod(uHead - 1.0 - id + uCount, uCount);   // 0: the newest dot\n"
-    "  float fade = smoothstep(0.0, uFadeIn, age + 1.0) * (1.0 - smoothstep(0.55 * uCount, uCount, age));\n"
-    "  uint h = pcg(uint(gl_VertexID) + 977u);\n"
-    "  float r1 = float(h & 0xffffu) / 65535.0;\n"
-    "  float r2 = float(h >> 16u) / 65535.0;\n"
-    "  float zn = clamp(p.z * uInvExtent, -1.3, 1.3);\n"
-    "  // Dots near the plane through the nucleus that faces the viewer are inked in full;\n"
-    "  // the rest of the cloud is there, but faint, so that the nodes stay bare paper.\n"
-    "  float focus = exp(-zn * zn * uSlab);\n"
-    "  float size = uSize * (0.74 + 0.5 * r1 * r1) * (1.0 + 0.38 * uDepth * zn) * (0.55 + 0.45 * fade) * (0.62 + 0.38 * focus);\n"
-    "  float alpha = (0.62 + 0.38 * r2) * (1.0 + 0.55 * uDepth * zn) * fade * (0.1 + 0.9 * focus);\n"
-    "  // A dot cannot be drawn smaller than a pixel: keep its ink instead.\n"
-    "  float drawn = max(size, 1.25);\n"
-    "  alpha *= (size * size) / (drawn * drawn);\n"
-    "  vAlpha = min(alpha, 1.0);\n"
-    "  vSize = drawn;\n"
-    "  gl_Position = vec4(uCentre + p.xy * uScale, 0.0, 1.0);\n"
-    "  gl_PointSize = drawn + 1.0;\n"
-    "}\n";
-
-static const char *DOT_FRAGMENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "uniform vec3 uInk;\n"
-    "in float vAlpha;\n"
-    "in float vSize;\n"
-    "out vec4 o;\n"
-    "void main() {\n"
-    "  float r = length(gl_PointCoord - 0.5) * (vSize + 1.0);\n"
-    "  float a = vAlpha * (1.0 - smoothstep(0.5 * vSize - 0.5, 0.5 * vSize + 0.5, r));\n"
-    "  // Multiplied onto the sheet: ink darkens paper, and ink on ink goes darker still.\n"
-    "  o = vec4(mix(vec3(1.0), uInk, a), 1.0);\n"
-    "}\n";
-
-static const ParamDef PARAMS[] = {
-    {"levels", P_NUM, 5},      {"visible", P_NUM, 0.5}, {"dwell", P_NUM, 14},   {"transition", P_NUM, 9},
-    {"beat", P_NUM, 0.35},     {"life", P_NUM, 7},      {"turn", P_NUM, 1},     {"dots", P_NUM, 90000},
-    {"size", P_NUM, 1},        {"depth", P_NUM, 0.7},   {"section", P_NUM, 0.6}, {"follow", P_NUM, 0.75},
-    {"stain", P_NUM, 0.7},     {"ink", P_STR, 0, "indigo"},
-};
-
-static const RefDef REFS[] = {
-    {191300, ""},
-    {191300, ""},
-    {13, ""},
-    {24, ""},
-    {11, ""},
-    {191300, "levels=6 section=0.9 ink=sumi"},
-};
 
 typedef struct { const char *id, *paper, *ink; } PaperDef;
 static const PaperDef PAPERS[] = {

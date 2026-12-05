@@ -19,6 +19,9 @@
 
 #include "../core/c2d.h"
 #include "../core/ss.h"
+#include "gen/034-the-tour-of-the-knight.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 /* ═══════════════════════════════ knight.ts ═══════════════════════════════ */
 
@@ -414,22 +417,6 @@ static double smoothstep01(double x) {
   double t = fmin(1, fmax(0, x));
   return t * t * (3 - 2 * t);
 }
-
-static const ParamDef PARAMS[] = {
-    {"tie", P_STR, 0, "turn"},      {"closed", P_BOOL, 0, NULL},  {"shape", P_STR, 0, "round"},
-    {"rows", P_NUM, 60, NULL},      {"speed", P_NUM, 30, NULL},   {"rest", P_NUM, 10, NULL},
-    {"smooth", P_NUM, 1, NULL},     {"weight", P_NUM, 1, NULL},   {"sheen", P_NUM, 0.7, NULL},
-    {"forks", P_NUM, 0.6, NULL},    {"ghosts", P_NUM, 0.6, NULL}, {"palette", P_STR, 0, "silver"},
-};
-
-static const RefDef REFS[] = {
-    {182331, ""},
-    {182331, "tie=near palette=glacier"},
-    {182331, "shape=panel tie=order rows=56 palette=gilt"},
-    {182302, "rows=14 tie=chance closed=true speed=10 palette=rose"},
-    {182331, "shape=ring tie=order rows=48"},
-    {182331, "rows=36 tie=chance smooth=0 speed=20 palette=ink"},
-};
 
 typedef struct State {
   const ArtCtx *ctx;

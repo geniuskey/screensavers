@@ -8,6 +8,9 @@
  */
 #include "../core/ss.h"
 #include "../core/c2d.h"
+#include "gen/027-the-round-trip.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
@@ -1371,23 +1374,6 @@ static const double WIDTHS[NWIDTHS] = {1.28, 1, 0.78};
 #define GRAIN_SIZE 128
 
 enum { STG_SEARCH = 0, STG_REST, STG_UNPICK };
-
-static const ParamDef PARAMS[] = {
-    {"subject", P_STR, 0, "sequence"}, {"cities", P_NUM, 10000},   {"contrast", P_NUM, 1.5},
-    {"start", P_STR, 0, "random"},     {"moves", P_STR, 0, "both"}, {"temperature", P_NUM, 0.5},
-    {"cooling", P_NUM, 1200},          {"tempo", P_NUM, 1},         {"rest", P_NUM, 30},
-    {"memory", P_NUM, 14},             {"weight", P_NUM, 1},        {"curve", P_NUM, 0.6},
-    {"color", P_STR, 0, "density"},    {"palette", P_STR, 0, "rose"},
-};
-
-static const RefDef REFS[] = {
-    {271828, ""},
-    {100003, ""},
-    {314159, "moves=two temperature=0 subject=orb palette=silver"},
-    {161803, "subject=shell palette=gilt"},
-    {141421, "start=nearest subject=dunes palette=glacier"},
-    {173205, "palette=ink subject=bloom curve=0 cities=8000 color=thread"},
-};
 
 typedef struct {
   int active;

@@ -1,5 +1,5 @@
 /*
- * 037 Accretion — port of gallery/src/artworks/037-accretion (v1.0.0).
+ * 037 Accretion — port of gallery/src/artworks/037-accretion.
  * Off-lattice diffusion-limited aggregation grown exactly on the CPU (64-bit
  * floats, sfc32), drawn as instanced discs into an ink sheet, then composed on
  * a procedural slab by a fullscreen shader.
@@ -8,204 +8,14 @@
 #pragma STDC FP_CONTRACT OFF /* keep the aggregate bit-exact with the JS doubles */
 #endif
 #include "../core/ss.h"
+#include "gen/037-accretion.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
 
 /* GLSL from artwork.ts; only non-ASCII characters in comments were replaced. */
-static const char *BEAD_VERTEX =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "layout(location = 0) in vec4 aBead;   // x, y (grain diameters), step of arrival (-1: crack), a number in 0..1\n"
-    "uniform vec2 uResolution;\n"
-    "uniform vec2 uCentre;\n"
-    "uniform float uScale;      // pixels to a grain diameter\n"
-    "uniform vec4 uLie;         // how the ground lies on the slab: cos, sin, shift\n"
-    "uniform float uNow;\n"
-    "uniform float uCut;        // grains that arrived after this step are gone\n"
-    "uniform float uCrack;      // how much of the crack is there\n"
-    "uniform float uDeposit;\n"
-    "uniform float uArrive;\n"
-    "uniform float uDarken;\n"
-    "uniform float uThicken;\n"
-    "uniform float uEdge;\n"
-    "flat out vec2 vAt;\n"
-    "flat out float vRadius;\n"
-    "flat out vec4 vInk;\n"
-    "\n"
-    "void main() {\n"
-    "  bool crack = aBead.z < 0.0;\n"
-    "  float age = max(uNow - aBead.z, 0.0);\n"
-    "  float mature = 1.0 - exp(-age / uThicken);\n"
-    "  float fresh = exp(-age / uDarken);\n"
-    "  float there = crack\n"
-    "    ? uCrack\n"
-    "    : clamp(age / uArrive, 0.0, 1.0) * clamp((uCut - aBead.z) / uEdge, 0.0, 1.0);\n"
-    "  float r = crack\n"
-    "    ? uScale * 0.3\n"
-    "    : uScale * (0.56 + 0.12 * aBead.w + uDeposit * 0.6 * mature) * (0.6 + 0.4 * there);\n"
-    "  // A grain smaller than a pixel is drawn a pixel wide and that much fainter.\n"
-    "  if (r < 0.5) {\n"
-    "    there *= r / 0.5;\n"
-    "    r = 0.5;\n"
-    "  }\n"
-    "  vec2 slab = vec2(uLie.x * aBead.x - uLie.y * aBead.y, uLie.y * aBead.x + uLie.x * aBead.y) + uLie.zw;\n"
-    "  vec2 at = (slab - uCentre) * uScale + 0.5 * uResolution;\n"
-    "  vec2 corner = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2.0 - 1.0;\n"
-    "  vec2 p = at + corner * (r + 1.0);\n"
-    "  if (there <= 0.0) p = vec2(-10.0);\n"
-    "  vAt = at;\n"
-    "  vRadius = r;\n"
-    "  vInk = crack ? vec4(0.0, 0.0, there, 0.0) : there * vec4(1.0, fresh, 0.0, mature);\n"
-    "  gl_Position = vec4(p / uResolution * 2.0 - 1.0, 0.0, 1.0);\n"
-    "}\n"
-    ;
-
-static const char *BEAD_FRAGMENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "flat in vec2 vAt;\n"
-    "flat in float vRadius;\n"
-    "flat in vec4 vInk;\n"
-    "out vec4 o;\n"
-    "void main() {\n"
-    "  float cover = clamp(vRadius + 0.5 - length(gl_FragCoord.xy - vAt), 0.0, 1.0);\n"
-    "  o = vInk * cover;\n"
-    "}\n"
-    ;
-
-static const char *SLAB_FRAGMENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "uniform sampler2D uInk;      // r: mineral, g: fresh mineral, b: crack, a: old mineral\n"
-    "uniform vec2 uResolution;\n"
-    "uniform vec2 uCentre;\n"
-    "uniform float uScale;\n"
-    "uniform float uGrain;\n"
-    "uniform vec3 uStoneA;\n"
-    "uniform vec3 uStoneB;\n"
-    "uniform vec3 uMineral;\n"
-    "uniform vec3 uYoung;\n"
-    "uniform vec3 uFresh;\n"
-    "uniform vec3 uStain;\n"
-    "uniform vec3 uCrackTone;\n"
-    "uniform vec2 uSlabA;\n"
-    "uniform vec2 uSlabB;\n"
-    "uniform float uSlabMix;\n"
-    "uniform float uFigure;\n"
-    "uniform float uStainAmount;\n"
-    "uniform float uFreshAmount;\n"
-    "uniform float uFrame;\n"
-    "uniform float uDetail;\n"
-    "in vec2 vUv;\n"
-    "out vec4 o;\n"
-    "\n"
-    "uint pcg(uint v) {\n"
-    "  uint s = v * 747796405u + 2891336453u;\n"
-    "  uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;\n"
-    "  return (w >> 22u) ^ w;\n"
-    "}\n"
-    "float lattice(ivec2 p) {\n"
-    "  return float(pcg(uint(p.x) + pcg(uint(p.y))) >> 8u) / 16777216.0;\n"
-    "}\n"
-    "// Gradient noise, about -0.5..0.5.\n"
-    "float corner(ivec2 c, vec2 f) {\n"
-    "  uint h = pcg(uint(c.x) + pcg(uint(c.y)));\n"
-    "  vec2 g = vec2(float(h & 0xffffu), float(h >> 16u)) / 32767.5 - 1.0;\n"
-    "  return dot(g, f);\n"
-    "}\n"
-    "float noise(vec2 p) {\n"
-    "  vec2 i = floor(p);\n"
-    "  vec2 f = p - i;\n"
-    "  vec2 w = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);\n"
-    "  ivec2 c = ivec2(i);\n"
-    "  return 0.7 * mix(\n"
-    "    mix(corner(c, f), corner(c + ivec2(1, 0), f - vec2(1.0, 0.0)), w.x),\n"
-    "    mix(corner(c + ivec2(0, 1), f - vec2(0.0, 1.0)), corner(c + ivec2(1, 1), f - vec2(1.0, 1.0)), w.x),\n"
-    "    w.y);\n"
-    "}\n"
-    "float fbm(vec2 p) {\n"
-    "  float sum = 0.0;\n"
-    "  float amp = 0.5;\n"
-    "  for (int k = 0; k < 4; k++) {\n"
-    "    sum += amp * noise(p);\n"
-    "    p = mat2(1.616, 1.228, -1.228, 1.616) * p + vec2(17.3, 9.1);\n"
-    "    amp *= 0.5;\n"
-    "  }\n"
-    "  return sum;\n"
-    "}\n"
-    "// Specks: one point somewhere in each cell, a few of them dark, fewer pale.\n"
-    "float specks(vec2 p) {\n"
-    "  vec2 i = floor(p);\n"
-    "  float sum = 0.0;\n"
-    "  for (int dy = -1; dy <= 1; dy++) {\n"
-    "    for (int dx = -1; dx <= 1; dx++) {\n"
-    "      ivec2 c = ivec2(i) + ivec2(dx, dy);\n"
-    "      uint h = pcg(uint(c.x) + pcg(uint(c.y) + 77u));\n"
-    "      vec2 at = vec2(c) + vec2(float(h & 255u), float((h >> 8u) & 255u)) / 255.0;\n"
-    "      float kind = float((h >> 16u) & 255u) / 255.0;\n"
-    "      float size = 0.07 + 0.2 * float(h >> 24u) / 255.0;\n"
-    "      float dot_ = 1.0 - smoothstep(0.4 * size, size, length(p - at));\n"
-    "      sum += dot_ * (kind < 0.16 ? -1.0 : kind > 0.95 ? 0.7 : 0.0);\n"
-    "    }\n"
-    "  }\n"
-    "  return sum;\n"
-    "}\n"
-    "\n"
-    "// The slab: q is in units of the square root of its area.\n"
-    "vec3 stone(vec2 q) {\n"
-    "  vec2 bend = q + 0.2 * vec2(fbm(q * 1.1 + 3.0), fbm(q * 1.1 + 40.0));\n"
-    "  float cloud = fbm(bend * 1.6);\n"
-    "  float mottle = fbm(bend * 5.5 + 31.0);\n"
-    "  float rust = smoothstep(0.08, 0.3, fbm(bend * 2.3 + 57.0));\n"
-    "  float sugar = lattice(ivec2(floor(q * 900.0))) - 0.5;\n"
-    "  vec3 c = mix(uStoneA, uStoneB, smoothstep(-0.22, 0.22, cloud + 0.4 * mottle * uFigure));\n"
-    "  c *= mix(vec3(1.0), uStain, 0.34 * uFigure * rust);\n"
-    "  float shade = 1.0 + uFigure * (0.26 * mottle + 0.12 * cloud) + 0.03 * sugar;\n"
-    "  if (uDetail > 0.5) {\n"
-    "    shade += 0.13 * uFigure * specks(q * 110.0);\n"
-    "  }\n"
-    "  return c * shade;\n"
-    "}\n"
-    "\n"
-    "void main() {\n"
-    "  vec2 px = gl_FragCoord.xy;\n"
-    "  vec2 world = uCentre + (px - 0.5 * uResolution) / uScale;\n"
-    "  vec2 q = world / uGrain;\n"
-    "  vec3 ground = stone(q + uSlabA);\n"
-    "  if (uSlabMix > 0.0) ground = mix(ground, stone(q + uSlabB), uSlabMix);\n"
-    "  vec2 d = vUv - 0.5;\n"
-    "  ground *= 1.0 - 0.16 * smoothstep(0.12, 0.9, dot(d, d) * 2.0);\n"
-    "\n"
-    "  vec4 ink = texture(uInk, vUv);\n"
-    "  // What has seeped into the stone round the mineral and along the crack.\n"
-    "  float halo = 0.0;\n"
-    "  if (uStainAmount > 0.0) {\n"
-    "    vec4 a = textureLod(uInk, vUv, 2.0);\n"
-    "    vec4 b = textureLod(uInk, vUv, 3.5);\n"
-    "    vec4 c = textureLod(uInk, vUv, 5.0);\n"
-    "    halo = 0.55 * (a.r + 0.8 * a.b) + 0.75 * (b.r + 1.6 * b.b) + 0.9 * (c.r + 2.0 * c.b);\n"
-    "    halo *= 1.0 + 0.9 * noise(q * 23.0 + 13.0);\n"
-    "  }\n"
-    "  ground *= mix(vec3(1.0), uStain, clamp(uStainAmount * halo, 0.0, 0.9));\n"
-    "\n"
-    "  float cover = ink.r;\n"
-    "  float mature = cover > 0.0 ? ink.a / cover : 0.0;\n"
-    "  float fresh = cover > 0.0 ? ink.g / cover : 0.0;\n"
-    "  vec3 mineral = mix(uYoung, uMineral, mature);\n"
-    "  mineral = mix(mineral, uFresh, uFreshAmount * fresh);\n"
-    "  // A film of oxide, not paint: a little of the stone's grain shows through it.\n"
-    "  float film = cover * (0.93 + 0.14 * noise(q * 150.0 + 7.0));\n"
-    "  vec3 c = mix(ground, mineral * (1.0 + 0.3 * noise(q * 60.0)), film);\n"
-    "  c = mix(c, uCrackTone, 0.8 * ink.b * (1.0 - cover));\n"
-    "\n"
-    "  // +-1/2 level of noise against banding.\n"
-    "  uint n = pcg(uint(px.x) + pcg(uint(px.y) + pcg(uint(uFrame))));\n"
-    "  c += (float(n >> 8u) / 16777216.0 - 0.5) / 255.0;\n"
-    "  o = vec4(c, 1.0);\n"
-    "}\n"
-    ;
-
 
 /* ─────────────────────────────── constants ─────────────────────────────── */
 
@@ -745,22 +555,6 @@ typedef struct {
   int has_scene;
   Scene scene;
 } Sheet;
-
-static const ParamDef PARAMS[] = {
-    {"source", P_STR, 0, "crack"}, {"grain", P_NUM, 760},    {"reach", P_NUM, 0.3},
-    {"stick", P_NUM, 1},           {"growth", P_NUM, 90},    {"rest", P_NUM, 25},
-    {"deposit", P_NUM, 0.5},       {"fresh", P_NUM, 0.7},    {"stain", P_NUM, 0.5},
-    {"figure", P_NUM, 0.6},        {"stone", P_STR, 0, "limestone"},
-};
-
-static const RefDef REFS[] = {
-    {198111, ""},
-    {1981, ""},
-    {47, "source=point grain=900 reach=0.4 stone=ink"},
-    {47, "source=fractures stone=sandstone"},
-    {1400, "source=points reach=0.36 stone=marble"},
-    {9, "stick=0.2 reach=0.24"},
-};
 
 typedef struct {
   const ArtCtx *ctx;

@@ -1,11 +1,14 @@
 /*
- * 014 Celestial Mechanics — port of gallery/src/artworks/014-celestial-mechanics (v1.0.0).
+ * 014 Celestial Mechanics — port of gallery/src/artworks/014-celestial-mechanics.
  * Renderer: Canvas 2D (core/c2d). The mechanics (nbody.ts) are 64-bit and use
  * only + − × ÷ and sqrt, as in the original, so a seed gives the same sky.
  * The plate is a float light buffer developed on the CPU and put into a canvas.
  */
 #include "../core/ss.h"
 #include "../core/c2d.h"
+#include "gen/014-celestial-mechanics.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
@@ -71,23 +74,6 @@ static const double HALO[NHALO] = {0.16, 0.14, 0.12};
 #define WASH_LIFT 0.08
 #define VIGNETTE 0.26
 #define GRAIN_SIZE 128
-
-static const ParamDef PARAMS[] = {
-    {"planets", P_NUM, 5},          {"mass", P_NUM, 0.003},       {"ecc", P_NUM, 0.12},
-    {"moons", P_NUM, 3},            {"spacing", P_NUM, 4},        {"from", P_STR, 0, "planet"},
-    {"home", P_NUM, 2},             {"year", P_NUM, 12},          {"exposure", P_NUM, 75},
-    {"cycle", P_NUM, 180},          {"color", P_STR, 0, "light"}, {"palette", P_STR, 0, "cyanotype"},
-    {"gain", P_NUM, 1},             {"scale", P_NUM, 1},
-};
-
-static const RefDef REFS[] = {
-    {168717, ""},
-    {168717, "from=star mass=0.01 moons=4 planets=4 scale=1.1"},
-    {602214, "mass=0.01 moons=4 planets=4 home=1"},
-    {314159, "palette=ink planets=6 home=3"},
-    {141421, "palette=prism color=body planets=7 home=4 moons=2"},
-    {577215, "exposure=300 year=6 palette=gilt moons=0 mass=0.0003 planets=4"},
-};
 
 static double jround(double x) { return floor(x + 0.5); } /* Math.round */
 

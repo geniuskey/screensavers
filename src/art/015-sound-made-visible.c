@@ -1,10 +1,13 @@
 /*
- * 015 Sound Made Visible — port of gallery/src/artworks/015-sound-made-visible (v1.1.0).
+ * 015 Sound Made Visible — port of gallery/src/artworks/015-sound-made-visible.
  * Renderer: CPU plate field (modal sum) + CPU sand random walk; grains splatted as
  * points into a float density buffer, mipmapped, then lit by a present shader.
  * Audio (microphone / speaker) is left out: the plate always follows its journey.
  */
 #include "../core/ss.h"
+#include "gen/015-sound-made-visible.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.1.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
@@ -18,166 +21,6 @@
 #define KICK 0.008
 #define LEAP_BOOST 9.0
 #define MARGIN 0.015
-
-static const char *GRAIN_VERTEX =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "precision highp int;\n"
-    "layout(location = 0) in float aX;\n"
-    "layout(location = 1) in float aY;\n"
-    "uniform vec2 uOrigin;\n"
-    "uniform vec2 uScale;\n"
-    "uniform float uRadius;\n"
-    "uniform float uDeposit;\n"
-    "out vec3 vGrain; // radius (px), weight, tint\n"
-    "\n"
-    "float hash(uint n) {\n"
-    "  n = (n ^ 61u) ^ (n >> 16u); n *= 9u; n ^= n >> 4u; n *= 0x27d4eb2du; n ^= n >> 15u;\n"
-    "  return float(n >> 8u) / 16777216.0;\n"
-    "}\n"
-    "\n"
-    "void main() {\n"
-    "  uint id = uint(gl_VertexID);\n"
-    "  float h1 = hash(id * 747796405u + 2891336453u);\n"
-    "  float h2 = hash(id * 2654435761u + 97u);\n"
-    "  // Sand is not sieved: grains differ in size and in colour.\n"
-    "  float radius = uRadius * mix(0.7, 1.35, h1 * h1);\n"
-    "  float drawn = max(radius, 0.72);\n"
-    "  float weight = (radius * radius) / (drawn * drawn);\n"
-    "  vGrain = vec3(drawn, weight * uDeposit, h2);\n"
-    "  gl_Position = vec4(uOrigin + vec2(aX, aY) * uScale, 0.0, 1.0);\n"
-    "  gl_PointSize = 2.0 * drawn + 2.0;\n"
-    "}\n"
-    ;
-
-static const char *GRAIN_FRAGMENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "in vec3 vGrain;\n"
-    "out vec4 o;\n"
-    "void main() {\n"
-    "  float d = length(gl_PointCoord - 0.5) * (2.0 * vGrain.x + 2.0);\n"
-    "  float m = (1.0 - smoothstep(vGrain.x - 0.6, vGrain.x + 0.6, d)) * vGrain.y;\n"
-    "  o = vec4(m, m * vGrain.z, 0.0, 0.0);\n"
-    "}\n"
-    ;
-
-static const char *PRESENT_FRAGMENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "uniform sampler2D uAccum;\n"
-    "uniform sampler2D uLut;\n"
-    "uniform vec2 uRes;\n"
-    "uniform vec4 uPlate;   // centre, half size (px)\n"
-    "uniform float uCorner; // px\n"
-    "uniform float uUnit;   // px per unit of plate\n"
-    "uniform vec2 uDrive;   // px\n"
-    "uniform vec3 uBackground;\n"
-    "uniform float uDark;\n"
-    "uniform float uGain;\n"
-    "uniform float uRelief;\n"
-    "uniform float uFrame;\n"
-    "in vec2 vUv;\n"
-    "out vec4 o;\n"
-    "\n"
-    "float hash(vec2 p) {\n"
-    "  vec3 q = fract(vec3(p.xyx) * 0.1031);\n"
-    "  q += dot(q, q.yzx + 33.33);\n"
-    "  return fract((q.x + q.y) * q.z);\n"
-    "}\n"
-    "\n"
-    "float sdBox(vec2 p, vec2 h, float r) {\n"
-    "  vec2 q = abs(p) - h + r;\n"
-    "  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;\n"
-    "}\n"
-    "\n"
-    "vec3 ramp(float t) {\n"
-    "  return texture(uLut, vec2(mix(0.02, 0.98, clamp(t, 0.0, 1.0)), 0.5)).rgb;\n"
-    "}\n"
-    "\n"
-    "float heap(vec2 uv, float lod) {\n"
-    "  return textureLod(uAccum, uv, lod).r * uGain;\n"
-    "}\n"
-    "\n"
-    "void main() {\n"
-    "  vec2 frag = gl_FragCoord.xy;\n"
-    "  vec2 pc = frag - uPlate.xy;\n"
-    "  float mil = uUnit / 1000.0;\n"
-    "  vec2 toLight = normalize(vec2(-0.55, 0.84));\n"
-    "  float sd = sdBox(pc, uPlate.zw, uCorner);\n"
-    "\n"
-    "  /* The wall, and the shadow the plate throws on it. */\n"
-    "  vec2 w = (frag - 0.5 * uRes) / max(uRes.x, uRes.y);\n"
-    "  vec3 wall = uBackground * mix(0.86, 0.66, uDark);\n"
-    "  wall *= 1.0 - mix(0.10, 0.30, uDark) * smoothstep(0.05, 0.6, dot(w, w) * 2.4);\n"
-    "  float sdShadow = sdBox(pc + toLight * 16.0 * mil, uPlate.zw, uCorner);\n"
-    "  float shadow = 1.0 - smoothstep(-10.0 * mil, 34.0 * mil, sdShadow);\n"
-    "  wall *= 1.0 - mix(0.22, 0.6, uDark) * shadow * shadow;\n"
-    "\n"
-    "  /* The plate: a dark lacquered (or pale, on paper) sheet with a soft sheen. */\n"
-    "  vec3 tint = ramp(0.1);\n"
-    "  vec3 plate = mix(uBackground, uBackground * 1.5 + tint * 0.055, uDark);\n"
-    "  float across = dot(pc, vec2(0.62, 0.78)) / uUnit;\n"
-    "  float sheen = exp(-pow((across - 0.18) * 1.5, 2.0)) + 0.5 * exp(-pow((across + 0.62) * 2.6, 2.0));\n"
-    "  plate += mix(-0.012, 0.022, uDark) * sheen * mix(vec3(1.0), 0.5 + ramp(0.55), uDark);\n"
-    "  // Brushed grain, a few hairlines long.\n"
-    "  float brush = hash(floor(vec2(frag.x * 0.35 + frag.y * 0.9, frag.y * 0.04 - frag.x * 0.02))) - 0.5;\n"
-    "  plate += brush * mix(0.006, 0.0075, uDark);\n"
-    "  vec2 e = pc / uPlate.zw;\n"
-    "  plate *= 1.0 - mix(0.05, 0.22, uDark) * smoothstep(0.35, 1.5, dot(e, e));\n"
-    "\n"
-    "  /* Sand. */\n"
-    "  float d0 = heap(vUv, 0.0);\n"
-    "  float d1 = heap(vUv, 1.6);\n"
-    "  float d3 = heap(vUv, 3.2);\n"
-    "  float d5 = heap(vUv, 5.0);\n"
-    "  vec4 acc = texture(uAccum, vUv);\n"
-    "  float grainTint = acc.r > 1e-5 ? clamp(acc.g / acc.r, 0.0, 1.0) : 0.5;\n"
-    "  float cover = 1.0 - exp(-1.5 * d0);\n"
-    "  float piled = 1.0 - exp(-0.55 * d1);\n"
-    "\n"
-    "  // The heaps have height: light them from the upper left.\n"
-    "  vec2 px = 1.6 / uRes;\n"
-    "  float hx = heap(vUv + vec2(px.x, 0.0), 1.6) - heap(vUv - vec2(px.x, 0.0), 1.6);\n"
-    "  float hy = heap(vUv + vec2(0.0, px.y), 1.6) - heap(vUv - vec2(0.0, px.y), 1.6);\n"
-    "  float lit = clamp(-dot(vec2(hx, hy), toLight) * 1.1, -1.0, 1.0);\n"
-    "\n"
-    "  float t = 0.34 + 0.4 * piled + 0.34 * (grainTint - 0.5) + 0.16 * lit * uRelief;\n"
-    "  vec3 sand = ramp(t);\n"
-    "  sand *= 1.0 + uRelief * mix(0.22, 0.5, uDark) * lit;\n"
-    "\n"
-    "  // Sand shades the plate beside it.\n"
-    "  vec2 off = -toLight * 5.0 * mil / uRes;\n"
-    "  float occl = 1.0 - exp(-0.45 * heap(vUv + off, 3.0));\n"
-    "  plate *= 1.0 - uRelief * mix(0.16, 0.5, uDark) * occl;\n"
-    "  // On a dark plate dense sand scatters a little light around itself.\n"
-    "  plate += uDark * ramp(0.5) * (0.035 * (1.0 - exp(-0.5 * d3)) + 0.014 * (1.0 - exp(-0.8 * d5)));\n"
-    "\n"
-    "  vec3 c = mix(plate, sand, cover);\n"
-    "\n"
-    "  /* The post the plate is driven through. */\n"
-    "  float post = length(frag - uDrive);\n"
-    "  float boss = 1.0 - smoothstep(6.5 * mil, 7.5 * mil, post);\n"
-    "  vec3 metal = mix(uBackground * 0.72, uBackground * 2.4 + tint * 0.16, uDark);\n"
-    "  metal *= 1.0 + 0.5 * dot(normalize(frag - uDrive + 1e-4), toLight) * smoothstep(2.0 * mil, 7.0 * mil, post);\n"
-    "  c = mix(c, metal, boss * 0.9);\n"
-    "  c *= 1.0 - 0.3 * (1.0 - smoothstep(7.0 * mil, 11.0 * mil, post)) * (1.0 - boss);\n"
-    "\n"
-    "  /* The edge of the plate: a bevel that catches the light on two sides. */\n"
-    "  vec2 q = abs(pc) - uPlate.zw + uCorner;\n"
-    "  vec2 g = (q.x > 0.0 && q.y > 0.0) ? normalize(q) : (q.x > q.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0));\n"
-    "  g *= sign(pc + 1e-4);\n"
-    "  float bevel = smoothstep(-3.2 * mil, -0.6 * mil, sd);\n"
-    "  float facing = dot(g, toLight);\n"
-    "  c = mix(c, c * (1.0 + mix(-0.2, 2.4, uDark) * max(facing, 0.0)) + mix(0.0, 0.055, uDark) * max(facing, 0.0) * (0.4 + ramp(0.6)), bevel);\n"
-    "  c *= 1.0 - 0.45 * bevel * max(-facing, 0.0);\n"
-    "\n"
-    "  float inside = 1.0 - smoothstep(-0.7, 0.7, sd);\n"
-    "  c = mix(wall, c, inside);\n"
-    "  c += (hash(frag + mod(uFrame, 61.0) * 17.0) - 0.5) / 255.0;\n"
-    "  o = vec4(c, 1.0);\n"
-    "}\n"
-    ;
 
 /* ───────────────────────────── trigonometry ─────────────────────────────── */
 
@@ -583,26 +426,6 @@ static void grains_refit(Grains *g, Plate from, Plate to) {
 }
 
 /* ─────────────────────────────── artwork ───────────────────────────────── */
-
-static const ParamDef PARAMS[] = {
-    {"plate", P_STR, 0, "wall"},     {"drive", P_STR, 0, "centre"},
-    {"zeta", P_NUM, 0.006},          {"source", P_STR, 0, "journey"},
-    {"sound", P_BOOL, 0},            {"pitch", P_NUM, 6.5},
-    {"span", P_NUM, 3},              {"dwell", P_NUM, 40},
-    {"drift", P_NUM, 0.5},           {"grains", P_NUM, 160000},
-    {"kick", P_NUM, 1},              {"rest", P_NUM, 0.05},
-    {"scatter", P_NUM, 0.6},         {"palette", P_STR, 0, "gilt"},
-    {"size", P_NUM, 1.2},            {"relief", P_NUM, 0.6},
-};
-
-static const RefDef REFS[] = {
-    {178787, ""},
-    {178787, "plate=square palette=ink"},
-    {314159, "plate=square drive=corner zeta=0.002 palette=glacier"},
-    {178787, "drive=free zeta=0.02 palette=silver"},
-    {271828, "pitch=10 span=1 zeta=0.003 grains=320000 size=1 palette=rose"},
-    {178787, "drive=edge palette=vermilion"},
-};
 
 typedef struct {
   Plate plate;

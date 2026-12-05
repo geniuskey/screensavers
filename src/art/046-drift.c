@@ -1,9 +1,12 @@
 /*
- * 046 Drift — port of gallery/src/artworks/046-drift (v1.0.0).
+ * 046 Drift — port of gallery/src/artworks/046-drift.
  * Wright–Fisher population with infinite-alleles mutation on the CPU, one
  * generation per texture row; a single present shader cuts the section.
  */
 #include "../core/ss.h"
+#include "gen/046-drift.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
@@ -17,130 +20,6 @@
 #define RESCALE 18446744073709551616.0 /* 2^64 */
 #define LIGHTEN 0.3
 #define DARKEN 0.5
-
-static const char *PRESENT =
-    "#version 300 es\n"
-    "precision highp float;\n"
-    "precision highp int;\n"
-    "precision highp sampler2D;\n"
-    "uniform sampler2D uStrata;\n"
-    "uniform vec2 uRes;\n"
-    "uniform vec2 uSize;        // texels: (frequency, generations)\n"
-    "uniform float uVisible;    // generations across the canvas\n"
-    "uniform float uRow;        // newest generation, modulo the texture\n"
-    "uniform float uMat;        // newest generation, modulo the noise period\n"
-    "uniform float uFrac;\n"
-    "uniform float uLead;\n"
-    "uniform float uFold;\n"
-    "uniform float uBend;\n"
-    "uniform float uSoft;\n"
-    "uniform float uGrain;\n"
-    "uniform float uRelief;\n"
-    "uniform float uSheen;\n"
-    "uniform vec3 uGround;\n"
-    "uniform float uFrame;\n"
-    "uniform int uFine;\n"
-    "in vec2 vUv;\n"
-    "out vec4 o;\n"
-    "\n"
-    "const float PERIOD = 65536.0;\n"
-    "\n"
-    "uint pcg(uint v) {\n"
-    "  uint s = v * 747796405u + 2891336453u;\n"
-    "  uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;\n"
-    "  return (w >> 22u) ^ w;\n"
-    "}\n"
-    "float hash(ivec2 p) {\n"
-    "  return float(pcg(uint(p.x) + pcg(uint(p.y)))) * (1.0 / 4294967295.0);\n"
-    "}\n"
-    "// Value noise whose first coordinate repeats after 'wrap' cells.\n"
-    "float noise(vec2 p, float wrap) {\n"
-    "  vec2 i = floor(p);\n"
-    "  vec2 f = p - i;\n"
-    "  f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);\n"
-    "  int w = int(wrap);\n"
-    "  int x0 = int(mod(i.x, wrap));\n"
-    "  int x1 = (x0 + 1) % w;\n"
-    "  int y0 = int(i.y);\n"
-    "  return mix(mix(hash(ivec2(x0, y0)), hash(ivec2(x1, y0)), f.x),\n"
-    "             mix(hash(ivec2(x0, y0 + 1)), hash(ivec2(x1, y0 + 1)), f.x), f.y);\n"
-    "}\n"
-    "float wave(float g, float length, float row) {\n"
-    "  return noise(vec2(g / length, row), PERIOD / length) - 0.5;\n"
-    "}\n"
-    "\n"
-    "// How far the whole stack is displaced at generation g. Every band moves by\n"
-    "// the same amount (the frequency axis wraps), so no width changes.\n"
-    "float fold(float g) {\n"
-    "  return uFold * (0.62 * wave(g, 1024.0, 3.0) + 0.3 * wave(g, 256.0, 11.0) + 0.08 * wave(g, 64.0, 23.0));\n"
-    "}\n"
-    "\n"
-    "vec4 layer(float y, float rel) {\n"
-    "  return texture(uStrata, vec2(y, (uRow + rel + 0.5) / uSize.y));\n"
-    "}\n"
-    "\n"
-    "void main() {\n"
-    "  vec2 uv = gl_FragCoord.xy / uRes;\n"
-    "  float perPixel = uVisible / uRes.x;\n"
-    "  float rel = uFrac - uLead - (1.0 - uv.x) * uVisible;\n"
-    "  float g = uMat + rel;\n"
-    "\n"
-    "  // The layers are not laid quite flat: each is a slightly bent line.\n"
-    "  float bend = 14.0 * (noise(vec2(g / 512.0, uv.y * 2.3 + 40.0), PERIOD / 512.0) - 0.5)\n"
-    "             + 5.0 * (noise(vec2(g / 128.0, uv.y * 7.0 + 90.0), PERIOD / 128.0) - 0.5);\n"
-    "  rel += bend * uBend;\n"
-    "  g += bend * uBend;\n"
-    "\n"
-    "  float y = uv.y + fold(g);\n"
-    "\n"
-    "  // A cut through soft stone is never one generation sharp.\n"
-    "  float reach = max(uSoft, perPixel) * 0.4;\n"
-    "  vec4 c;\n"
-    "  if (uFine > 0) {\n"
-    "    c = 70.0 * layer(y, rel)\n"
-    "      + 56.0 * (layer(y, rel - reach) + layer(y, rel + reach))\n"
-    "      + 28.0 * (layer(y, rel - 2.0 * reach) + layer(y, rel + 2.0 * reach))\n"
-    "      + 8.0 * (layer(y, rel - 3.0 * reach) + layer(y, rel + 3.0 * reach))\n"
-    "      + (layer(y, rel - 4.0 * reach) + layer(y, rel + 4.0 * reach));\n"
-    "    c /= 256.0;\n"
-    "  } else {\n"
-    "    c = 0.375 * layer(y, rel)\n"
-    "      + 0.25 * (layer(y, rel - 1.6 * reach) + layer(y, rel + 1.6 * reach))\n"
-    "      + 0.0625 * (layer(y, rel - 3.2 * reach) + layer(y, rel + 3.2 * reach));\n"
-    "  }\n"
-    "  vec3 col = c.rgb;\n"
-    "\n"
-    "  // Relief: harder bands stand a little proud of softer ones and catch the light.\n"
-    "  float ey = 1.5 / uRes.y;\n"
-    "  float et = max(1.5 * perPixel, 0.75 * uSoft);\n"
-    "  float hx = layer(y, rel + et).a - layer(y, rel - et).a;\n"
-    "  float hy = layer(y + ey, rel).a - layer(y - ey, rel).a;\n"
-    "  float lit = clamp(-0.55 * hx + 0.83 * hy, -1.0, 1.0);\n"
-    "\n"
-    "  // Grain. All of it is fixed to the stone and travels with it.\n"
-    "  float fine = max(1.4 * perPixel, 0.5);\n"
-    "  float cells = floor(PERIOD / fine);\n"
-    "  float gx = g * cells / PERIOD;\n"
-    "  float gy = y * uRes.y / 1.4;\n"
-    "  float speck = noise(vec2(gx, gy), cells) - 0.5;\n"
-    "  float lamina = wave(g, 128.0, y * uSize.x * 0.42) + 0.6 * wave(g, 32.0, y * uSize.x * 0.17 + 300.0);\n"
-    "  float cloud = noise(vec2(g / 256.0, y * 5.0 + 60.0), PERIOD / 256.0) - 0.5;\n"
-    "\n"
-    "  float value = dot(col, vec3(0.3, 0.55, 0.15));\n"
-    "  col *= 1.0 + uGrain * (0.5 * lamina + 0.28 * speck + 0.3 * cloud);\n"
-    "  col += uRelief * lit * (0.1 + 0.5 * value);\n"
-    "\n"
-    "  // A broad, soft light falls across the slab from the upper left.\n"
-    "  vec2 v = uv - 0.5;\n"
-    "  float sheen = 1.0 + uSheen * (0.16 * (v.y - 0.6 * v.x) + 0.05 * cloud);\n"
-    "  col *= sheen;\n"
-    "  col = col / (1.0 + 0.1 * max(max(col.r, col.g), col.b)) * 1.1;\n"
-    "\n"
-    "  float vignette = smoothstep(0.2, 1.05, dot(v, v) * 2.0);\n"
-    "  col = mix(col, uGround, 0.42 * vignette);\n"
-    "  col += (hash(ivec2(gl_FragCoord.xy) + ivec2(int(uFrame) * 17, 0)) - 0.5) / 255.0;\n"
-    "  o = vec4(col, 1.0);\n"
-    "}\n";
 
 /* ─────────────────────────────── stones ─────────────────────────────── */
 typedef struct {
@@ -474,21 +353,6 @@ static long generations_at(long steps, double pace, double dt) {
 }
 
 /* ─────────────────────────────── artwork ────────────────────────────── */
-static const ParamDef PARAMS[] = {
-    {"population", P_NUM, 96000}, {"theta", P_NUM, 16},       {"selection", P_NUM, 0},
-    {"pace", P_NUM, 48},          {"span", P_NUM, 2400},      {"stone", P_STR, 0, "agate"},
-    {"kinship", P_NUM, 0.14},     {"fold", P_NUM, 0.7},       {"soften", P_NUM, 6},
-    {"grain", P_NUM, 0.5},        {"relief", P_NUM, 0.3},
-};
-
-static const RefDef REFS[] = {
-    {196811, ""},
-    {185901, "stone=malachite kinship=0.3"},
-    {193109, "population=8000 theta=4 span=1200 stone=onyx"},
-    {196811, "selection=0.006"},
-    {196812, "population=200000 theta=40 stone=lapis"},
-    {196811, "population=12000 theta=0.3 stone=jasper"},
-};
 
 typedef struct {
   const ArtCtx *ctx;

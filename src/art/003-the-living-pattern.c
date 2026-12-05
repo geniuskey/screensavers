@@ -4,6 +4,9 @@
  * lattice, gated sowing of empty blocks, bicubic relief present pass.
  */
 #include "../core/ss.h"
+#include "gen/003-the-living-pattern.h" /* shaders, PARAMS, REFS: tools/gallery-sync.mjs */
+
+#define PORTED_FROM "1.0.0" /* the gallery version this port follows */
 
 #include <stdlib.h>
 #include <string.h>
@@ -175,16 +178,6 @@ static void seed_field(int width, int height, Rng *r, int colony, float *out) {
 #define CODEC                                          \
   "vec2 decode(vec4 t) { return t.rg; }\n"             \
   "vec4 encode(vec2 s) { return vec4(clamp(s, 0.0, 1.0), 0.0, 1.0); }\n"
-
-static const char *STEP_VERTEX =
-    HEADER
-    "layout(location = 0) in vec2 aPosition;\n"
-    "layout(location = 1) in vec2 aFk;\n"
-    "out vec2 vFk;\n"
-    "void main() {\n"
-    "  vFk = aFk;\n"
-    "  gl_Position = vec4(aPosition, 0.0, 1.0);\n"
-    "}\n";
 
 static const char *STEP_FRAGMENT =
     HEADER
@@ -399,23 +392,6 @@ static const char *PRESENT_FRAGMENT =
     "}\n";
 
 /* ──────────────────────────────── meta ────────────────────────────────── */
-static const ParamDef PARAMS[] = {
-    {"feed", P_NUM, 0.036},          {"kill", P_NUM, 0.061},
-    {"journey", P_NUM, 0.5},         {"spread", P_NUM, 0.6},
-    {"sowing", P_STR, 0, "field"},   {"speed", P_NUM, 12},
-    {"drift", P_NUM, 1},             {"scale", P_NUM, 2},
-    {"material", P_STR, 0, "tissue"}, {"relief", P_NUM, 1},
-    {"palette", P_STR, 0, "rose"},   {"exposure", P_NUM, 1},
-};
-
-static const RefDef REFS[] = {
-    {195203, ""},
-    {367649, "sowing=colony feed=0.0365 kill=0.0645 journey=0 spread=0 material=glaze"},
-    {545062, "sowing=colony feed=0.055 kill=0.062 journey=0 spread=0 palette=glacier scale=1.3"},
-    {460625, "feed=0.046 kill=0.0625 journey=0.15 spread=0.2 scale=1.5 palette=vermilion"},
-    {240580, "feed=0.024 kill=0.058 journey=0.2 spread=0.5 scale=1.4 material=glow palette=aurora"},
-    {199307, "scale=1 spread=1 journey=1 palette=ember"},
-};
 
 /* ──────────────────────────────── state ───────────────────────────────── */
 typedef struct {
