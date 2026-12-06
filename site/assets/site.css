@@ -1817,3 +1817,58 @@ html.has-dialog {
     transform: none;
   }
 }
+
+/* ───────────────────────── a work's own page ─────────────────────────── */
+.piece .detail-inner {
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: clamp(96px, 12vh, 128px);
+}
+
+.detail-room .link {
+  color: inherit;
+}
+
+.detail-vars h2 {
+  margin: 0;
+  font-weight: inherit;
+}
+
+.detail-howto {
+  margin: 26px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+
+.detail-howto b,
+.detail-howto i {
+  color: var(--dim);
+}
+
+.detail-nav a {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--dim);
+  transition:
+    border-color 0.4s var(--ease),
+    color 0.4s var(--ease);
+}
+
+.detail-nav a:hover {
+  border-color: var(--gold);
+  color: var(--gold-hi);
+}
+
+@media (max-width: 1000px) {
+  .piece .detail-inner {
+    overflow: visible;
+  }
+}

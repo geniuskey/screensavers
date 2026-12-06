@@ -7,7 +7,9 @@
  *   node tools/site.mjs data               works metadata + release assets -> build/site/works.json
  *   node tools/site.mjs renders            16:9 frames from the real screensavers (needs `make snap`)
  *   node tools/site.mjs images             site/img/works/*.webp, site/img/screens/*.webp, site/img/og.jpg
- *   node tools/site.mjs html               write the catalogue and its JSON into site/index.html
+ *   node tools/site.mjs cards              site/img/cards/*.jpg, one 1200 × 630 share card per work
+ *   node tools/site.mjs html               the catalogue and its JSON in site/index.html, one page
+ *                                          per work (site/<id>-<slug>/index.html) and site/sitemap.xml
  *
  *   --gallery <dir>   GALLERY checkout (default ../gallery)
  *
@@ -17,7 +19,7 @@
  */
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, readdir, writeFile, unlink } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile, unlink } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
@@ -30,7 +32,7 @@ const flag = (name, fallback) => {
   return i >= 0 && argv[i + 1] ? argv[i + 1] : fallback;
 };
 const gallery = path.resolve(root, flag('--gallery', '../gallery'));
-const steps = argv.filter((a) => ['data', 'renders', 'images', 'html'].includes(a));
+const steps = argv.filter((a) => ['data', 'renders', 'images', 'cards', 'html'].includes(a));
 const run = (step) => steps.length === 0 || steps.includes(step);
 
 const BUILD = path.join(root, 'build/site');
@@ -39,6 +41,7 @@ const REPO = 'geniuskey/screensavers';
 const RENDER_W = 1600;
 const RENDER_H = 900;
 const SETTLE_FRAMES = 45; // the gallery's thumbnails are taken 45 frames after `frame`
+const ORIGIN = 'https://pages.euiyun.com/screensavers/';
 
 const galleryRequire = createRequire(path.join(gallery, 'package.json'));
 const galleryImport = (name) => import(pathToFileURL(galleryRequire.resolve(name)).href);
@@ -219,12 +222,46 @@ if (run('images')) {
   console.log(`images: ${(total / 1024 / 1024).toFixed(1)} MB + og.jpg`);
 }
 
+/* ─────────────────────────────── cards ────────────────────────────── */
+// Share cards for the work pages: the screen render, cropped to 1200 × 630, as JPEG
+// (not every link-preview crawler reads WebP).
+if (run('cards')) {
+  const pw = await galleryImport('playwright-core');
+  const chromium = pw.chromium ?? pw.default.chromium;
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const page = await browser.newPage();
+  await mkdir(path.join(SITE, 'img/cards'), { recursive: true });
+  let total = 0;
+  for (const w of data.works) {
+    const b64 = (await readFile(path.join(SITE, 'img/screens', `${w.id}.webp`))).toString('base64');
+    const out = await page.evaluate(async (b64) => {
+      const img = new Image();
+      img.src = `data:image/webp;base64,${b64}`;
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 630;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      const s = Math.max(1200 / img.width, 630 / img.height);
+      ctx.drawImage(img, (1200 - img.width * s) / 2, (630 - img.height * s) / 2, img.width * s, img.height * s);
+      return canvas.toDataURL('image/jpeg', 0.82).split(',')[1];
+    }, b64);
+    const buf = Buffer.from(out, 'base64');
+    await writeFile(path.join(SITE, 'img/cards', `${w.id}.jpg`), buf);
+    total += buf.length;
+  }
+  await browser.close();
+  console.log(`cards: ${data.works.length} share cards, ${(total / 1024 / 1024).toFixed(1)} MB`);
+}
+
 /* ──────────────────────────────── html ────────────────────────────── */
 if (run('html')) {
   const esc = (s) =>
     String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const kb = (n) => `${Math.round(n / 1000)} KB`;
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+  const pageDir = (w) => `${w.id}-${w.slug}`;
 
   const chapters = data.collections
     .map((c, i) => {
@@ -235,8 +272,8 @@ if (run('html')) {
         .map(
           (w) => `
         <li class="work reveal">
-          <a class="work-link" href="#${w.id}" data-work="${w.id}" aria-label="${esc(w.id)} ${esc(w.title.en)} · ${esc(w.title.ko)}">
-            <span class="work-img"><img src="img/works/${w.id}.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="${pageDir(w)}/" data-work="${w.id}" aria-label="${esc(w.id)} ${esc(w.title.en)} · ${esc(w.title.ko)}">
+            <span class="work-img"><img src="img/works/${w.id}.webp" width="640" height="800" alt="${esc(w.id)} ${esc(w.title.ko)} · ${esc(w.title.en)}" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">${w.id}</span>
               <span class="work-title"><span lang="ko">${esc(w.title.ko)}</span><span lang="en">${esc(w.title.en)}</span></span>
@@ -291,4 +328,178 @@ if (run('html')) {
     .replace(/"softwareVersion": "[^"]*"/, `"softwareVersion": "${data.version.replace(/^v/, '')}"`);
   await writeFile(file, html);
   console.log(`html: site/index.html (${(html.length / 1024).toFixed(0)} kB)`);
+
+  /* One page per work, so each can be found and shared on its own. */
+  const version = data.version.replace(/^v/, '');
+  const footer = html.match(/<footer class="foot">[\s\S]*?<\/footer>/)[0];
+  const langScript = html.match(/<script>\s*\(function \(\) \{\s*var d = document\.documentElement[\s\S]*?<\/script>/)[0];
+  const both = (o, tag = 'span') => `<${tag} lang="ko">${esc(o.ko)}</${tag}><${tag} lang="en">${esc(o.en)}</${tag}>`;
+  const clip = (s, n) => (s.length <= n ? s : `${s.slice(0, n - 1).replace(/\s+\S*$/, '')}…`);
+  const roomNo = new Map(data.collections.map((c, i) => [c.id, ROMAN[i]]));
+  const collectionOf = new Map(data.collections.map((c) => [c.id, c]));
+
+  const page = (w, i) => {
+    const prev = data.works[(i - 1 + data.works.length) % data.works.length];
+    const next = data.works[(i + 1) % data.works.length];
+    const c = collectionOf.get(w.collection);
+    const url = `${ORIGIN}${pageDir(w)}/`;
+    const card = `${ORIGIN}img/cards/${w.id}.jpg`;
+    const titles = {
+      ko: `${w.title.ko} ${w.title.en} — Windows 화면 보호기 · GALLERY Screensavers`,
+      en: `${w.title.en} — Windows screensaver · GALLERY Screensavers`,
+    };
+    const desc = {
+      ko: clip(`${w.tagline.ko} ${w.description.ko}`, 150),
+      en: clip(`${w.tagline.en} ${w.description.en}`, 160),
+    };
+    const ld = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'SoftwareApplication',
+          name: `GALLERY ${w.id} · ${w.title.en}`,
+          alternateName: w.title.ko,
+          description: w.description.en,
+          url,
+          image: card,
+          screenshot: `${ORIGIN}img/screens/${w.id}.webp`,
+          applicationCategory: 'MultimediaApplication',
+          applicationSubCategory: 'Screensaver',
+          operatingSystem: 'Windows',
+          softwareVersion: version,
+          datePublished: data.published,
+          fileSize: `${Math.round(w.size / 1000)} KB`,
+          downloadUrl: w.url,
+          isAccessibleForFree: true,
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+          creator: { '@type': 'Person', name: 'EUIYUN' },
+          publisher: { '@type': 'Organization', name: 'Euiyun Lab', url: 'https://euiyun.com' },
+          isPartOf: { '@type': 'SoftwareApplication', name: 'GALLERY Screensavers', url: ORIGIN },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'GALLERY Screensavers', item: ORIGIN },
+            { '@type': 'ListItem', position: 2, name: `${w.id} ${w.title.en}`, item: url },
+          ],
+        },
+      ],
+    };
+    const titlesJson = JSON.stringify(titles).replace(/</g, '\\u003c');
+    return `<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>${esc(titles.ko)}</title>
+  <meta name="description" content="${esc(desc.ko)}">
+  <link rel="canonical" href="${url}">
+  <meta name="theme-color" content="#0a0a0b">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GALLERY Screensavers">
+  <meta property="og:title" content="${esc(titles.ko)}">
+  <meta property="og:description" content="${esc(desc.ko)}">
+  <meta property="og:url" content="${url}">
+  <meta property="og:image" content="${card}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${esc(`${w.title.ko} · ${w.title.en}`)}">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="../img/screens/${w.id}.webp" fetchpriority="high">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Mono:wght@400&family=Inter:wght@300;400;500&family=Noto+Serif+KR:wght@300;400&display=swap">
+  <link rel="stylesheet" href="../assets/site.css">
+  ${langScript}
+  <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
+</head>
+<body class="piece-page">
+  <header class="top is-scrolled">
+    <div class="top-inner">
+      <a class="brand" href="../" aria-label="GALLERY Screensavers">
+        <span class="brand-mark">GALLERY</span>
+        <span class="brand-sub">Screensavers</span>
+      </a>
+      <div class="top-actions">
+        <div class="lang" role="group" aria-label="Language">
+          <button type="button" data-set-lang="ko" aria-pressed="true">KO</button>
+          <span aria-hidden="true">/</span>
+          <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="btn btn-line btn-sm" href="../#collection">
+          <span lang="ko">60점 모두 보기</span><span lang="en">All sixty works</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="piece">
+    <article class="detail-inner">
+      <figure class="detail-screen">
+        <div class="detail-glass"><img src="../img/screens/${w.id}.webp" width="1600" height="900" alt="${esc(`${w.title.ko} · ${w.title.en} — ${w.variations[0].ko} · ${w.variations[0].en}`)}" fetchpriority="high"></div>
+      </figure>
+      <div class="detail-body">
+        <p class="label detail-room"><span class="numeral">${w.id}</span> · <a class="link" href="../#room-${c.id}"><span lang="ko">${roomNo.get(c.id)} · ${esc(c.title.ko)}</span><span lang="en">Room ${roomNo.get(c.id)} · ${esc(c.title.en)}</span></a></p>
+        <h1 class="display detail-title">${both(w.title)}</h1>
+        <p class="detail-alt"><span lang="ko">${esc(w.title.en)}</span><span lang="en">${esc(w.title.ko)}</span></p>
+        <p class="detail-tagline">${both(w.tagline)}</p>
+        <p class="detail-desc">${both(w.description)}</p>
+        <div class="detail-vars">
+          <h2 class="label"><span lang="ko">변주 ${w.variations.length}</span><span lang="en">Variations · ${w.variations.length}</span></h2>
+          <ol>${w.variations.map((v) => `<li>${both(v)}</li>`).join('')}</ol>
+        </div>
+        <div class="detail-actions">
+          <a class="btn btn-solid" href="${esc(w.url)}" download>
+            <svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6 6 9.5 9.5 6M2 11h8"/></svg>
+            <span class="btn-text"><span lang="ko">이 작품 받기</span><span lang="en">Download this work</span></span>
+            <span class="btn-meta numeral">.scr · ${kb(w.size)}</span>
+          </a>
+          <a class="btn btn-ghost" href="https://gallery.euiyun.com/ko/art/${w.id}" data-gallery>
+            <span class="btn-text"><span lang="ko">갤러리에서 보기</span><span lang="en">View in GALLERY</span></span>
+            <svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5 8.5 3.5M4 3.5h4.5V8"/></svg>
+          </a>
+        </div>
+        <p class="detail-file numeral">${esc(w.file)} · ${w.size.toLocaleString('en-US')} bytes · v${version}</p>
+        <p class="detail-howto"><span lang="ko">파일을 우클릭하고 <b>설치</b>를 누르면 화면 보호기 목록에 <i>GALLERY ${w.id} · ${esc(w.title.en)}</i>로 나타난다. Windows 64비트, OpenGL 3.3 이상. <a class="link" href="../#install">설치 안내</a></span><span lang="en">Right-click the file and choose <b>Install</b>; it appears in the list as <i>GALLERY ${w.id} · ${esc(w.title.en)}</i>. 64-bit Windows, OpenGL 3.3 or later. <a class="link" href="../#install">Installation</a></span></p>
+      </div>
+      <nav class="detail-nav" aria-label="Works">
+        <a href="../${pageDir(prev)}/" rel="prev" aria-label="${esc(`${prev.id} ${prev.title.en}`)}"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 4 7l5 5"/></svg></a>
+        <span class="numeral">${w.id} / ${data.works.at(-1).id}</span>
+        <a href="../${pageDir(next)}/" rel="next" aria-label="${esc(`${next.id} ${next.title.en}`)}"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="m5 2 5 5-5 5"/></svg></a>
+      </nav>
+    </article>
+  </main>
+
+  ${footer}
+  <script type="application/json" id="page-titles">${titlesJson}</script>
+  <script src="../assets/piece.js" defer></script>
+</body>
+</html>
+`;
+  };
+
+  // Drop pages of works that are no longer in the catalogue.
+  const keep = new Set(data.works.map(pageDir));
+  for (const d of await readdir(SITE)) {
+    if (/^\d{3}-[a-z0-9-]+$/.test(d) && !keep.has(d)) await rm(path.join(SITE, d), { recursive: true });
+  }
+  for (const [i, w] of data.works.entries()) {
+    await mkdir(path.join(SITE, pageDir(w)), { recursive: true });
+    await writeFile(path.join(SITE, pageDir(w), 'index.html'), page(w, i));
+  }
+
+  const urls = [ORIGIN, ...data.works.map((w) => `${ORIGIN}${pageDir(w)}/`)];
+  await writeFile(
+    path.join(SITE, 'sitemap.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${data.published}</lastmod></url>`).join('\n')}
+</urlset>
+`,
+  );
+  console.log(`html: ${data.works.length} work pages, sitemap.xml (${urls.length} URLs)`);
 }

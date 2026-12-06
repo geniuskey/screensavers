@@ -19,8 +19,6 @@
   <meta property="og:locale" content="ko_KR">
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="GALLERY Screensavers — Sixty works of computational art for Windows">
-  <meta name="twitter:image" content="https://pages.euiyun.com/screensavers/img/og.jpg">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,7 +28,8 @@
     (function () {
       var d = document.documentElement, l;
       try { l = localStorage.getItem('lang'); } catch (e) {}
-      if (l !== 'ko' && l !== 'en') l = /^ko\b/i.test(navigator.language || '') ? 'ko' : 'en';
+      // Crawlers keep the page's own language (Korean), so the indexed text matches its metadata.
+      if (l !== 'ko' && l !== 'en') l = /bot|crawl|spider|slurp|facebookexternalhit|preview/i.test(navigator.userAgent) || /^ko\b/i.test(navigator.language || '') ? 'ko' : 'en';
       d.setAttribute('data-lang', l);
       d.lang = l;
       d.classList.add('js');
@@ -216,8 +215,8 @@
         </header>
         <ol class="works">
         <li class="work reveal">
-          <a class="work-link" href="#001" data-work="001" aria-label="001 Strange Attractor · 기이한 끌개">
-            <span class="work-img"><img src="img/works/001.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="001-strange-attractor/" data-work="001" aria-label="001 Strange Attractor · 기이한 끌개">
+            <span class="work-img"><img src="img/works/001.webp" width="640" height="800" alt="001 기이한 끌개 · Strange Attractor" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">001</span>
               <span class="work-title"><span lang="ko">기이한 끌개</span><span lang="en">Strange Attractor</span></span>
@@ -229,8 +228,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#002" data-work="002" aria-label="002 Invisible Currents · 보이지 않는 흐름">
-            <span class="work-img"><img src="img/works/002.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="002-invisible-currents/" data-work="002" aria-label="002 Invisible Currents · 보이지 않는 흐름">
+            <span class="work-img"><img src="img/works/002.webp" width="640" height="800" alt="002 보이지 않는 흐름 · Invisible Currents" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">002</span>
               <span class="work-title"><span lang="ko">보이지 않는 흐름</span><span lang="en">Invisible Currents</span></span>
@@ -242,8 +241,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#003" data-work="003" aria-label="003 The Living Pattern · 살아 있는 무늬">
-            <span class="work-img"><img src="img/works/003.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="003-the-living-pattern/" data-work="003" aria-label="003 The Living Pattern · 살아 있는 무늬">
+            <span class="work-img"><img src="img/works/003.webp" width="640" height="800" alt="003 살아 있는 무늬 · The Living Pattern" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">003</span>
               <span class="work-title"><span lang="ko">살아 있는 무늬</span><span lang="en">The Living Pattern</span></span>
@@ -255,8 +254,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#004" data-work="004" aria-label="004 Golden Growth · 황금의 성장">
-            <span class="work-img"><img src="img/works/004.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="004-golden-growth/" data-work="004" aria-label="004 Golden Growth · 황금의 성장">
+            <span class="work-img"><img src="img/works/004.webp" width="640" height="800" alt="004 황금의 성장 · Golden Growth" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">004</span>
               <span class="work-title"><span lang="ko">황금의 성장</span><span lang="en">Golden Growth</span></span>
@@ -268,8 +267,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#005" data-work="005" aria-label="005 Interference · 간섭">
-            <span class="work-img"><img src="img/works/005.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="005-interference/" data-work="005" aria-label="005 Interference · 간섭">
+            <span class="work-img"><img src="img/works/005.webp" width="640" height="800" alt="005 간섭 · Interference" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">005</span>
               <span class="work-title"><span lang="ko">간섭</span><span lang="en">Interference</span></span>
@@ -281,8 +280,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#006" data-work="006" aria-label="006 Drawing with Frequencies · 진동수로 그리기">
-            <span class="work-img"><img src="img/works/006.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="006-drawing-with-frequencies/" data-work="006" aria-label="006 Drawing with Frequencies · 진동수로 그리기">
+            <span class="work-img"><img src="img/works/006.webp" width="640" height="800" alt="006 진동수로 그리기 · Drawing with Frequencies" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">006</span>
               <span class="work-title"><span lang="ko">진동수로 그리기</span><span lang="en">Drawing with Frequencies</span></span>
@@ -294,8 +293,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#007" data-work="007" aria-label="007 Territories · 영역">
-            <span class="work-img"><img src="img/works/007.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="007-territories/" data-work="007" aria-label="007 Territories · 영역">
+            <span class="work-img"><img src="img/works/007.webp" width="640" height="800" alt="007 영역 · Territories" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">007</span>
               <span class="work-title"><span lang="ko">영역</span><span lang="en">Territories</span></span>
@@ -307,8 +306,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#008" data-work="008" aria-label="008 Infinite Boundary · 무한한 경계">
-            <span class="work-img"><img src="img/works/008.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="008-infinite-boundary/" data-work="008" aria-label="008 Infinite Boundary · 무한한 경계">
+            <span class="work-img"><img src="img/works/008.webp" width="640" height="800" alt="008 무한한 경계 · Infinite Boundary" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">008</span>
               <span class="work-title"><span lang="ko">무한한 경계</span><span lang="en">Infinite Boundary</span></span>
@@ -320,8 +319,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#009" data-work="009" aria-label="009 Life from Nothing · 무에서 생명으로">
-            <span class="work-img"><img src="img/works/009.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="009-life-from-nothing/" data-work="009" aria-label="009 Life from Nothing · 무에서 생명으로">
+            <span class="work-img"><img src="img/works/009.webp" width="640" height="800" alt="009 무에서 생명으로 · Life from Nothing" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">009</span>
               <span class="work-title"><span lang="ko">무에서 생명으로</span><span lang="en">Life from Nothing</span></span>
@@ -333,8 +332,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#010" data-work="010" aria-label="010 Unpredictable Motion · 예측할 수 없는 운동">
-            <span class="work-img"><img src="img/works/010.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="010-unpredictable-motion/" data-work="010" aria-label="010 Unpredictable Motion · 예측할 수 없는 운동">
+            <span class="work-img"><img src="img/works/010.webp" width="640" height="800" alt="010 예측할 수 없는 운동 · Unpredictable Motion" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">010</span>
               <span class="work-title"><span lang="ko">예측할 수 없는 운동</span><span lang="en">Unpredictable Motion</span></span>
@@ -346,8 +345,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#011" data-work="011" aria-label="011 Filling the Void · 공백을 채우다">
-            <span class="work-img"><img src="img/works/011.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="011-filling-the-void/" data-work="011" aria-label="011 Filling the Void · 공백을 채우다">
+            <span class="work-img"><img src="img/works/011.webp" width="640" height="800" alt="011 공백을 채우다 · Filling the Void" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">011</span>
               <span class="work-title"><span lang="ko">공백을 채우다</span><span lang="en">Filling the Void</span></span>
@@ -359,8 +358,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#012" data-work="012" aria-label="012 Collective Intelligence · 집단 지성">
-            <span class="work-img"><img src="img/works/012.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="012-collective-intelligence/" data-work="012" aria-label="012 Collective Intelligence · 집단 지성">
+            <span class="work-img"><img src="img/works/012.webp" width="640" height="800" alt="012 집단 지성 · Collective Intelligence" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">012</span>
               <span class="work-title"><span lang="ko">집단 지성</span><span lang="en">Collective Intelligence</span></span>
@@ -385,8 +384,8 @@
         </header>
         <ol class="works">
         <li class="work reveal">
-          <a class="work-link" href="#013" data-work="013" aria-label="013 Lines of Force · 역선">
-            <span class="work-img"><img src="img/works/013.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="013-lines-of-force/" data-work="013" aria-label="013 Lines of Force · 역선">
+            <span class="work-img"><img src="img/works/013.webp" width="640" height="800" alt="013 역선 · Lines of Force" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">013</span>
               <span class="work-title"><span lang="ko">역선</span><span lang="en">Lines of Force</span></span>
@@ -398,8 +397,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#014" data-work="014" aria-label="014 Celestial Mechanics · 천체의 운행">
-            <span class="work-img"><img src="img/works/014.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="014-celestial-mechanics/" data-work="014" aria-label="014 Celestial Mechanics · 천체의 운행">
+            <span class="work-img"><img src="img/works/014.webp" width="640" height="800" alt="014 천체의 운행 · Celestial Mechanics" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">014</span>
               <span class="work-title"><span lang="ko">천체의 운행</span><span lang="en">Celestial Mechanics</span></span>
@@ -411,8 +410,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#015" data-work="015" aria-label="015 Sound Made Visible · 보이는 소리">
-            <span class="work-img"><img src="img/works/015.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="015-sound-made-visible/" data-work="015" aria-label="015 Sound Made Visible · 보이는 소리">
+            <span class="work-img"><img src="img/works/015.webp" width="640" height="800" alt="015 보이는 소리 · Sound Made Visible" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">015</span>
               <span class="work-title"><span lang="ko">보이는 소리</span><span lang="en">Sound Made Visible</span></span>
@@ -424,8 +423,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#016" data-work="016" aria-label="016 Spontaneous Order · 저절로 생긴 질서">
-            <span class="work-img"><img src="img/works/016.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="016-spontaneous-order/" data-work="016" aria-label="016 Spontaneous Order · 저절로 생긴 질서">
+            <span class="work-img"><img src="img/works/016.webp" width="640" height="800" alt="016 저절로 생긴 질서 · Spontaneous Order" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">016</span>
               <span class="work-title"><span lang="ko">저절로 생긴 질서</span><span lang="en">Spontaneous Order</span></span>
@@ -437,8 +436,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#017" data-work="017" aria-label="017 Three Magnets · 세 개의 자석">
-            <span class="work-img"><img src="img/works/017.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="017-three-magnets/" data-work="017" aria-label="017 Three Magnets · 세 개의 자석">
+            <span class="work-img"><img src="img/works/017.webp" width="640" height="800" alt="017 세 개의 자석 · Three Magnets" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">017</span>
               <span class="work-title"><span lang="ko">세 개의 자석</span><span lang="en">Three Magnets</span></span>
@@ -450,8 +449,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#018" data-work="018" aria-label="018 Captive Light · 붙잡힌 빛">
-            <span class="work-img"><img src="img/works/018.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="018-captive-light/" data-work="018" aria-label="018 Captive Light · 붙잡힌 빛">
+            <span class="work-img"><img src="img/works/018.webp" width="640" height="800" alt="018 붙잡힌 빛 · Captive Light" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">018</span>
               <span class="work-title"><span lang="ko">붙잡힌 빛</span><span lang="en">Captive Light</span></span>
@@ -463,8 +462,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#019" data-work="019" aria-label="019 Rising Heat · 오르는 열">
-            <span class="work-img"><img src="img/works/019.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="019-rising-heat/" data-work="019" aria-label="019 Rising Heat · 오르는 열">
+            <span class="work-img"><img src="img/works/019.webp" width="640" height="800" alt="019 오르는 열 · Rising Heat" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">019</span>
               <span class="work-title"><span lang="ko">오르는 열</span><span lang="en">Rising Heat</span></span>
@@ -476,8 +475,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#020" data-work="020" aria-label="020 Bent Light · 휘어진 빛">
-            <span class="work-img"><img src="img/works/020.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="020-bent-light/" data-work="020" aria-label="020 Bent Light · 휘어진 빛">
+            <span class="work-img"><img src="img/works/020.webp" width="640" height="800" alt="020 휘어진 빛 · Bent Light" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">020</span>
               <span class="work-title"><span lang="ko">휘어진 빛</span><span lang="en">Bent Light</span></span>
@@ -489,8 +488,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#021" data-work="021" aria-label="021 Attraction and Repulsion · 끌림과 밀침">
-            <span class="work-img"><img src="img/works/021.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="021-attraction-and-repulsion/" data-work="021" aria-label="021 Attraction and Repulsion · 끌림과 밀침">
+            <span class="work-img"><img src="img/works/021.webp" width="640" height="800" alt="021 끌림과 밀침 · Attraction and Repulsion" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">021</span>
               <span class="work-title"><span lang="ko">끌림과 밀침</span><span lang="en">Attraction and Repulsion</span></span>
@@ -502,8 +501,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#022" data-work="022" aria-label="022 Restless Matter · 멈추지 않는 것">
-            <span class="work-img"><img src="img/works/022.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="022-restless/" data-work="022" aria-label="022 Restless Matter · 멈추지 않는 것">
+            <span class="work-img"><img src="img/works/022.webp" width="640" height="800" alt="022 멈추지 않는 것 · Restless Matter" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">022</span>
               <span class="work-title"><span lang="ko">멈추지 않는 것</span><span lang="en">Restless Matter</span></span>
@@ -515,8 +514,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#023" data-work="023" aria-label="023 Least Area · 가장 작은 넓이">
-            <span class="work-img"><img src="img/works/023.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="023-least-area/" data-work="023" aria-label="023 Least Area · 가장 작은 넓이">
+            <span class="work-img"><img src="img/works/023.webp" width="640" height="800" alt="023 가장 작은 넓이 · Least Area" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">023</span>
               <span class="work-title"><span lang="ko">가장 작은 넓이</span><span lang="en">Least Area</span></span>
@@ -528,8 +527,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#024" data-work="024" aria-label="024 Tides · 조석">
-            <span class="work-img"><img src="img/works/024.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="024-tides/" data-work="024" aria-label="024 Tides · 조석">
+            <span class="work-img"><img src="img/works/024.webp" width="640" height="800" alt="024 조석 · Tides" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">024</span>
               <span class="work-title"><span lang="ko">조석</span><span lang="en">Tides</span></span>
@@ -554,8 +553,8 @@
         </header>
         <ol class="works">
         <li class="work reveal">
-          <a class="work-link" href="#025" data-work="025" aria-label="025 The Shortest Way · 가장 짧은 길">
-            <span class="work-img"><img src="img/works/025.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="025-the-shortest-way/" data-work="025" aria-label="025 The Shortest Way · 가장 짧은 길">
+            <span class="work-img"><img src="img/works/025.webp" width="640" height="800" alt="025 가장 짧은 길 · The Shortest Way" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">025</span>
               <span class="work-title"><span lang="ko">가장 짧은 길</span><span lang="en">The Shortest Way</span></span>
@@ -567,8 +566,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#026" data-work="026" aria-label="026 Erased Wanderings · 지워진 헤맴">
-            <span class="work-img"><img src="img/works/026.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="026-erased-wanderings/" data-work="026" aria-label="026 Erased Wanderings · 지워진 헤맴">
+            <span class="work-img"><img src="img/works/026.webp" width="640" height="800" alt="026 지워진 헤맴 · Erased Wanderings" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">026</span>
               <span class="work-title"><span lang="ko">지워진 헤맴</span><span lang="en">Erased Wanderings</span></span>
@@ -580,8 +579,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#027" data-work="027" aria-label="027 The Round Trip · 한 바퀴">
-            <span class="work-img"><img src="img/works/027.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="027-the-round-trip/" data-work="027" aria-label="027 The Round Trip · 한 바퀴">
+            <span class="work-img"><img src="img/works/027.webp" width="640" height="800" alt="027 한 바퀴 · The Round Trip" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">027</span>
               <span class="work-title"><span lang="ko">한 바퀴</span><span lang="en">The Round Trip</span></span>
@@ -593,8 +592,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#028" data-work="028" aria-label="028 Worn Paths · 닳은 길">
-            <span class="work-img"><img src="img/works/028.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="028-worn-paths/" data-work="028" aria-label="028 Worn Paths · 닳은 길">
+            <span class="work-img"><img src="img/works/028.webp" width="640" height="800" alt="028 닳은 길 · Worn Paths" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">028</span>
               <span class="work-title"><span lang="ko">닳은 길</span><span lang="en">Worn Paths</span></span>
@@ -606,8 +605,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#029" data-work="029" aria-label="029 Left or Right · 왼쪽 아니면 오른쪽">
-            <span class="work-img"><img src="img/works/029.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="029-left-or-right/" data-work="029" aria-label="029 Left or Right · 왼쪽 아니면 오른쪽">
+            <span class="work-img"><img src="img/works/029.webp" width="640" height="800" alt="029 왼쪽 아니면 오른쪽 · Left or Right" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">029</span>
               <span class="work-title"><span lang="ko">왼쪽 아니면 오른쪽</span><span lang="en">Left or Right</span></span>
@@ -619,8 +618,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#030" data-work="030" aria-label="030 The Way Down · 내려가는 길">
-            <span class="work-img"><img src="img/works/030.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="030-the-way-down/" data-work="030" aria-label="030 The Way Down · 내려가는 길">
+            <span class="work-img"><img src="img/works/030.webp" width="640" height="800" alt="030 내려가는 길 · The Way Down" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">030</span>
               <span class="work-title"><span lang="ko">내려가는 길</span><span lang="en">The Way Down</span></span>
@@ -632,8 +631,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#031" data-work="031" aria-label="031 In Order · 차례">
-            <span class="work-img"><img src="img/works/031.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="031-in-order/" data-work="031" aria-label="031 In Order · 차례">
+            <span class="work-img"><img src="img/works/031.webp" width="640" height="800" alt="031 차례 · In Order" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">031</span>
               <span class="work-title"><span lang="ko">차례</span><span lang="en">In Order</span></span>
@@ -645,8 +644,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#032" data-work="032" aria-label="032 Reaching · 뻗는 가지">
-            <span class="work-img"><img src="img/works/032.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="032-reaching/" data-work="032" aria-label="032 Reaching · 뻗는 가지">
+            <span class="work-img"><img src="img/works/032.webp" width="640" height="800" alt="032 뻗는 가지 · Reaching" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">032</span>
               <span class="work-title"><span lang="ko">뻗는 가지</span><span lang="en">Reaching</span></span>
@@ -658,8 +657,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#033" data-work="033" aria-label="033 A Way Through · 건너가는 길">
-            <span class="work-img"><img src="img/works/033.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="033-a-way-through/" data-work="033" aria-label="033 A Way Through · 건너가는 길">
+            <span class="work-img"><img src="img/works/033.webp" width="640" height="800" alt="033 건너가는 길 · A Way Through" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">033</span>
               <span class="work-title"><span lang="ko">건너가는 길</span><span lang="en">A Way Through</span></span>
@@ -671,8 +670,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#034" data-work="034" aria-label="034 The Tour of the Knight · 기사의 여행">
-            <span class="work-img"><img src="img/works/034.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="034-the-tour-of-the-knight/" data-work="034" aria-label="034 The Tour of the Knight · 기사의 여행">
+            <span class="work-img"><img src="img/works/034.webp" width="640" height="800" alt="034 기사의 여행 · The Tour of the Knight" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">034</span>
               <span class="work-title"><span lang="ko">기사의 여행</span><span lang="en">The Tour of the Knight</span></span>
@@ -684,8 +683,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#035" data-work="035" aria-label="035 Trial and Error · 시행착오">
-            <span class="work-img"><img src="img/works/035.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="035-trial-and-error/" data-work="035" aria-label="035 Trial and Error · 시행착오">
+            <span class="work-img"><img src="img/works/035.webp" width="640" height="800" alt="035 시행착오 · Trial and Error" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">035</span>
               <span class="work-title"><span lang="ko">시행착오</span><span lang="en">Trial and Error</span></span>
@@ -697,8 +696,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#036" data-work="036" aria-label="036 Hailstones · 우박수">
-            <span class="work-img"><img src="img/works/036.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="036-hailstones/" data-work="036" aria-label="036 Hailstones · 우박수">
+            <span class="work-img"><img src="img/works/036.webp" width="640" height="800" alt="036 우박수 · Hailstones" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">036</span>
               <span class="work-title"><span lang="ko">우박수</span><span lang="en">Hailstones</span></span>
@@ -723,8 +722,8 @@
         </header>
         <ol class="works">
         <li class="work reveal">
-          <a class="work-link" href="#037" data-work="037" aria-label="037 Accretion · 붙어 자라는 것">
-            <span class="work-img"><img src="img/works/037.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="037-accretion/" data-work="037" aria-label="037 Accretion · 붙어 자라는 것">
+            <span class="work-img"><img src="img/works/037.webp" width="640" height="800" alt="037 붙어 자라는 것 · Accretion" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">037</span>
               <span class="work-title"><span lang="ko">붙어 자라는 것</span><span lang="en">Accretion</span></span>
@@ -736,8 +735,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#038" data-work="038" aria-label="038 Six-Fold · 여섯 갈래">
-            <span class="work-img"><img src="img/works/038.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="038-six-fold/" data-work="038" aria-label="038 Six-Fold · 여섯 갈래">
+            <span class="work-img"><img src="img/works/038.webp" width="640" height="800" alt="038 여섯 갈래 · Six-Fold" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">038</span>
               <span class="work-title"><span lang="ko">여섯 갈래</span><span lang="en">Six-Fold</span></span>
@@ -749,8 +748,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#039" data-work="039" aria-label="039 The Grammar of Plants · 풀의 문법">
-            <span class="work-img"><img src="img/works/039.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="039-the-grammar-of-plants/" data-work="039" aria-label="039 The Grammar of Plants · 풀의 문법">
+            <span class="work-img"><img src="img/works/039.webp" width="640" height="800" alt="039 풀의 문법 · The Grammar of Plants" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">039</span>
               <span class="work-title"><span lang="ko">풀의 문법</span><span lang="en">The Grammar of Plants</span></span>
@@ -762,8 +761,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#040" data-work="040" aria-label="040 Veins · 잎맥">
-            <span class="work-img"><img src="img/works/040.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="040-veins/" data-work="040" aria-label="040 Veins · 잎맥">
+            <span class="work-img"><img src="img/works/040.webp" width="640" height="800" alt="040 잎맥 · Veins" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">040</span>
               <span class="work-title"><span lang="ko">잎맥</span><span lang="en">Veins</span></span>
@@ -775,8 +774,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#041" data-work="041" aria-label="041 Folding · 주름">
-            <span class="work-img"><img src="img/works/041.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="041-folding/" data-work="041" aria-label="041 Folding · 주름">
+            <span class="work-img"><img src="img/works/041.webp" width="640" height="800" alt="041 주름 · Folding" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">041</span>
               <span class="work-title"><span lang="ko">주름</span><span lang="en">Folding</span></span>
@@ -788,8 +787,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#042" data-work="042" aria-label="042 The Shell · 조개">
-            <span class="work-img"><img src="img/works/042.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="042-the-shell/" data-work="042" aria-label="042 The Shell · 조개">
+            <span class="work-img"><img src="img/works/042.webp" width="640" height="800" alt="042 조개 · The Shell" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">042</span>
               <span class="work-title"><span lang="ko">조개</span><span lang="en">The Shell</span></span>
@@ -801,8 +800,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#043" data-work="043" aria-label="043 Colony · 군체">
-            <span class="work-img"><img src="img/works/043.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="043-colony/" data-work="043" aria-label="043 Colony · 군체">
+            <span class="work-img"><img src="img/works/043.webp" width="640" height="800" alt="043 군체 · Colony" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">043</span>
               <span class="work-title"><span lang="ko">군체</span><span lang="en">Colony</span></span>
@@ -814,8 +813,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#044" data-work="044" aria-label="044 Without a Mind · 마음 없이">
-            <span class="work-img"><img src="img/works/044.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="044-without-a-mind/" data-work="044" aria-label="044 Without a Mind · 마음 없이">
+            <span class="work-img"><img src="img/works/044.webp" width="640" height="800" alt="044 마음 없이 · Without a Mind" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">044</span>
               <span class="work-title"><span lang="ko">마음 없이</span><span lang="en">Without a Mind</span></span>
@@ -827,8 +826,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#045" data-work="045" aria-label="045 Three Rivals · 세 맞수">
-            <span class="work-img"><img src="img/works/045.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="045-three-rivals/" data-work="045" aria-label="045 Three Rivals · 세 맞수">
+            <span class="work-img"><img src="img/works/045.webp" width="640" height="800" alt="045 세 맞수 · Three Rivals" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">045</span>
               <span class="work-title"><span lang="ko">세 맞수</span><span lang="en">Three Rivals</span></span>
@@ -840,8 +839,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#046" data-work="046" aria-label="046 Drift · 부동">
-            <span class="work-img"><img src="img/works/046.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="046-drift/" data-work="046" aria-label="046 Drift · 부동">
+            <span class="work-img"><img src="img/works/046.webp" width="640" height="800" alt="046 부동 · Drift" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">046</span>
               <span class="work-title"><span lang="ko">부동</span><span lang="en">Drift</span></span>
@@ -853,8 +852,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#047" data-work="047" aria-label="047 Common Descent · 공통 조상">
-            <span class="work-img"><img src="img/works/047.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="047-common-descent/" data-work="047" aria-label="047 Common Descent · 공통 조상">
+            <span class="work-img"><img src="img/works/047.webp" width="640" height="800" alt="047 공통 조상 · Common Descent" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">047</span>
               <span class="work-title"><span lang="ko">공통 조상</span><span lang="en">Common Descent</span></span>
@@ -866,8 +865,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#048" data-work="048" aria-label="048 Canopy · 숲지붕">
-            <span class="work-img"><img src="img/works/048.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="048-canopy/" data-work="048" aria-label="048 Canopy · 숲지붕">
+            <span class="work-img"><img src="img/works/048.webp" width="640" height="800" alt="048 숲지붕 · Canopy" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">048</span>
               <span class="work-title"><span lang="ko">숲지붕</span><span lang="en">Canopy</span></span>
@@ -892,8 +891,8 @@
         </header>
         <ol class="works">
         <li class="work reveal">
-          <a class="work-link" href="#049" data-work="049" aria-label="049 Nets of Light · 빛의 그물">
-            <span class="work-img"><img src="img/works/049.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="049-nets-of-light/" data-work="049" aria-label="049 Nets of Light · 빛의 그물">
+            <span class="work-img"><img src="img/works/049.webp" width="640" height="800" alt="049 빛의 그물 · Nets of Light" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">049</span>
               <span class="work-title"><span lang="ko">빛의 그물</span><span lang="en">Nets of Light</span></span>
@@ -905,8 +904,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#050" data-work="050" aria-label="050 The Bow · 무지개">
-            <span class="work-img"><img src="img/works/050.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="050-the-bow/" data-work="050" aria-label="050 The Bow · 무지개">
+            <span class="work-img"><img src="img/works/050.webp" width="640" height="800" alt="050 무지개 · The Bow" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">050</span>
               <span class="work-title"><span lang="ko">무지개</span><span lang="en">The Bow</span></span>
@@ -918,8 +917,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#051" data-work="051" aria-label="051 Through Stone · 돌 속의 빛">
-            <span class="work-img"><img src="img/works/051.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="051-through-stone/" data-work="051" aria-label="051 Through Stone · 돌 속의 빛">
+            <span class="work-img"><img src="img/works/051.webp" width="640" height="800" alt="051 돌 속의 빛 · Through Stone" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">051</span>
               <span class="work-title"><span lang="ko">돌 속의 빛</span><span lang="en">Through Stone</span></span>
@@ -931,8 +930,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#052" data-work="052" aria-label="052 The Edge of Shadow · 그림자의 가장자리">
-            <span class="work-img"><img src="img/works/052.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="052-the-edge-of-shadow/" data-work="052" aria-label="052 The Edge of Shadow · 그림자의 가장자리">
+            <span class="work-img"><img src="img/works/052.webp" width="640" height="800" alt="052 그림자의 가장자리 · The Edge of Shadow" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">052</span>
               <span class="work-title"><span lang="ko">그림자의 가장자리</span><span lang="en">The Edge of Shadow</span></span>
@@ -944,8 +943,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#053" data-work="053" aria-label="053 One at a Time · 한 번에 하나">
-            <span class="work-img"><img src="img/works/053.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="053-one-at-a-time/" data-work="053" aria-label="053 One at a Time · 한 번에 하나">
+            <span class="work-img"><img src="img/works/053.webp" width="640" height="800" alt="053 한 번에 하나 · One at a Time" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">053</span>
               <span class="work-title"><span lang="ko">한 번에 하나</span><span lang="en">One at a Time</span></span>
@@ -957,8 +956,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#054" data-work="054" aria-label="054 Under Strain · 눌린 유리">
-            <span class="work-img"><img src="img/works/054.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="054-under-strain/" data-work="054" aria-label="054 Under Strain · 눌린 유리">
+            <span class="work-img"><img src="img/works/054.webp" width="640" height="800" alt="054 눌린 유리 · Under Strain" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">054</span>
               <span class="work-title"><span lang="ko">눌린 유리</span><span lang="en">Under Strain</span></span>
@@ -970,8 +969,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#055" data-work="055" aria-label="055 Incandescence · 백열">
-            <span class="work-img"><img src="img/works/055.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="055-incandescence/" data-work="055" aria-label="055 Incandescence · 백열">
+            <span class="work-img"><img src="img/works/055.webp" width="640" height="800" alt="055 백열 · Incandescence" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">055</span>
               <span class="work-title"><span lang="ko">백열</span><span lang="en">Incandescence</span></span>
@@ -983,8 +982,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#056" data-work="056" aria-label="056 The Colour of Air · 공기의 빛깔">
-            <span class="work-img"><img src="img/works/056.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="056-the-colour-of-air/" data-work="056" aria-label="056 The Colour of Air · 공기의 빛깔">
+            <span class="work-img"><img src="img/works/056.webp" width="640" height="800" alt="056 공기의 빛깔 · The Colour of Air" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">056</span>
               <span class="work-title"><span lang="ko">공기의 빛깔</span><span lang="en">The Colour of Air</span></span>
@@ -996,8 +995,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#057" data-work="057" aria-label="057 Where the Electron Is · 전자가 있는 곳">
-            <span class="work-img"><img src="img/works/057.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="057-where-the-electron-is/" data-work="057" aria-label="057 Where the Electron Is · 전자가 있는 곳">
+            <span class="work-img"><img src="img/works/057.webp" width="640" height="800" alt="057 전자가 있는 곳 · Where the Electron Is" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">057</span>
               <span class="work-title"><span lang="ko">전자가 있는 곳</span><span lang="en">Where the Electron Is</span></span>
@@ -1009,8 +1008,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#058" data-work="058" aria-label="058 Cut Stone · 깎은 돌">
-            <span class="work-img"><img src="img/works/058.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="058-cut-stone/" data-work="058" aria-label="058 Cut Stone · 깎은 돌">
+            <span class="work-img"><img src="img/works/058.webp" width="640" height="800" alt="058 깎은 돌 · Cut Stone" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">058</span>
               <span class="work-title"><span lang="ko">깎은 돌</span><span lang="en">Cut Stone</span></span>
@@ -1022,8 +1021,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#059" data-work="059" aria-label="059 The Wave Enters Glass · 유리에 든 파동">
-            <span class="work-img"><img src="img/works/059.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="059-the-wave-enters-glass/" data-work="059" aria-label="059 The Wave Enters Glass · 유리에 든 파동">
+            <span class="work-img"><img src="img/works/059.webp" width="640" height="800" alt="059 유리에 든 파동 · The Wave Enters Glass" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">059</span>
               <span class="work-title"><span lang="ko">유리에 든 파동</span><span lang="en">The Wave Enters Glass</span></span>
@@ -1035,8 +1034,8 @@
           </a>
         </li>
         <li class="work reveal">
-          <a class="work-link" href="#060" data-work="060" aria-label="060 Every Path · 모든 길">
-            <span class="work-img"><img src="img/works/060.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></span>
+          <a class="work-link" href="060-every-path/" data-work="060" aria-label="060 Every Path · 모든 길">
+            <span class="work-img"><img src="img/works/060.webp" width="640" height="800" alt="060 모든 길 · Every Path" loading="lazy" decoding="async"></span>
             <span class="work-cap">
               <span class="work-no numeral">060</span>
               <span class="work-title"><span lang="ko">모든 길</span><span lang="en">Every Path</span></span>
